@@ -1,0 +1,58 @@
+<form id="product-type-form"
+      class="p-2"
+        {% if object %}
+      hx-post="{% url 'data_management:product_types_update' pk=object.pk %}{% querystring %}"
+        {% else %}
+      hx-post="{% url 'data_management:product_types_create' %}"
+        {% endif %}
+      hx-target="#product_type_modal-content"
+      hx-indicator="#form-indicator"
+      hx-swap="innerHTML"
+      novalidate
+      hx-disabled-elt="#product-type-form *">
+    {% csrf_token %}
+    <div class="p-2">
+        {% include "components/form/form-errors.html" %}
+        <div class="grid grid-cols-2 gap-4">
+            {% include "components/form/field.html" with field=form.code %}
+            {% include "components/form/field.html" with field=form.name %}
+        </div>
+            {% include "components/form/field.html" with field=form.description %}
+            {% include "components/form/field.html" with field=form.product_line %}
+            {% include "components/form/field.html" with field=form.portfolio %}
+            {% include "components/form/field.html" with field=form.currency %}
+
+        <div class="grid grid-cols-2 gap-4">
+            {% include "components/form/field.html" with field=form.measurement_model %}
+            {% include "components/form/field.html" with field=form.premium_pattern %}
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+            {% include "components/form/field.html" with field=form.coverage_period_months %}
+            {% include "components/form/field.html" with field=form.minimum_age %}
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+            {% include "components/form/field.html" with field=form.maximum_age %}
+            {% include "components/form/field.html" with field=form.minimum_sum_assured %}
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+            {% include "components/form/field.html" with field=form.maximum_sum_assured %}
+            {% include "components/form/field.html" with field=form.risk_adjustment_rate %}
+            {% include "components/form/field.html" with field=form.expected_loss_ratio %}
+            {% include "components/form/field.html" with field=form.development_factor %}
+        </div>
+
+            {% include "components/form/field.html" with field=form.has_significant_financing %}
+
+            {% include "components/form/field.html" with field=form.has_discretionary_participation %}
+
+    </div>
+
+    <div class="p-2 absolute bottom-0 right-0 left-0 pt-4 border-t border-gray-300 flex items-center justify-end">
+        {% include "components/form/submit-btn.html" %}
+    </div>
+</form>
+
+{% include "components/overlay-loading-spinner.html" with overlay_id="form-indicator" %}

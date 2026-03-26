@@ -1,0 +1,511 @@
+{% extends 'layouts/core_layout.html' %}
+{% load static %}
+{% load mathfilters %}
+
+{% block title %}Product Line Report - IFRS 17{% endblock %}
+
+{% block sidebar %}
+    {% include 'sidebars/enterprise_valuations.html' %}
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .product-report-section {
+        background: white;
+        border-radius: 8px;
+        padding: 1.5rem;
+        box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+        margin-bottom: 1.5rem;
+    }
+    .section-header {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: #1f2937;
+        margin-bottom: 1rem;
+        padding-bottom: 0.5rem;
+        border-bottom: 2px solid #e5e7eb;
+    }
+    .product-card {
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+        padding: 1.5rem;
+        margin-bottom: 1rem;
+        transition: all 0.2s;
+    }
+    .product-card:hover {
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        border-color: #3b82f6;
+    }
+    .product-header {
+        display: flex;
+        justify-content: between;
+        align-items: center;
+        margin-bottom: 1rem;
+        padding-bottom: 0.5rem;
+        border-bottom: 1px solid #f3f4f6;
+    }
+    .product-name {
+        font-size: 1.125rem;
+        font-weight: 600;
+        color: #1f2937;
+    }
+    .product-status {
+        padding: 0.25rem 0.75rem;
+        border-radius: 9999px;
+        font-size: 0.75rem;
+        font-weight: 500;
+    }
+    .status-active {
+        background-color: #d1fae5;
+        color: #065f46;
+    }
+    .status-inactive {
+        background-color: #fee2e2;
+        color: #991b1b;
+    }
+    .metrics-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 1rem;
+        margin-bottom: 1rem;
+    }
+    .metric-item {
+        text-align: center;
+        padding: 1rem;
+        background: #f9fafb;
+        border-radius: 6px;
+    }
+    .metric-value {
+        font-size: 1.25rem;
+        font-weight: 600;
+        margin-bottom: 0.25rem;
+    }
+    .metric-label {
+        font-size: 0.75rem;
+        color: #6b7280;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+    .positive {
+        color: #059669;
+    }
+    .negative {
+        color: #dc2626;
+    }
+    .neutral {
+        color: #6b7280;
+    }
+    .comparison-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 1rem;
+    }
+    .comparison-table th,
+    .comparison-table td {
+        padding: 0.75rem;
+        text-align: right;
+        border-bottom: 1px solid #e5e7eb;
+    }
+    .comparison-table th {
+        background-color: #f9fafb;
+        font-weight: 600;
+        color: #374151;
+    }
+    .comparison-table th:first-child,
+    .comparison-table td:first-child {
+        text-align: left;
+    }
+    .filter-section {
+        background: #f9fafb;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+        padding: 1rem;
+        margin-bottom: 1.5rem;
+    }
+    .chart-container {
+        height: 300px;
+        margin: 1rem 0;
+    }
+    @media print {
+        .filter-section, .no-print {
+            display: none;
+        }
+        .product-report-section {
+            box-shadow: none;
+            border: 1px solid #000;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-6">
+    <!-- Header -->
+    <div class="mb-6">
+        <div class="flex justify-between items-center">
+            <div>
+                <h1 class="text-3xl font-bold text-gray-900">Product Line Report</h1>
+                <p class="text-gray-600 mt-1">Comprehensive Performance Analysis by Product Line</p>
+            </div>
+            <div class="flex space-x-2 no-print">
+                <button onclick="window.print()" class="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50">
+                    <svg class="-ml-1 mr-2 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path>
+                    </svg>
+                    Print
+                </button>
+                <!-- Export functionality to be implemented -->
+                <button disabled class="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-400 bg-gray-100 cursor-not-allowed">
+                    <svg class="-ml-1 mr-2 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                    </svg>
+                    Export Excel
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="filter-section no-print">
+        <form method="get" class="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <div>
+                <label for="reporting_date" class="block text-sm font-medium text-gray-700 mb-1">Reporting Date</label>
+                <input type="date" id="reporting_date" name="reporting_date" value="{{ request.GET.reporting_date }}" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+            </div>
+            <div>
+                <label for="product_line" class="block text-sm font-medium text-gray-700 mb-1">Product Line</label>
+                <select id="product_line" name="product_line" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                    <option value="">All Product Lines</option>
+                    {% for product in available_product_lines %}
+                        <option value="{{ product.id }}" {% if request.GET.product_line == product.id|stringformat:"s" %}selected{% endif %}>{{ product.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label for="comparison_period" class="block text-sm font-medium text-gray-700 mb-1">Compare With</label>
+                <select id="comparison_period" name="comparison_period" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                    <option value="">No Comparison</option>
+                    <option value="previous_quarter" {% if request.GET.comparison_period == 'previous_quarter' %}selected{% endif %}>Previous Quarter</option>
+                    <option value="previous_year" {% if request.GET.comparison_period == 'previous_year' %}selected{% endif %}>Previous Year</option>
+                    <option value="budget" {% if request.GET.comparison_period == 'budget' %}selected{% endif %}>Budget</option>
+                </select>
+            </div>
+            <div class="flex items-end">
+                <button type="submit" class="w-full px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
+                    Apply Filters
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Summary Dashboard -->
+    <div class="product-report-section">
+        <h2 class="section-header">Portfolio Summary</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div class="metric-item">
+                <div class="metric-value">${{ portfolio_summary.total_assets|floatformat:0|default:"0" }}</div>
+                <div class="metric-label">Total Assets</div>
+            </div>
+            <div class="metric-item">
+                <div class="metric-value">${{ portfolio_summary.total_revenue|floatformat:0|default:"0" }}</div>
+                <div class="metric-label">Total Revenue</div>
+            </div>
+            <div class="metric-item">
+                <div class="metric-value">${{ portfolio_summary.total_net_income|floatformat:0|default:"0" }}</div>
+                <div class="metric-label">Total Net Income</div>
+            </div>
+            <div class="metric-item">
+                <div class="metric-value">{{ portfolio_summary.average_roe|floatformat:1|default:"0" }}%</div>
+                <div class="metric-label">Average ROE</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Product Line Details -->
+    {% if product_line_data %}
+    <div class="product-report-section">
+        <h2 class="section-header">Product Line Performance</h2>
+        
+        {% for product in product_line_data %}
+        <div class="product-card">
+            <div class="product-header">
+                <div class="flex items-center justify-between w-full">
+                    <div>
+                        <h3 class="product-name">{{ product.product_line.name }}</h3>
+                        <p class="text-sm text-gray-600">{{ product.product_line.description|default:"" }}</p>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <span class="product-status {% if product.product_line.is_active %}status-active{% else %}status-inactive{% endif %}">
+                            {% if product.product_line.is_active %}Active{% else %}Inactive{% endif %}
+                        </span>
+                        <span class="text-sm text-gray-500">
+                            {{ product.policies_in_force|floatformat:0|default:"0" }} policies
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Key Metrics -->
+            <div class="metrics-grid">
+                <div class="metric-item">
+                    <div class="metric-value">${{ product.total_assets|floatformat:0|default:"0" }}</div>
+                    <div class="metric-label">Total Assets</div>
+                </div>
+                <div class="metric-item">
+                    <div class="metric-value">${{ product.insurance_revenue|floatformat:0|default:"0" }}</div>
+                    <div class="metric-label">Insurance Revenue</div>
+                </div>
+                <div class="metric-item">
+                    <div class="metric-value {% if product.net_income >= 0 %}positive{% else %}negative{% endif %}">
+                        {% if product.net_income >= 0 %}
+                            ${{ product.net_income|floatformat:0|default:"0" }}
+                        {% else %}
+                            (${{ product.net_income|abs|floatformat:0|default:"0" }})
+                        {% endif %}
+                    </div>
+                    <div class="metric-label">Net Income</div>
+                </div>
+                <div class="metric-item">
+                    <div class="metric-value {% if product.return_on_equity > 0 %}positive{% elif product.return_on_equity < 0 %}negative{% else %}neutral{% endif %}">
+                        {{ product.return_on_equity|floatformat:1|default:"0" }}%
+                    </div>
+                    <div class="metric-label">ROE</div>
+                </div>
+                <div class="metric-item">
+                    <div class="metric-value {% if product.combined_ratio < 100 %}positive{% elif product.combined_ratio > 100 %}negative{% else %}neutral{% endif %}">
+                        {{ product.combined_ratio|floatformat:1|default:"0" }}%
+                    </div>
+                    <div class="metric-label">Combined Ratio</div>
+                </div>
+                <div class="metric-item">
+                    <div class="metric-value">${{ product.sum_assured|floatformat:0|default:"0" }}</div>
+                    <div class="metric-label">Sum Assured</div>
+                </div>
+            </div>
+
+            <!-- Detailed Financial Information -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-4">
+                <div>
+                    <h4 class="font-semibold text-gray-800 mb-2">Balance Sheet</h4>
+                    <div class="space-y-1 text-sm">
+                        <div class="flex justify-between">
+                            <span>Insurance Contract Assets:</span>
+                            <span class="font-mono">${{ product.insurance_contract_assets|floatformat:0|default:"0" }}</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>Insurance Contract Liabilities:</span>
+                            <span class="font-mono">${{ product.insurance_contract_liabilities|floatformat:0|default:"0" }}</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>Allocated Equity:</span>
+                            <span class="font-mono">${{ product.allocated_equity|floatformat:0|default:"0" }}</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div>
+                    <h4 class="font-semibold text-gray-800 mb-2">Income Statement</h4>
+                    <div class="space-y-1 text-sm">
+                        <div class="flex justify-between">
+                            <span>Insurance Service Expenses:</span>
+                            <span class="font-mono">${{ product.insurance_service_expenses|floatformat:0|default:"0" }}</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>Insurance Service Result:</span>
+                            <span class="font-mono">${{ product.insurance_service_result|floatformat:0|default:"0" }}</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>Insurance Finance Result:</span>
+                            <span class="font-mono">${{ product.insurance_finance_result|floatformat:0|default:"0" }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Volume and Business Metrics -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-4">
+                <div>
+                    <h4 class="font-semibold text-gray-800 mb-2">Volume Metrics</h4>
+                    <div class="space-y-1 text-sm">
+                        <div class="flex justify-between">
+                            <span>Policies in Force:</span>
+                            <span class="font-mono">{{ product.policies_in_force|floatformat:0|default:"0" }}</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>New Business Count:</span>
+                            <span class="font-mono">{{ product.new_business_count|floatformat:0|default:"0" }}</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>Annual Premium Equivalent:</span>
+                            <span class="font-mono">${{ product.annual_premium_equivalent|floatformat:0|default:"0" }}</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div>
+                    <h4 class="font-semibold text-gray-800 mb-2">Profitability Ratios</h4>
+                    <div class="space-y-1 text-sm">
+                        <div class="flex justify-between">
+                            <span>Return on Assets:</span>
+                            <span class="font-mono">{{ product.return_on_assets|floatformat:1|default:"0" }}%</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>New Business Margin:</span>
+                            <span class="font-mono">{{ product.new_business_margin|floatformat:1|default:"0" }}%</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>Expense Ratio:</span>
+                            <span class="font-mono">{{ product.expense_ratio|floatformat:1|default:"0" }}%</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div>
+                    <h4 class="font-semibold text-gray-800 mb-2">Risk Metrics</h4>
+                    <div class="space-y-1 text-sm">
+                        <div class="flex justify-between">
+                            <span>Claims Ratio:</span>
+                            <span class="font-mono">{{ product.claims_ratio|floatformat:1|default:"0" }}%</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>Risk Adjustment:</span>
+                            <span class="font-mono">${{ product.risk_adjustment|floatformat:0|default:"0" }}</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>CSM Balance:</span>
+                            <span class="font-mono">${{ product.csm_balance|floatformat:0|default:"0" }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="product-report-section">
+        <div class="text-center py-12">
+            <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+            </svg>
+            <h3 class="mt-2 text-sm font-medium text-gray-900">No product line data available</h3>
+            <p class="mt-1 text-sm text-gray-500">Run a valuation to generate product line performance data.</p>
+            <div class="mt-6">
+                <a href="{% url 'enterprise_valuations:valuation-runs' %}?new=1" class="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700">
+                    <svg class="-ml-1 mr-2 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+                    </svg>
+                    Create Valuation Run
+                </a>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Comparison Analysis -->
+    {% if comparison_data %}
+    <div class="product-report-section">
+        <h2 class="section-header">Comparison Analysis</h2>
+        <div class="overflow-x-auto">
+            <table class="comparison-table">
+                <thead>
+                    <tr>
+                        <th>Product Line</th>
+                        <th>Current Period</th>
+                        <th>{{ comparison_period_label }}</th>
+                        <th>Variance ($)</th>
+                        <th>Variance (%)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for comparison in comparison_data %}
+                    <tr>
+                        <td class="font-medium">{{ comparison.product_line_name }}</td>
+                        <td>${{ comparison.current_value|floatformat:0 }}</td>
+                        <td>${{ comparison.comparison_value|floatformat:0 }}</td>
+                        <td class="{% if comparison.variance_amount >= 0 %}positive{% else %}negative{% endif %}">
+                            {% if comparison.variance_amount >= 0 %}
+                                ${{ comparison.variance_amount|floatformat:0 }}
+                            {% else %}
+                                (${{ comparison.variance_amount|abs|floatformat:0 }})
+                            {% endif %}
+                        </td>
+                        <td class="{% if comparison.variance_percentage >= 0 %}positive{% else %}negative{% endif %}">
+                            {{ comparison.variance_percentage|floatformat:1 }}%
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Top Performers -->
+    {% if top_performers %}
+    <div class="product-report-section">
+        <h2 class="section-header">Top Performers</h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div>
+                <h4 class="font-semibold text-gray-800 mb-3">Highest ROE</h4>
+                {% for performer in top_performers.roe %}
+                <div class="flex justify-between items-center py-2 border-b border-gray-100">
+                    <span class="text-sm">{{ performer.product_line.name }}</span>
+                    <span class="text-sm font-medium positive">{{ performer.return_on_equity|floatformat:1 }}%</span>
+                </div>
+                {% endfor %}
+            </div>
+            
+            <div>
+                <h4 class="font-semibold text-gray-800 mb-3">Highest Revenue</h4>
+                {% for performer in top_performers.revenue %}
+                <div class="flex justify-between items-center py-2 border-b border-gray-100">
+                    <span class="text-sm">{{ performer.product_line.name }}</span>
+                    <span class="text-sm font-medium">${{ performer.insurance_revenue|floatformat:0 }}</span>
+                </div>
+                {% endfor %}
+            </div>
+            
+            <div>
+                <h4 class="font-semibold text-gray-800 mb-3">Best Combined Ratio</h4>
+                {% for performer in top_performers.combined_ratio %}
+                <div class="flex justify-between items-center py-2 border-b border-gray-100">
+                    <span class="text-sm">{{ performer.product_line.name }}</span>
+                    <span class="text-sm font-medium positive">{{ performer.combined_ratio|floatformat:1 }}%</span>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Notes -->
+    <div class="product-report-section">
+        <h2 class="section-header">Notes</h2>
+        <div class="text-sm text-gray-600 space-y-2">
+            <p>• This report presents financial performance by product line in accordance with IFRS 17</p>
+            <p>• ROE (Return on Equity) = Net Income / Allocated Equity</p>
+            <p>• Combined Ratio = (Claims + Expenses) / Revenue (lower is better)</p>
+            <p>• New Business Margin = Present Value of New Business / Annual Premium Equivalent</p>
+            <p>• All amounts are presented in USD unless otherwise specified</p>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Add interactive features
+    document.addEventListener('DOMContentLoaded', function() {
+        // Highlight product cards on hover
+        const productCards = document.querySelectorAll('.product-card');
+        productCards.forEach(card => {
+            card.addEventListener('mouseenter', function() {
+                this.style.transform = 'translateY(-2px)';
+            });
+            card.addEventListener('mouseleave', function() {
+                this.style.transform = 'translateY(0)';
+            });
+        });
+    });
+</script>
+{% endblock %}

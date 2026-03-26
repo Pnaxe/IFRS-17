@@ -1,0 +1,67 @@
+{% load static %}
+<div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity"></div>
+
+<div class="fixed inset-0 z-10 overflow-y-auto">
+    <div class="flex min-h-full items-end justify-center p-4 text-center sm:items-center sm:p-0">
+        <div class="relative transform overflow-hidden rounded-lg bg-white px-4 pb-4 pt-5 text-left shadow-xl transition-all sm:my-8 sm:w-full sm:max-w-lg sm:p-6">
+            <div>
+                <div class="mt-3 text-center sm:mt-5">
+                    <h3 class="text-base font-semibold leading-6 text-gray-900">Cashflow Details</h3>
+                    <div class="mt-4">
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="text-left">
+                                <p class="text-sm font-medium text-gray-500">Contract Number</p>
+                                <p class="mt-1 text-sm text-gray-900">{{ cashflow.contract.contract_number }}</p>
+                            </div>
+                            <div class="text-left">
+                                <p class="text-sm font-medium text-gray-500">Contract Group</p>
+                                <p class="mt-1 text-sm text-gray-900">{{ cashflow.contract.contract_group.name }}</p>
+                            </div>
+                            <div class="text-left">
+                                <p class="text-sm font-medium text-gray-500">Cashflow Date</p>
+                                <p class="mt-1 text-sm text-gray-900">{{ cashflow.cashflow_date }}</p>
+                            </div>
+                            <div class="text-left">
+                                <p class="text-sm font-medium text-gray-500">Cashflow Type</p>
+                                <p class="mt-1">
+                                    <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full {% if cashflow.cashflow_type == 'PREMIUM' %}bg-green-100 text-green-800{% elif cashflow.cashflow_type == 'CLAIM' %}bg-red-100 text-red-800{% elif cashflow.cashflow_type == 'EXPENSE' %}bg-yellow-100 text-yellow-800{% endif %}">
+                                        {{ cashflow.get_cashflow_type_display }}
+                                    </span>
+                                </p>
+                            </div>
+                            <div class="text-left">
+                                <p class="text-sm font-medium text-gray-500">Amount</p>
+                                <p class="mt-1 text-sm text-gray-900">{{ cashflow.amount|floatformat:2 }}</p>
+                            </div>
+                            <div class="text-left">
+                                <p class="text-sm font-medium text-gray-500">Present Value</p>
+                                <p class="mt-1 text-sm text-gray-900">{{ cashflow.present_value|floatformat:2 }}</p>
+                            </div>
+                            <div class="text-left">
+                                <p class="text-sm font-medium text-gray-500">Discount Rate</p>
+                                <p class="mt-1 text-sm text-gray-900">{{ cashflow.discount_rate|floatformat:4 }}%</p>
+                            </div>
+                            <div class="text-left">
+                                <p class="text-sm font-medium text-gray-500">Created At</p>
+                                <p class="mt-1 text-sm text-gray-900">{{ cashflow.created_at }}</p>
+                            </div>
+                        </div>
+                        {% if cashflow.notes %}
+                            <div class="mt-4 text-left">
+                                <p class="text-sm font-medium text-gray-500">Notes</p>
+                                <p class="mt-1 text-sm text-gray-900">{{ cashflow.notes }}</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            <div class="mt-5 sm:mt-6">
+                <button type="button"
+                        class="inline-flex w-full justify-center rounded-md bg-indigo-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+                        onclick="document.getElementById('cashflow-detail').innerHTML = ''">
+                    Close
+                </button>
+            </div>
+        </div>
+    </div>
+</div> 

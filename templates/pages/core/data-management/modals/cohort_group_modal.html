@@ -1,0 +1,9 @@
+{% extends "components/modal.html" %}
+
+{% block modal_id %}cohort-group-modal{% endblock %}
+{% block modal_title %}Add New Cohort Group{% endblock %}
+
+{% block modal_content %}
+{#    {% include "pages/core/data-management/forms/cohort_group_form.html" %}#}
+    {% include "components/overlay-loading-spinner.html" with overlay_id="form-indicator" %}
+{% endblock %} 

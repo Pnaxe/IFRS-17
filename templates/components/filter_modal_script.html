@@ -1,0 +1,375 @@
+{% comment %}
+Reusable filter modal initialization script component
+Automatically detects and initializes all filter modals on the page
+Works with HTMX swaps
+{% endcomment %}
+<script>
+    // Filter Modal Manager - Reusable component for all filter forms
+    (function() {
+        'use strict';
+
+        // Track initialized modals to prevent duplicates
+        const initializedModals = new Set();
+
+        /**
+         * Count active filters (excluding search and empty values)
+         * Checks both URL parameters and form values to account for session-stored filters
+         * @param {string} targetId - The target container ID
+         * @returns {number} - Number of active filters
+         */
+        function countActiveFilters(targetId) {
+            const modalId = `filter-modal-${targetId}`;
+            const modalForm = document.querySelector(`#${modalId} form`);
+            const activeFilters = new Set();
+            
+            // First, check URL parameters
+            const urlParams = new URLSearchParams(window.location.search);
+            for (const [key, value] of urlParams.entries()) {
+                // Skip search, clear, ordering, and page parameters
+                if (key !== 'search' && key !== 'clear' && key !== 'o' && key !== 'page' && value && value.trim() !== '') {
+                    activeFilters.add(key);
+                }
+            }
+            
+            // Also check form values (for session-stored filters that might not be in URL)
+            if (modalForm) {
+                const formData = new FormData(modalForm);
+                for (const [key, value] of formData.entries()) {
+                    // Skip search, clear, ordering, and page parameters
+                    if (key !== 'search' && key !== 'clear' && key !== 'o' && key !== 'page' && value && value.trim() !== '') {
+                        activeFilters.add(key);
+                    }
+                }
+            }
+            
+            // Also check the main search form for any filter inputs
+            const mainForm = document.querySelector(`#filter-form-${targetId}`);
+            if (mainForm) {
+                const mainFormData = new FormData(mainForm);
+                for (const [key, value] of mainFormData.entries()) {
+                    if (key !== 'search' && value && value.trim() !== '') {
+                        activeFilters.add(key);
+                    }
+                }
+            }
+
+            return activeFilters.size;
+        }
+
+        /**
+         * Update filter count badge
+         * @param {string} targetId - The target container ID
+         */
+        function updateFilterCount(targetId) {
+            const countBadge = document.getElementById(`filter-count-${targetId}`);
+            if (!countBadge) {
+                return;
+            }
+
+            const count = countActiveFilters(targetId);
+            if (count > 0) {
+                countBadge.textContent = count;
+                countBadge.classList.remove('hidden');
+            } else {
+                countBadge.classList.add('hidden');
+            }
+        }
+
+        /**
+         * Initialize filter modal for a specific target ID
+         * @param {string} targetId - The target container ID (e.g., 'valuation-periods-list-container')
+         */
+        function initFilterModal(targetId) {
+            // Re-initialize Flowbite to ensure all components are ready
+            if (typeof initFlowbite === 'function') {
+                initFlowbite();
+            }
+            
+            const modalId = `filter-modal-${targetId}`;
+            // Search in entire document, not just swapped content
+            const modalEl = document.getElementById(modalId);
+            const mainSearchField = document.querySelector(
+                `#filter-form-${targetId} input[name="search"]`
+            );
+            const modalSearchField = document.getElementById(
+                `modal-search-${targetId}`
+            );
+            const modalForm = document.querySelector(`#${modalId} form`);
+
+            // If modal doesn't exist, skip initialization
+            if (!modalEl) {
+                console.warn(`Filter modal not found: ${modalId}`);
+                return;
+            }
+
+            // Initialize Flowbite Modal
+            if (typeof Modal !== "undefined") {
+                const modalKey = `filterModal${targetId.replace(/-/g, '')}`;
+                // Always create a new instance (in case modal was replaced by HTMX)
+                if (window[modalKey]) {
+                    // Destroy existing instance if it exists
+                    try {
+                        window[modalKey].hide();
+                        // Try to destroy the instance if there's a destroy method
+                        if (typeof window[modalKey].destroy === 'function') {
+                            window[modalKey].destroy();
+                        }
+                    } catch (e) {
+                        // Ignore errors if modal is already hidden
+                    }
+                    delete window[modalKey];
+                }
+                // Create new Modal instance
+                try {
+                    window[modalKey] = new Modal(modalEl, {
+                        backdrop: true,
+                        keyboard: true,
+                    });
+                } catch (e) {
+                    console.error(`Error creating modal for ${targetId}:`, e);
+                }
+            } else {
+                console.warn('Flowbite Modal class not available');
+            }
+
+            // Add manual click handler to filter button to toggle modal
+            const filterButton = document.querySelector(
+                `#filter-form-${targetId} button[data-modal-toggle="${modalId}"]`
+            );
+            if (filterButton) {
+                // Remove existing click listeners by using a flag
+                filterButton.removeEventListener('click', filterButton._modalToggleHandler);
+                
+                // Create new handler function
+                const toggleHandler = function(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    
+                    const modalKey = `filterModal${targetId.replace(/-/g, '')}`;
+                    const modalInstance = window[modalKey];
+                    
+                    if (modalInstance) {
+                        // Sync search value before opening
+                        if (mainSearchField && modalSearchField) {
+                            modalSearchField.value = mainSearchField.value;
+                        }
+                        modalInstance.show();
+                    } else {
+                        // Fallback: manually toggle the modal
+                        console.warn(`Modal instance not found for ${targetId}, using manual toggle`);
+                        modalEl.classList.remove('hidden');
+                        modalEl.setAttribute('aria-hidden', 'false');
+                    }
+                };
+                
+                // Store handler reference for cleanup
+                filterButton._modalToggleHandler = toggleHandler;
+                filterButton.addEventListener("click", toggleHandler);
+            }
+            
+            // Add handlers for modal close buttons
+            const closeButtons = modalEl.querySelectorAll('[data-modal-hide="' + modalId + '"]');
+            closeButtons.forEach(function(closeBtn) {
+                closeBtn.removeEventListener('click', closeBtn._modalCloseHandler);
+                
+                const closeHandler = function(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    
+                    const modalKey = `filterModal${targetId.replace(/-/g, '')}`;
+                    const modalInstance = window[modalKey];
+                    
+                    if (modalInstance) {
+                        modalInstance.hide();
+                    } else {
+                        // Fallback: manually hide the modal
+                        modalEl.classList.add('hidden');
+                        modalEl.setAttribute('aria-hidden', 'true');
+                    }
+                };
+                
+                closeBtn._modalCloseHandler = closeHandler;
+                closeBtn.addEventListener("click", closeHandler);
+            });
+
+            // Sync search field between main form and modal
+            if (mainSearchField && modalSearchField) {
+                // Sync search value to modal when it changes
+                mainSearchField.addEventListener("input", function () {
+                    modalSearchField.value = this.value;
+                });
+            }
+
+            // Update main search field when modal form submits (to keep it in sync)
+            if (modalForm) {
+                modalForm.addEventListener("submit", function (e) {
+                    const searchValue = modalSearchField ? modalSearchField.value : "";
+                    if (mainSearchField) {
+                        mainSearchField.value = searchValue;
+                    }
+                    // Update filter count after form submission
+                    setTimeout(function() {
+                        updateFilterCount(targetId);
+                    }, 100);
+                });
+            }
+
+            // Update filter count on initial load (with delay to ensure form is populated from session)
+            setTimeout(function() {
+                updateFilterCount(targetId);
+            }, 200);
+
+            // Listen for changes in modal form fields
+            if (modalForm) {
+                const filterInputs = modalForm.querySelectorAll('input, select, textarea');
+                filterInputs.forEach(function(input) {
+                    if (input.name && input.name !== 'search') {
+                        input.addEventListener('change', function() {
+                            updateFilterCount(targetId);
+                        });
+                        // Also listen for input events for text fields
+                        if (input.type === 'text' || input.type === 'number') {
+                            input.addEventListener('input', function() {
+                                updateFilterCount(targetId);
+                            });
+                        }
+                    }
+                });
+            }
+            
+            // Also listen for changes in the main search form
+            const mainForm = document.querySelector(`#filter-form-${targetId}`);
+            if (mainForm) {
+                const mainFormInputs = mainForm.querySelectorAll('input, select, textarea');
+                mainFormInputs.forEach(function(input) {
+                    if (input.name && input.name !== 'search') {
+                        input.addEventListener('change', function() {
+                            updateFilterCount(targetId);
+                        });
+                    }
+                });
+            }
+
+            // Mark as initialized (but allow re-initialization after HTMX swaps)
+            initializedModals.add(targetId);
+            
+            // Log for debugging
+            //console.log(`Filter modal initialized for: ${targetId}`, {
+            //    modalExists: !!modalEl,
+            //    modalInstance: !!window[`filterModal${targetId.replace(/-/g, '')}`],
+            //    filterButton: !!filterButton
+            //});
+        }
+
+        /**
+         * Auto-detect and initialize all filter modals on the page
+         */
+        function initAllFilterModals() {
+            // Find all filter forms by their ID pattern
+            const filterForms = document.querySelectorAll('[id^="filter-form-"]');
+            filterForms.forEach(function(form) {
+                const formId = form.getAttribute('id');
+                // Extract target ID from form ID (e.g., "filter-form-valuation-periods-list-container" -> "valuation-periods-list-container")
+                const targetId = formId.replace('filter-form-', '');
+                if (targetId) {
+                    initFilterModal(targetId);
+                }
+            });
+        }
+
+        /**
+         * Initialize filter modal for a specific container after HTMX swap
+         * @param {HTMLElement} targetElement - The element that was swapped
+         */
+        function initFilterModalAfterSwap(targetElement) {
+            if (!targetElement || !targetElement.id) {
+                return;
+            }
+
+            const targetId = targetElement.id;
+            
+            // Check if this container has a filter form
+            const filterForm = targetElement.querySelector(`#filter-form-${targetId}`);
+            if (filterForm) {
+                // Reset initialization for this target to allow re-initialization
+                initializedModals.delete(targetId);
+                initFilterModal(targetId);
+            }
+        }
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            initAllFilterModals();
+            // Update all filter counts after a short delay to ensure forms are populated from session
+            setTimeout(function() {
+                const filterForms = document.querySelectorAll('[id^="filter-form-"]');
+                filterForms.forEach(function(form) {
+                    const formId = form.getAttribute('id');
+                    const targetId = formId.replace('filter-form-', '');
+                    if (targetId) {
+                        updateFilterCount(targetId);
+                    }
+                });
+            }, 300);
+        });
+
+        // Re-initialize after HTMX swaps - consolidated handler
+        document.body.addEventListener('htmx:afterSwap', function(event) {
+            if (!event.detail.target) {
+                return;
+            }
+            
+            const targetElement = event.detail.target;
+            const targetId = targetElement.id;
+            
+            // Find all filter forms in the swapped content
+            const allFilterForms = targetElement.querySelectorAll('[id^="filter-form-"]');
+            
+            // Process each filter form found
+            allFilterForms.forEach(function(form) {
+                const formId = form.getAttribute('id');
+                const formTargetId = formId.replace('filter-form-', '');
+                
+                if (formTargetId) {
+                    // Reset initialization to allow re-initialization
+                    initializedModals.delete(formTargetId);
+                    
+                    // Also clear the Flowbite Modal instance if it exists
+                    const modalKey = `filterModal${formTargetId.replace(/-/g, '')}`;
+                    if (window[modalKey]) {
+                        delete window[modalKey];
+                    }
+                    
+                    // Re-initialize the modal with a delay to ensure DOM is ready
+                    setTimeout(function() {
+                        initFilterModal(formTargetId);
+                        updateFilterCount(formTargetId);
+                    }, 200);
+                }
+            });
+            
+            // Also check if the target itself matches a list container pattern
+            if (targetId && targetId.includes('-list-container')) {
+                const filterForm = targetElement.querySelector(`#filter-form-${targetId}`);
+                if (filterForm) {
+                    initializedModals.delete(targetId);
+                    
+                    // Also clear the Flowbite Modal instance if it exists
+                    const modalKey = `filterModal${targetId.replace(/-/g, '')}`;
+                    if (window[modalKey]) {
+                        delete window[modalKey];
+                    }
+                    
+                    setTimeout(function() {
+                        initFilterModal(targetId);
+                        updateFilterCount(targetId);
+                    }, 200);
+                }
+            }
+        });
+
+        // Expose function globally for manual initialization if needed
+        window.initFilterModal = initFilterModal;
+    })();
+</script>
+

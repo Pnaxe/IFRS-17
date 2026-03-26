@@ -1,0 +1,184 @@
+{% extends "layouts/core_layout.html" %}
+{% load static %}
+
+{% block title %}Raw Data Import | Staging{% endblock %}
+
+{% block sidebar %}
+    {% include "sidebars/staging.html" %}
+{% endblock %}
+
+{% block content %}
+    <div class="flex flex-col flex-1 overflow-y-auto max-w-full max-h-full p-2">
+        <div class="bg-white flex-1 shadow overflow-y-auto sm:rounded-sm max-w-full max-h-full">
+            <!-- Header -->
+            <div class="p-4 border-b border-gray-200">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h3 class="text-lg leading-6 font-medium text-gray-900">
+                            Raw Data Import
+                        </h3>
+                        <p class="mt-1 max-w-2xl text-sm text-gray-500">
+                            Upload raw data files (contracts, claims) from admin system and select valuation period for processing
+                        </p>
+                    </div>
+                           <div>
+                               <a href="{% url 'staging:raw_data_imports' %}" 
+                                  class="inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50">
+                                   <svg class="-ml-1 mr-2 h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+                                   </svg>
+                                   Back to Import Sessions
+                               </a>
+                           </div>
+                </div>
+            </div>
+
+            <!-- Upload Form Section -->
+            <div class="p-6">
+                <div class="bg-blue-50 border border-blue-200 rounded-md p-4 mb-6">
+                    <div class="flex">
+                        <div class="flex-shrink-0">
+                            <svg class="h-5 w-5 text-blue-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                                <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd" />
+                            </svg>
+                        </div>
+                        <div class="ml-3">
+                            <h3 class="text-sm font-medium text-blue-800">
+                                Import Instructions
+                            </h3>
+                            <div class="mt-2 text-sm text-blue-700">
+                                <ul class="list-disc list-inside space-y-1">
+                                    <li>Download templates from each card below to see the expected file format</li>
+                                    <li>Upload Excel files (.xlsx or .xls) containing raw data from your admin system</li>
+                                    <li>Supported data types: Contracts and Claims</li>
+                                    <li>Files will be accepted as-is to handle data inconsistencies</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Upload Buttons -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                    <!-- Contracts Upload Card -->
+                    <div class="border border-gray-200 rounded-lg p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <h4 class="text-lg font-medium text-gray-900 flex items-center">
+                                <svg class="mr-2 h-6 w-6 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                                </svg>
+                                Upload Contracts
+                            </h4>
+                            <a href="{% url 'staging:download_raw_data_template' 'contracts' %}" 
+                               class="inline-flex items-center px-3 py-1.5 border border-indigo-300 text-sm font-medium rounded-md text-indigo-700 bg-indigo-50 hover:bg-indigo-100"
+                               title="Download template">
+                                <svg class="h-4 w-4 mr-1.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                                </svg>
+                                Download Template
+                            </a>
+                        </div>
+                        <p class="text-sm text-gray-600 mb-4">
+                            Upload Excel files (.xlsx or .xls) containing contract data from your admin system.
+                        </p>
+                        <button type="button"
+                                onclick="openContractUploadModal()"
+                                class="w-full inline-flex justify-center items-center px-4 py-2.5 border border-transparent text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                            <svg class="-ml-1 mr-2 h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
+                            </svg>
+                            Upload Contracts
+                        </button>
+                    </div>
+
+                    <!-- Claims Upload Card -->
+                    <div class="border border-gray-200 rounded-lg p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <h4 class="text-lg font-medium text-gray-900 flex items-center">
+                                <svg class="mr-2 h-6 w-6 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+                                </svg>
+                                Upload Claims
+                            </h4>
+                            <a href="{% url 'staging:download_raw_data_template' 'claims' %}" 
+                               class="inline-flex items-center px-3 py-1.5 border border-red-300 text-sm font-medium rounded-md text-red-700 bg-red-50 hover:bg-red-100"
+                               title="Download template">
+                                <svg class="h-4 w-4 mr-1.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                                </svg>
+                                Download Template
+                            </a>
+                        </div>
+                        <p class="text-sm text-gray-600 mb-4">
+                            Upload Excel files (.xlsx or .xls) containing claims data from your admin system.
+                        </p>
+                        <button type="button"
+                                onclick="openClaimUploadModal()"
+                                class="w-full inline-flex justify-center items-center px-4 py-2.5 border border-transparent text-sm font-medium rounded-md text-white bg-red-600 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500">
+                            <svg class="-ml-1 mr-2 h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
+                            </svg>
+                            Upload Claims
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    {% include "pages/core/staging/modals/raw_contract_upload_modal.html" with is_form=True modal_id="raw-contract-upload-modal" modal_title="Upload Contracts" %}
+    {% include "pages/core/staging/modals/raw_claim_upload_modal.html" with is_form=True modal_id="raw-claim-upload-modal" modal_title="Upload Claims" %}
+{% endblock %}
+
+{% block scripts %}
+    <script>
+        // Initialize Flowbite Modals
+        const contractModal = new Modal(document.getElementById('raw-contract-upload-modal'), {
+            backdrop: 'static',
+            keyboard: false,
+            backdropClasses: 'bg-gray-900/50 fixed inset-0 z-40',
+        });
+
+        const claimModal = new Modal(document.getElementById('raw-claim-upload-modal'), {
+            backdrop: 'static',
+            keyboard: false,
+            backdropClasses: 'bg-gray-900/50 fixed inset-0 z-40',
+        });
+
+        function openContractUploadModal() {
+            // Load form via HTMX
+            htmx.ajax('GET', '{% url "staging:raw_contract_upload" %}', {
+                target: '#raw-contract-upload-modal-content',
+                swap: 'innerHTML'
+            }).then(() => {
+                // Show modal
+                contractModal.show();
+            });
+        }
+        
+        function openClaimUploadModal() {
+            // Load form via HTMX
+            htmx.ajax('GET', '{% url "staging:raw_claim_upload" %}', {
+                target: '#raw-claim-upload-modal-content',
+                swap: 'innerHTML'
+            }).then(() => {
+                // Show modal
+                claimModal.show();
+            });
+        }
+        
+        // Handle successful form submission - close modal and redirect
+        document.body.addEventListener('htmx:afterRequest', function(event) {
+            if (event.detail.xhr.status === 204) {
+                if (contractModal && !document.getElementById('raw-contract-upload-modal').classList.contains('hidden')) {
+                    contractModal.hide();
+                }
+                if (claimModal && !document.getElementById('raw-claim-upload-modal').classList.contains('hidden')) {
+                    claimModal.hide();
+                }
+            }
+        });
+    </script>
+{% endblock %}
+

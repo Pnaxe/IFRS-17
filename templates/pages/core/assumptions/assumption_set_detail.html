@@ -1,0 +1,634 @@
+{% extends "layouts/core_layout.html" %}
+{% load static %}
+{% load dictionary_tags %}
+
+{% block title %}{{ assumption_set.name }} - Assumption Set Details{% endblock %}
+
+{% block sidebar %}
+    {% include "sidebars/assumptions.html" %}
+{% endblock %}
+
+{% block content %}
+    <div class="flex-1 p-2 flex flex-col p-0 max-w-full max-h-full overflow-x-auto">
+        <!-- Header Section -->
+        <div class="bg-white rounded-sm shadow-sm border border-gray-200 p-4 mb-6">
+            <div class="flex justify-between items-start">
+                <div class="flex-1">
+                    <div class="flex items-center gap-4 mb-2">
+                    <div>
+                        <h1 class="text-base font-bold text-gray-900">{{ assumption_set.name }}</h1>
+                    <p class="text-gray-600 text-sm">{{ assumption_set.description | default:"No description assigned" }}</p>
+                    </div>
+                        <span class="px-3 py-1 text-xs font-medium rounded-full bg-green-100 text-green-800 border border-green-200">
+                            Active
+                        </span>
+                    </div>
+                    <!-- Key Metrics Cards -->
+                </div>
+                <!-- Action Buttons -->
+                <div class="flex items-center gap-3 ml-4">
+                    <a href="{% url 'assumptions:assumption-sets' %}"
+                       class="inline-flex items-center px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors">
+                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                  d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+                        </svg>
+                        Back to List
+                    </a>
+
+                    <button id="edit-assumption-set-btn" data-id="{{ assumption_set.id }}"
+                            class="inline-flex items-center px-4 py-2 border border-transparent rounded-lg text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors">
+                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                  d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                        </svg>
+                        Edit Set
+                    </button>
+                </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 mt-6">
+                <div class="bg-gradient-to-r from-blue-50 to-blue-100 p-4 rounded-sm border border-blue-200">
+                    <div class="flex items-center">
+                        <div class="p-2 bg-blue-500 rounded-lg">
+                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
+                            </svg>
+                        </div>
+                        <div class="ml-4">
+                            <p class="text-sm font-medium text-blue-600">Set Type</p>
+                            <p class="text-base font-bold text-blue-900">{{ assumption_set.get_set_type_display|default:"N/A" }}</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-gradient-to-r from-green-50 to-green-100 p-4 rounded-sm border border-green-200">
+                    <div class="flex items-center">
+                        <div class="p-2 bg-green-500 rounded-lg">
+                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                            </svg>
+                        </div>
+                        <div class="ml-4">
+                            <p class="text-sm font-medium text-green-600">Components</p>
+                            <p class="text-base font-bold text-green-900">{{ assumption_set.mortality_tables.count|add:assumption_set.lapse_assumptions.count|add:assumption_set.expense_assumptions.count|add:assumption_set.discount_curves.count|add:assumption_set.risk_adjustments.count|default:"0" }}</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-gradient-to-r from-purple-50 to-purple-100 p-4 rounded-sm border border-purple-200">
+                    <div class="flex items-center">
+                        <div class="p-2 bg-purple-500 rounded-lg">
+                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                            </svg>
+                        </div>
+                        <div class="ml-4">
+                            <p class="text-sm font-medium text-purple-600">Effective Date</p>
+                            <p class="text-base font-bold text-purple-900">{{ assumption_set.effective_date|date:"M d, Y"|default:"N/A" }}</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-gradient-to-r from-orange-50 to-orange-100 p-4 rounded-sm border border-orange-200">
+                    <div class="flex items-center">
+                        <div class="p-2 bg-orange-500 rounded-lg">
+                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                            </svg>
+                        </div>
+                        <div class="ml-4">
+                            <p class="text-sm font-medium text-orange-600">Usage Count</p>
+                            <p class="text-base font-bold text-orange-900">{{ assumption_set.valuation_runs.count|default:"0" }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabs Section -->
+        <div class="bg-white flex-1 rounded-sm shadow-sm border border-gray-200">
+            <!-- Tab Navigation -->
+            <div class="border-b border-gray-200">
+                <nav class="-mb-px flex space-x-8 px-6" aria-label="Tabs">
+                    <button onclick="showTab('overview')" id="tab-overview"
+                            class="tab-button border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm transition-colors">
+                        <div class="flex items-center">
+                            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
+                            </svg>
+                            Set Overview
+                        </div>
+                    </button>
+                    <button onclick="showTab('components')" id="tab-components"
+                            class="tab-button border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm transition-colors">
+                        <div class="flex items-center">
+                            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                            </svg>
+                            Components
+                        </div>
+                    </button>
+                    <button onclick="showTab('usage')" id="tab-usage"
+                            class="tab-button border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm transition-colors">
+                        <div class="flex items-center">
+                            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                            Usage Information
+                        </div>
+                    </button>
+                </nav>
+            </div>
+
+            <!-- Tab Content -->
+            <div class="p-6">
+                <!-- Set Overview Tab -->
+                <div id="tab-content-overview" class="tab-content">
+                    <div class="space-y-6">
+                        <!-- Set Information -->
+                        <div class="bg-gray-50 rounded-lg p-6">
+                            <h3 class="text-lg font-semibold text-gray-900 mb-4 flex items-center">
+                                <svg class="w-5 h-5 mr-2 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                          d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
+                                Set Information
+                            </h3>
+                            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-600 mb-1">Set Code</label>
+                                    <p class="text-base font-semibold text-gray-900">{{ assumption_set.code|default:"N/A" }}</p>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-600 mb-1">Set Name</label>
+                                    <p class="text-base font-semibold text-gray-900">{{ assumption_set.name }}</p>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-600 mb-1">Set Type</label>
+                                    <p class="text-base font-semibold text-gray-900">{{ assumption_set.get_set_type_display|default:"N/A" }}</p>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-600 mb-1">Effective Date</label>
+                                    <p class="text-base font-semibold text-gray-900">{{ assumption_set.effective_date|date:"M d, Y"|default:"N/A" }}</p>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-600 mb-1">Created Date</label>
+                                    <p class="text-base font-semibold text-gray-900">{{ assumption_set.created_at|date:"M d, Y H:i"|default:"N/A" }}</p>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-600 mb-1">Last Updated</label>
+                                    <p class="text-base font-semibold text-gray-900">{{ assumption_set.updated_at|date:"M d, Y H:i"|default:"N/A" }}</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Description -->
+                        {% if assumption_set.description %}
+                        <div class="bg-gray-50 rounded-lg p-6">
+                            <h3 class="text-lg font-semibold text-gray-900 mb-4 flex items-center">
+                                <svg class="w-5 h-5 mr-2 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                          d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                                </svg>
+                                Description
+                            </h3>
+                            <p class="text-gray-700 leading-relaxed">{{ assumption_set.description }}</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Components Tab -->
+                <div id="tab-content-components" class="tab-content hidden">
+
+                    <div class="space-y-6">
+                        <div class="bg-gray-50 rounded-lg p-6">
+                            <h3 class="text-lg font-semibold text-gray-900 mb-4 flex items-center">
+                                <svg class="w-5 h-5 mr-2 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                          d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                                </svg>
+                                Linked Components
+                            </h3>
+                            <p class="text-gray-600 mb-4">Tables and curves used in this assumption set</p>
+                            <div class="overflow-x-auto">
+                                <table class="min-w-full divide-y divide-gray-200">
+                                    <thead class="bg-gray-50">
+                                        <tr>
+                                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                                Component
+                                            </th>
+                                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                                Type
+                                            </th>
+                                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                                Adjustment Factor
+                                            </th>
+                                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                                Status
+                                            </th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="bg-white divide-y divide-gray-200">
+                                        <!-- Mortality Tables -->
+                                        {% for table in assumption_set.mortality_tables.all %}
+                                            <tr>
+                                                <td class="px-6 py-4 whitespace-nowrap">
+                                                    <div class="flex items-center">
+                                                        <div class="text-sm font-medium text-gray-900">
+                                                            <a href="{% url 'assumptions:mortality-table-detail' table.id %}" class="text-indigo-600 hover:text-indigo-700 font-semibold hover:font-bold">
+                                                                {{ table.name | upper }}
+                                                            </a>
+                                                        </div>
+                                                    </div>
+                                                </td>
+                                                <td class="px-6 py-4 whitespace-nowrap">
+                                                    <div class="text-sm text-gray-900">
+                                                        MORTALITY
+                                                    </div>
+                                                </td>
+                                                <td class="px-6 py-4 whitespace-nowrap">
+                                                    × {{ assumption_set.mortality_adjustment_factors|get_item:table.id|default:"1.0" | upper }}
+                                                </td>
+                                                <td class="px-6 py-4 whitespace-nowrap">
+                                                    <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">
+                                                        Active
+                                                    </span>
+                                                </td>
+                                            </tr>
+                                        {% endfor %}
+
+                                        <!-- Lapse Assumptions -->
+                                        {% for lapse in assumption_set.lapse_assumptions.all %}
+                                            <tr>
+                                                <td class="px-6 py-4 whitespace-nowrap">
+                                                    <div class="flex items-center">
+                                                        <div class="text-sm font-medium text-gray-900">
+                                                            <a href="{% url 'assumptions:lapse-table-detail' lapse.id %}" class="text-indigo-600 hover:text-indigo-700 font-semibold hover:font-bold">
+                                                                {{ lapse.name | upper }}
+                                                            </a>
+                                                        </div>
+                                                    </div>
+                                                </td>
+                                                <td class="px-6 py-4 whitespace-nowrap">
+                                                    <div class="text-sm text-gray-900">
+                                                        LAPSE
+                                                    </div>
+                                                </td>
+                                                <td class="px-6 py-4 whitespace-nowrap">
+                                                    × {{ assumption_set.lapse_adjustment_factors|get_item:lapse.id|default:"1.0" | upper }}
+                                                </td>
+                                                <td class="px-6 py-4 whitespace-nowrap">
+                                                    <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">
+                                                        Active
+                                                    </span>
+                                                </td>
+                                            </tr>
+                                        {% endfor %}
+
+                                        <!-- Expense Assumptions -->
+                                        {% for expense in assumption_set.expense_assumptions.all %}
+                                            <tr>
+                                                <td class="px-6 py-4 whitespace-nowrap">
+                                                    <div class="flex items-center">
+                                                        <div class="text-sm font-medium text-gray-900">
+                                                            <a href="{% url 'assumptions:expense-assumption-detail' expense.id %}" class="text-indigo-600 hover:text-indigo-700 font-semibold hover:font-bold">
+                                                                {{ expense.name | upper }}
+                                                            </a>
+                                                        </div>
+                                                    </div>
+                                                </td>
+                                                <td class="px-6 py-4 whitespace-nowrap">
+                                                    <div class="text-sm text-gray-900">
+                                                        EXPENSE
+                                                    </div>
+                                                </td>
+                                                <td class="px-6 py-4 whitespace-nowrap">
+                                                    × {{ assumption_set.expense_adjustment_factors|get_item:expense.id|default:"1.0" | upper }}
+                                                </td>
+                                                <td class="px-6 py-4 whitespace-nowrap">
+                                                    <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">
+                                                        Active
+                                                    </span>
+                                                </td>
+                                            </tr>
+                                        {% endfor %}
+
+                                        <!-- Discount Curves -->
+                                        {% for curve in assumption_set.discount_curves.all %}
+                                            <tr>
+                                                <td class="px-6 py-4 whitespace-nowrap">
+                                                    <div class="flex items-center">
+                                                        <div class="text-sm font-medium text-gray-900">
+                                                            <a href="{% url 'assumptions:yield-curve-detail' curve.id %}" class="text-indigo-600 hover:text-indigo-700 font-semibold hover:font-bold">
+                                                                {{ curve.name | upper }}
+                                                            </a>
+                                                        </div>
+                                                    </div>
+                                                </td>
+                                                <td class="px-6 py-4 whitespace-nowrap">
+                                                    <div class="text-sm text-gray-900">
+                                                        DISCOUNT
+                                                    </div>
+                                                </td>
+                                                <td class="px-6 py-4 whitespace-nowrap">
+                                                    +{{ assumption_set.discount_curve_adjustments|get_item:curve.id|default:"0" | upper }} bps
+                                                </td>
+                                                <td class="px-6 py-4 whitespace-nowrap">
+                                                    <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">
+                                                        Active
+                                                    </span>
+                                                </td>
+                                            </tr>
+                                        {% endfor %}
+
+                                        <!-- Risk Adjustments -->
+                                        {% for risk in assumption_set.risk_adjustments.all %}
+                                            <tr>
+                                                <td class="px-6 py-4 whitespace-nowrap">
+                                                    <div class="flex items-center">
+                                                        <div class="text-sm font-medium text-gray-900">
+                                                            <a href="{% url 'assumptions:risk-adjustment-detail' risk.id %}" class="text-indigo-600 hover:text-indigo-700 font-semibold hover:font-bold">
+                                                                {{ risk.name | upper }}
+                                                            </a>
+                                                        </div>
+                                                    </div>
+                                                </td>
+                                                <td class="px-6 py-4 whitespace-nowrap">
+                                                    <div class="text-sm text-gray-900">
+                                                        RISK ADJUSTMENT
+                                                    </div>
+                                                </td>
+                                                <td class="px-6 py-4 whitespace-nowrap">
+                                                    × {{ assumption_set.risk_adjustment_factors|get_item:risk.id|default:"1.0" | upper }}
+                                                </td>
+                                                <td class="px-6 py-4 whitespace-nowrap">
+                                                    <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">
+                                                        Active
+                                                    </span>
+                                                </td>
+                                            </tr>
+                                        {% endfor %}
+
+                                        {% if not assumption_set.mortality_tables.all and not assumption_set.lapse_assumptions.all and not assumption_set.expense_assumptions.all and not assumption_set.discount_curves.all and not assumption_set.risk_adjustments.all %}
+                                            <tr>
+                                                <td colspan="4" class="px-6 py-4 text-sm text-gray-500 text-center">
+                                                    No components linked to this assumption set
+                                                </td>
+                                            </tr>
+                                        {% endif %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Usage Information Tab -->
+                <div id="tab-content-usage" class="tab-content hidden">
+
+                    <div class="space-y-6">
+                        <div class="bg-gray-50 rounded-lg p-6">
+                            <h3 class="text-lg font-semibold text-gray-900 mb-4 flex items-center">
+                                <svg class="w-5 h-5 mr-2 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                          d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
+                                Usage Information
+                            </h3>
+                            <p class="text-gray-600 mb-4">Valuation runs using this assumption set</p>
+                            <div class="overflow-x-auto">
+                                <table class="min-w-full divide-y divide-gray-200">
+                                    <thead class="bg-gray-50">
+                                        <tr>
+                                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                                Run Code
+                                            </th>
+                                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                                Run Name
+                                            </th>
+                                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                                Valuation Date
+                                            </th>
+                                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                                Status
+                                            </th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="bg-white divide-y divide-gray-200">
+                                        {% for run in assumption_set.valuation_runs.all %}
+                                            <tr>
+                                                <td class="px-6 py-4 whitespace-nowrap">
+                                                    <div class="flex items-center">
+                                                        <div class="text-sm font-medium text-gray-900">
+                                                            <a href="{% url 'enterprise_valuations:valuation_runs_detail' run.id %}" class="text-indigo-600 hover:text-indigo-700 font-semibold hover:font-bold">
+                                                                {{ run.run_code | upper }}
+                                                            </a>
+                                                        </div>
+                                                    </div>
+                                                </td>
+                                                <td class="px-6 py-4 whitespace-nowrap">
+                                                    <div class="text-sm text-gray-900">
+                                                        {{ run.run_name | upper }}
+                                                    </div>
+                                                </td>
+                                                <td class="px-6 py-4 whitespace-nowrap">
+                                                    {{ run.valuation_date|date:"Y-m-d" | upper }}
+                                                </td>
+                                                <td class="px-6 py-4 whitespace-nowrap">
+                                                    <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full
+                                                        {% if run.status == 'COMPLETED' %}bg-green-100 text-green-800
+                                                        {% elif run.status == 'FAILED' %}bg-red-100 text-red-800
+                                                        {% else %}bg-yellow-100 text-yellow-800{% endif %}">
+                                                        {{ run.get_status_display }}
+                                                    </span>
+                                                </td>
+                                            </tr>
+                                        {% empty %}
+                                            <tr>
+                                                <td colspan="4" class="px-6 py-4 text-sm text-gray-500 text-center">
+                                                    No valuation runs using this assumption set
+                                                </td>
+                                            </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+        </div>
+    </div>
+
+    <!-- Edit Modal -->
+    <div id="assumption-set-modal" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-lg shadow-xl w-full max-w-4xl p-6 max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-xl font-semibold text-gray-800" id="modal-title">Edit Assumption Set</h2>
+                <button type="button" class="text-gray-400 hover:text-gray-500" onclick="closeModal()">
+                    <svg class="h-6 w-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+            <form id="assumption-set-form" method="post">
+                {% csrf_token %}
+                <div class="space-y-6">
+                    <!-- Basic Information -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="col-span-2">
+                            <label for="name" class="block text-sm font-medium text-gray-700">Name</label>
+                            <input type="text" id="name" name="name" value="{{ assumption_set.name }}" required
+                                   class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                        </div>
+                        <div>
+                            <label for="assumption_date" class="block text-sm font-medium text-gray-700">Assumption Date</label>
+                            <input type="date" id="assumption_date" name="assumption_date" value="{{ assumption_set.assumption_date|date:'Y-m-d' }}" required
+                                   class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                        </div>
+                        <div>
+                            <label for="set_type" class="block text-sm font-medium text-gray-700">Set Type</label>
+                            <select id="set_type" name="set_type" required
+                                    class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                                {% for value, label in assumption_set.SET_TYPE_CHOICES %}
+                                    <option value="{{ value }}" {% if assumption_set.set_type == value %}selected{% endif %}>{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Description -->
+                    <div>
+                        <label for="description" class="block text-sm font-medium text-gray-700">Description</label>
+                        <textarea id="description" name="description" rows="3"
+                                  class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">{{ assumption_set.description }}</textarea>
+                    </div>
+
+                    <!-- Assumptions Selection -->
+                    <div class="space-y-6">
+                        <!-- Mortality Tables -->
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Mortality Tables</label>
+                            <div class="space-y-2">
+                                {% for table in mortality_tables %}
+                                    <div class="flex items-center justify-between">
+                                        <div class="flex items-center">
+                                            <input type="checkbox" name="mortality_tables" value="{{ table.id }}"
+                                                   {% if table in assumption_set.mortality_tables.all %}checked{% endif %}
+                                                   class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded">
+                                            <label class="ml-2 text-sm text-gray-700">{{ table.name }}</label>
+                                        </div>
+                                        <input type="number" name="mortality_adjustment_{{ table.id }}" 
+                                               value="{{ assumption_set.mortality_adjustment_factors|get_item:table.id|default:'1.0' }}"
+                                               step="0.01" class="w-24 rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <!-- Similar sections for other assumption types -->
+                        <!-- Lapse Assumptions -->
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Lapse Assumptions</label>
+                            <div class="space-y-2">
+                                {% for lapse in lapse_assumptions %}
+                                    <div class="flex items-center justify-between">
+                                        <div class="flex items-center">
+                                            <input type="checkbox" name="lapse_assumptions" value="{{ lapse.id }}"
+                                                   {% if lapse in assumption_set.lapse_assumptions.all %}checked{% endif %}
+                                                   class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded">
+                                            <label class="ml-2 text-sm text-gray-700">{{ lapse.name }}</label>
+                                        </div>
+                                        <input type="number" name="lapse_adjustment_{{ lapse.id }}"
+                                               value="{{ assumption_set.lapse_adjustment_factors|get_item:lapse.id|default:'1.0' }}"
+                                               step="0.01" class="w-24 rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <!-- Add similar sections for expense_assumptions, discount_curves, and risk_adjustments -->
+                    </div>
+                </div>
+
+                <div class="mt-6 flex justify-end space-x-3">
+                    <button type="button" onclick="closeModal()"
+                            class="bg-white py-2 px-4 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                        Cancel
+                    </button>
+                    <button type="submit"
+                            class="bg-indigo-600 py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                        Save Changes
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+{% endblock %}
+
+{% block scripts %}
+    {% include 'components/overlay-loading-spinner.html' %}
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            document.getElementById('edit-assumption-set-btn').addEventListener('click', openModal);
+            
+            // Initialize first tab as active
+            showTab('overview');
+        });
+
+        function showTab(tabName) {
+            // Hide all tab contents
+            const tabContents = document.querySelectorAll('.tab-content');
+            tabContents.forEach(content => {
+                content.classList.add('hidden');
+            });
+
+            // Remove active class from all tab buttons
+            const tabButtons = document.querySelectorAll('.tab-button');
+            tabButtons.forEach(button => {
+                button.classList.remove('border-indigo-500', 'text-indigo-600');
+                button.classList.add('border-transparent', 'text-gray-500');
+            });
+
+            // Show selected tab content
+            const selectedContent = document.getElementById(`tab-content-${tabName}`);
+            if (selectedContent) {
+                selectedContent.classList.remove('hidden');
+            }
+
+            // Add active class to selected tab button
+            const selectedButton = document.getElementById(`tab-${tabName}`);
+            if (selectedButton) {
+                selectedButton.classList.remove('border-transparent', 'text-gray-500');
+                selectedButton.classList.add('border-indigo-500', 'text-indigo-600');
+            }
+        }
+
+        function openModal() {
+            document.getElementById('assumption-set-modal').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('assumption-set-modal').classList.add('hidden');
+        }
+
+        // Close modal when clicking outside
+        document.getElementById('assumption-set-modal').addEventListener('click', function (e) {
+            if (e.target === this) {
+                closeModal();
+            }
+        });
+
+        // Prevent event propagation from modal content
+        document.querySelector('#assumption-set-modal > div').addEventListener('click', function (e) {
+            e.stopPropagation();
+        });
+    </script>
+{% endblock %}

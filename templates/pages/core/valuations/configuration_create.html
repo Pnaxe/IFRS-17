@@ -1,0 +1,337 @@
+{% extends "core_layout.html" %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}Create Configuration - Enterprise Valuations{% endblock %}
+
+{% block sidebar %}
+    {% include "partials/sidebars/enterprise_valuations.html" %}
+{% endblock %}
+
+{% block content %}
+<div class="flex-1 p-6">
+    <!-- Page Header -->
+    <div class="mb-6">
+        <div class="flex items-center justify-between">
+            <div>
+                <h1 class="text-2xl font-bold text-gray-900">Create Configuration</h1>
+                <p class="text-gray-600 mt-1">Set up a new enterprise valuation configuration</p>
+            </div>
+            <div class="flex space-x-3">
+                <a href="{% url 'enterprise_valuations:configuration_list' %}" 
+                   class="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50">
+                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+                    </svg>
+                    Back to List
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Form Container -->
+    <div class="bg-white shadow rounded-lg">
+        <form method="post" id="configurationForm" class="space-y-6 p-6">
+            {% csrf_token %}
+                        
+            <!-- Basic Information -->
+            <div class="bg-gray-50 rounded-lg p-6">
+                <h3 class="text-lg font-medium text-gray-900 mb-4 flex items-center">
+                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                    Basic Information
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label for="{{ form.name.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                            Configuration Name <span class="text-red-500">*</span>
+                        </label>
+                        {{ form.name }}
+                        {% if form.name.errors %}
+                            <p class="text-red-600 text-sm mt-1">{{ form.name.errors.0 }}</p>
+                        {% endif %}
+                        <p class="text-gray-500 text-sm mt-1">Unique name for this configuration</p>
+                    </div>
+                    <div>
+                        <label for="{{ form.is_active.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">Status</label>
+                        <div class="flex items-center">
+                            {{ form.is_active }}
+                            <label class="ml-2 text-sm text-gray-700" for="{{ form.is_active.id_for_label }}">
+                                Active Configuration
+                            </label>
+                        </div>
+                        <p class="text-gray-500 text-sm mt-1">Enable this configuration for use</p>
+                    </div>
+                </div>
+                <div class="mt-6">
+                    <label for="{{ form.description.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">Description</label>
+                    {{ form.description }}
+                    {% if form.description.errors %}
+                        <p class="text-red-600 text-sm mt-1">{{ form.description.errors.0 }}</p>
+                    {% endif %}
+                    <p class="text-gray-500 text-sm mt-1">Optional description of this configuration</p>
+                </div>
+            </div>
+
+            <!-- Default Calculation Settings -->
+            <div class="bg-gray-50 rounded-lg p-6">
+                <h3 class="text-lg font-medium text-gray-900 mb-4 flex items-center">
+                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/>
+                    </svg>
+                    Default Calculation Settings
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div>
+                        <label for="{{ form.default_discount_rate.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">Default Discount Rate (%)</label>
+                        {{ form.default_discount_rate }}
+                        {% if form.default_discount_rate.errors %}
+                            <p class="text-red-600 text-sm mt-1">{{ form.default_discount_rate.errors.0 }}</p>
+                        {% endif %}
+                        <p class="text-gray-500 text-sm mt-1">Default discount rate for calculations (e.g., 5.0 for 5%)</p>
+                    </div>
+                    <div>
+                        <label for="{{ form.default_risk_adjustment_rate.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">Risk Adjustment Rate (%)</label>
+                        {{ form.default_risk_adjustment_rate }}
+                        {% if form.default_risk_adjustment_rate.errors %}
+                            <p class="text-red-600 text-sm mt-1">{{ form.default_risk_adjustment_rate.errors.0 }}</p>
+                        {% endif %}
+                        <p class="text-gray-500 text-sm mt-1">Default risk adjustment rate (e.g., 2.5 for 2.5%)</p>
+                    </div>
+                    <div>
+                        <label for="{{ form.default_calculation_method.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">Calculation Method</label>
+                        {{ form.default_calculation_method }}
+                        {% if form.default_calculation_method.errors %}
+                            <p class="text-red-600 text-sm mt-1">{{ form.default_calculation_method.errors.0 }}</p>
+                        {% endif %}
+                        <p class="text-gray-500 text-sm mt-1">Default calculation method to use</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Performance Settings -->
+            <div class="bg-gray-50 rounded-lg p-6">
+                <h3 class="text-lg font-medium text-gray-900 mb-4 flex items-center">
+                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                    </svg>
+                    Performance Settings
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div>
+                        <label for="{{ form.batch_size.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">Batch Size</label>
+                        {{ form.batch_size }}
+                        {% if form.batch_size.errors %}
+                            <p class="text-red-600 text-sm mt-1">{{ form.batch_size.errors.0 }}</p>
+                        {% endif %}
+                        <p class="text-gray-500 text-sm mt-1">Number of contracts to process in each batch (default: 1000)</p>
+                    </div>
+                    <div>
+                        <label for="{{ form.max_parallel_jobs.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">Max Parallel Jobs</label>
+                        {{ form.max_parallel_jobs }}
+                        {% if form.max_parallel_jobs.errors %}
+                            <p class="text-red-600 text-sm mt-1">{{ form.max_parallel_jobs.errors.0 }}</p>
+                        {% endif %}
+                        <p class="text-gray-500 text-sm mt-1">Maximum number of parallel processing jobs (default: 4)</p>
+                    </div>
+                    <div>
+                        <label for="{{ form.timeout_minutes.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">Timeout (Minutes)</label>
+                        {{ form.timeout_minutes }}
+                        {% if form.timeout_minutes.errors %}
+                            <p class="text-red-600 text-sm mt-1">{{ form.timeout_minutes.errors.0 }}</p>
+                        {% endif %}
+                        <p class="text-gray-500 text-sm mt-1">Maximum execution time in minutes (default: 120)</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Validation Settings -->
+            <div class="bg-gray-50 rounded-lg p-6">
+                <h3 class="text-lg font-medium text-gray-900 mb-4 flex items-center">
+                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                    Validation Settings
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <div class="flex items-center">
+                            {{ form.enable_data_validation }}
+                            <label class="ml-2 text-sm text-gray-700" for="{{ form.enable_data_validation.id_for_label }}">
+                                Enable Data Validation
+                            </label>
+                        </div>
+                        <p class="text-gray-500 text-sm mt-1">Perform data validation before calculations</p>
+                    </div>
+                    <div>
+                        <div class="flex items-center">
+                            {{ form.enable_result_validation }}
+                            <label class="ml-2 text-sm text-gray-700" for="{{ form.enable_result_validation.id_for_label }}">
+                                Enable Result Validation
+                            </label>
+                        </div>
+                        <p class="text-gray-500 text-sm mt-1">Validate calculation results</p>
+                    </div>
+                </div>
+            </div>
+            <!-- Output Settings -->
+            <div class="bg-gray-50 rounded-lg p-6">
+                <h3 class="text-lg font-medium text-gray-900 mb-4 flex items-center">
+                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                    </svg>
+                    Output Settings
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <div class="flex items-center">
+                            {{ form.auto_generate_reports }}
+                            <label class="ml-2 text-sm text-gray-700" for="{{ form.auto_generate_reports.id_for_label }}">
+                                Auto Generate Reports
+                            </label>
+                        </div>
+                        <p class="text-gray-500 text-sm mt-1">Automatically generate reports after completion</p>
+                    </div>
+                    <div>
+                        <div class="flex items-center">
+                            {{ form.retain_intermediate_results }}
+                            <label class="ml-2 text-sm text-gray-700" for="{{ form.retain_intermediate_results.id_for_label }}">
+                                Retain Intermediate Results
+                            </label>
+                        </div>
+                        <p class="text-gray-500 text-sm mt-1">Keep intermediate calculation results for debugging</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Notification Settings -->
+            <div class="bg-gray-50 rounded-lg p-6">
+                <h3 class="text-lg font-medium text-gray-900 mb-4 flex items-center">
+                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-5 5v-5zM4.828 4.828A4 4 0 015.5 4H9v1H5.5a3 3 0 00-2.121.879l-.707.707A3 3 0 002 8.5V12h1V8.5a2 2 0 01.586-1.414l.707-.707A2 2 0 015.5 6H9V4H5.5a4 4 0 00-2.828 1.172z"/>
+                    </svg>
+                    Notification Settings
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <div class="flex items-center">
+                            {{ form.send_completion_notifications }}
+                            <label class="ml-2 text-sm text-gray-700" for="{{ form.send_completion_notifications.id_for_label }}">
+                                Send Completion Notifications
+                            </label>
+                        </div>
+                        <p class="text-gray-500 text-sm mt-1">Send notifications when runs complete successfully</p>
+                    </div>
+                    <div>
+                        <div class="flex items-center">
+                            {{ form.send_error_notifications }}
+                            <label class="ml-2 text-sm text-gray-700" for="{{ form.send_error_notifications.id_for_label }}">
+                                Send Error Notifications
+                            </label>
+                        </div>
+                        <p class="text-gray-500 text-sm mt-1">Send notifications when errors occur</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Form Actions -->
+            <div class="flex justify-between pt-6 border-t border-gray-200">
+                <a href="{% url 'enterprise_valuations:configuration_list' %}" 
+                   class="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50">
+                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                    Cancel
+                </a>
+                <button type="submit" 
+                        class="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                    </svg>
+                    Create Configuration
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Set default values
+        const batchSizeField = document.getElementById('{{ form.batch_size.id_for_label }}');
+        const maxJobsField = document.getElementById('{{ form.max_parallel_jobs.id_for_label }}');
+        const timeoutField = document.getElementById('{{ form.timeout_minutes.id_for_label }}');
+        const discountRateField = document.getElementById('{{ form.default_discount_rate.id_for_label }}');
+        const riskAdjustmentField = document.getElementById('{{ form.default_risk_adjustment_rate.id_for_label }}');
+        
+        // Set default values if fields are empty
+        if (!batchSizeField.value) batchSizeField.value = '1000';
+        if (!maxJobsField.value) maxJobsField.value = '4';
+        if (!timeoutField.value) timeoutField.value = '120';
+        if (!discountRateField.value) discountRateField.value = '5.0';
+        if (!riskAdjustmentField.value) riskAdjustmentField.value = '2.5';
+        
+        // Form validation
+        const form = document.getElementById('configurationForm');
+        const nameField = document.getElementById('{{ form.name.id_for_label }}');
+        
+        form.addEventListener('submit', function(e) {
+            let isValid = true;
+            
+            // Validate required fields
+            if (!nameField.value.trim()) {
+                isValid = false;
+                showFieldError(nameField, 'Configuration name is required');
+            }
+            
+            // Validate numeric fields
+            const numericFields = [
+                { field: discountRateField, name: 'Discount rate', min: 0, max: 100 },
+                { field: riskAdjustmentField, name: 'Risk adjustment rate', min: 0, max: 100 },
+                { field: batchSizeField, name: 'Batch size', min: 1, max: 10000 },
+                { field: maxJobsField, name: 'Max parallel jobs', min: 1, max: 20 },
+                { field: timeoutField, name: 'Timeout', min: 1, max: 1440 }
+            ];
+            
+            numericFields.forEach(function(item) {
+                const value = parseFloat(item.field.value);
+                if (isNaN(value) || value < item.min || value > item.max) {
+                    isValid = false;
+                    showFieldError(item.field, `${item.name} must be between ${item.min} and ${item.max}`);
+                }
+            });
+            
+            if (!isValid) {
+                e.preventDefault();
+            }
+        });
+        
+        // Clear errors on input
+        [nameField, discountRateField, riskAdjustmentField, batchSizeField, maxJobsField, timeoutField].forEach(function(field) {
+            field.addEventListener('input', function() {
+                clearFieldError(this);
+            });
+        });
+        
+        function showFieldError(field, message) {
+            clearFieldError(field);
+            field.classList.add('border-red-500');
+            const errorDiv = document.createElement('p');
+            errorDiv.className = 'text-red-600 text-sm mt-1';
+            errorDiv.textContent = message;
+            field.parentNode.appendChild(errorDiv);
+        }
+        
+        function clearFieldError(field) {
+            field.classList.remove('border-red-500');
+            const errorDiv = field.parentNode.querySelector('.text-red-600');
+            if (errorDiv) {
+                errorDiv.remove();
+            }
+        }
+    });
+</script>
+{% endblock %}

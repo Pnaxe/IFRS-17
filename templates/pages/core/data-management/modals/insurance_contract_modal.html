@@ -1,0 +1,9 @@
+{% extends "components/modal.html" %}
+
+{% block modal_id %}insurance-contract-modal{% endblock %}
+{% block modal_title %}Add New Insurance Contract{% endblock %}
+
+{% block modal_content %}
+{#    {% include "pages/core/data-management/forms/insurance_contract_form.html" %}#}
+    {% include "components/overlay-loading-spinner.html" with overlay_id="form-indicator" %}
+{% endblock %} 

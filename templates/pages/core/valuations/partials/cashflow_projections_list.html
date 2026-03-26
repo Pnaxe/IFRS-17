@@ -1,0 +1,50 @@
+{% load static %}
+<div class="flex-1 max-w-full overflow-auto">
+    {% if cashflows %}
+        <table class="min-w-full divide-y divide-gray-200">
+            <thead class="bg-gray-50">
+            <tr>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Contract</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Contract Group</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Type</th>
+                <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Amount</th>
+                <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Present Value</th>
+                <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider"></th>
+            </tr>
+            </thead>
+            <tbody class="bg-white divide-y divide-gray-200">
+            {% for cashflow in cashflows %}
+                <tr>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{{ cashflow.contract.contract_number }}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ cashflow.contract.contract_group.name }}</td>
+                    <td class="px-6 py-4 text-sm text-gray-500">{{ cashflow.cashflow_date }}</td>
+                    <td>
+                    <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full  {% if cashflow.cashflow_type == 'PREMIUM' %}bg-green-100 text-green-800{% elif cashflow.cashflow_type == 'CLAIM' %}bg-red-100 text-red-800{% elif cashflow.cashflow_type == 'EXPENSE' %}bg-yellow-100 text-yellow-800{% endif %}">
+                        {{ cashflow.get_cashflow_type_display }}
+                    </span>
+                    </td>
+                    <td class="px-6 py-4 text-right text-sm text-gray-500">{{ cashflow.amount|floatformat:2 }}</td>
+                    <td class="px-6 py-4 text-right text-sm text-gray-500">{{ cashflow.present_value|floatformat:2 }}</td>
+                    <td class="px-6 py-4 text-right text-sm font-medium">
+                        <button hx-get="{% url 'enterprise_valuations:cashflow_detail' cashflow.id %}"
+                                hx-target="#cashflow-detail"
+                                class="text-indigo-600 hover:text-indigo-900">
+                            View Details
+                        </button>
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <div class="text-center py-8">
+            <p class="text-gray-500">No cashflow projections found.</p>
+        </div>
+    {% endif %}
+</div>
+
+<!-- Cashflow Detail Modal -->
+<div id="cashflow-detail" class="modal">
+    <!-- Modal content will be loaded here -->
+</div>

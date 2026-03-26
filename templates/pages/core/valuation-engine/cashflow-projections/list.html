@@ -1,0 +1,135 @@
+{% extends "layouts/core_layout.html" %}
+{% load static %}
+
+{% block sidebar %}
+    {% include "sidebars/datamanagement.html" %}
+{% endblock %}
+
+{% block title %}Cashflow Projections{% endblock %}
+
+{% block content %}
+    <div class="flex justify-between items-center mb-6">
+        <h1 class="text-2xl font-semibold text-gray-800">Cashflow Projections</h1>
+        <button hx-get="{% url 'data_management:generate_cashflows_htmx' %}"
+                hx-indicator=".htmx-indicator"
+                hx-trigger="trigger"
+                id="add-portfolio-btn"
+                class="bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2 px-4 rounded-md shadow-sm flex items-center">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor">
+                <path fill-rule="evenodd"
+                      d="M10 3a1 1 0 00-1 1v5H4a1 1 0 100 2h5v5a1 1 0 102 0v-5h5a1 1 0 100-2h-5V4a1 1 0 00-1-1z"
+                      clip-rule="evenodd"></path>
+            </svg>
+            Generate Cashflows
+        </button>
+    </div>
+
+    <!-- Search and filter section -->
+    <div class="bg-white  rounded-lg shadow-md p-4 mb-6">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between">
+            <div class="w-full md:w-1/3 mb-4 md:mb-0">
+                <div class="relative">
+                    <input type="text" id="portfolio-search" name="search" placeholder="Search portfolios..."
+                           class="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                           hx-post="{% url 'data_management:portfolios_list' %}"
+                           hx-trigger="keyup changed delay:500ms"
+                           hx-target="#portfolio-list-container"
+                           hx-indicator=".global-indicator">
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                        <svg class="h-5 w-5 text-gray-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"
+                             fill="currentColor">
+                            <path fill-rule="evenodd"
+                                  d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z"
+                                  clip-rule="evenodd"></path>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+            <div class="w-full md:w-1/3">
+                <select id="status-filter" name="status"
+                        class="w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+                        hx-post="{% url 'data_management:portfolios_list' %}"
+                        hx-trigger="change"
+                        hx-target="#portfolio-list-container"
+                        hx-indicator=".global-indicator">
+                    <option value="">All Statuses</option>
+                    <option value="active">Active</option>
+                    <option value="inactive">Inactive</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <!-- Progress bar that shows during HTMX requests -->
+    {#    <div class="global-indicator htmx-indicator w-full mb-4">#}
+    {#        <div class="bg-gray-200 rounded-full h-2.5 dark:bg-gray-700 w-full">#}
+    {#            <div class="bg-indigo-600 h-2.5 rounded-full animate-pulse" style="width: 100%"></div>#}
+    {#        </div>#}
+    {#    </div>#}
+
+    <!-- Portfolio list container -->
+    <div id="portfolio-list-container"
+         class="bg-white relative flex-1 flex flex-col rounded-lg shadow-md overflow-hidden"
+         hx-get="{% url 'data_management:cashflow_projections_list' %}"
+         hx-trigger="load"
+         hx-indicator=".loading-spinner">
+        <!-- Content will be loaded via HTMX -->
+        {% include "components/loading-spinner.html" %}
+    </div>
+
+
+    {% include 'components/overlay-loading-spinner.html' %}
+{% endblock %}
+
+{% block extra_js %}
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const contractSelect = document.getElementById('contract-select');
+            const generateBtn = document.getElementById('generate-cashflows-btn');
+
+            // Enable/disable generate button based on contract selection
+            contractSelect.addEventListener('change', function () {
+                const contractId = this.value;
+                generateBtn.disabled = !contractId;
+
+                if (contractId) {
+                    // Update the hx-vals attribute with the selected contract ID
+                    generateBtn.setAttribute('hx-vals', JSON.stringify({
+                        contract_id: contractId
+                    }));
+                }
+            });
+
+            // Listen for HTMX events
+            document.body.addEventListener('htmx:afterSwap', function (event) {
+                // Re-initialize any components that need it after HTMX content swap
+                if (event.detail.target.id === 'cashflow-list-container') {
+                    // Close the modal after generating cashflows
+                    const contractSelectModal = document.getElementById('contract-select-modal');
+                    const modal = bootstrap.Modal.getInstance(contractSelectModal);
+                    if (modal) {
+                        modal.hide();
+                    }
+                }
+            });
+        });
+
+        function openContractSelect() {
+            const contractSelectModal = document.getElementById('contract-select-modal');
+            const modal = new bootstrap.Modal(contractSelectModal);
+            modal.show();
+        }
+
+        function viewCashflowDetails(cashflowId) {
+            const detailModal = document.getElementById('cashflow-detail-modal');
+            const detailContent = document.getElementById('cashflow-detail-modal-content');
+
+            // Load cashflow details via HTMX
+            htmx.ajax('GET', "{% url 'data_management:cashflow_detail' cashflow_id='00000000-0000-0000-0000-000000000000' %}".replace('00000000-0000-0000-0000-000000000000', cashflowId), {target: '#cashflow-detail-modal-content'});
+
+            // Show the modal
+            const modal = new bootstrap.Modal(detailModal);
+            modal.show();
+        }
+    </script>
+{% endblock %}

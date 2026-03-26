@@ -1,0 +1,179 @@
+{% load mathfilters %}
+{% load widget_tweaks %}
+<!-- Search and filter section -->
+{% if filter %}
+    {% include "components/filter_form.html" with filter=filter filter_url="staging:import_session_list" target_id="import-session-list-container" %}
+{% endif %}
+{% if import_sessions %}
+    <div class="overflow-x-auto relative flex-grow">
+        <table class="min-w-full divide-y divide-gray-200">
+            <thead class="bg-gray-50 sticky top-0">
+            <tr>
+                <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    Actions
+                </th>
+                <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    Resource Type
+                </th>
+                <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    File Name
+                </th>
+                <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    Session Type
+                </th>
+                <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    Status
+                </th>
+                <th scope="col" class="text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    Total Rows
+                </th>
+                <th scope="col" class="text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    Created
+                </th>
+                <th scope="col" class="text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    Updated
+                </th>
+                <th scope="col" class="text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    Skipped
+                </th>
+                <th scope="col" class="text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    Errors
+                </th>
+                <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    Start Time
+                </th>
+                <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    Duration
+                </th>
+            </tr>
+            </thead>
+            <tbody class="bg-white divide-y divide-gray-200">
+            {% for session in import_sessions %}
+                <tr class="hover:bg-gray-50 transition-colors">
+                    <td class="whitespace-nowrap text-sm">
+                        <div class="flex items-center gap-4">
+                            <a href="{% url 'staging:import_session_detail' session.pk %}"
+                               class="text-indigo-600 cursor-pointer inline-flex font-semibold items-center gap-2 hover:text-indigo-900">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                                     class="bi bi-box-arrow-up-right" viewBox="0 0 16 16">
+                                    <path fill-rule="evenodd"
+                                          d="M8.636 3.5a.5.5 0 0 0-.5-.5H1.5A1.5 1.5 0 0 0 0 4.5v10A1.5 1.5 0 0 0 1.5 16h10a1.5 1.5 0 0 0 1.5-1.5V7.864a.5.5 0 0 0-1 0V14.5a.5.5 0 0 1-.5.5h-10a.5.5 0 0 1-.5-.5v-10a.5.5 0 0 1 .5-.5h6.636a.5.5 0 0 0 .5-.5"></path>
+                                    <path fill-rule="evenodd"
+                                          d="M16 .5a.5.5 0 0 0-.5-.5h-5a.5.5 0 0 0 0 1h3.793L6.146 9.146a.5.5 0 1 0 .708.708L15 1.707V5.5a.5.5 0 0 0 1 0z"></path>
+                                </svg>
+                                View
+                            </a>
+                        </div>
+                    </td>
+                    <td class="whitespace-nowrap">
+                        <div class="text-sm font-medium text-gray-900">
+                            {{ session.get_resource_type_display }}
+                        </div>
+                    </td>
+                    <td class="whitespace-nowrap">
+                        <div class="text-sm text-gray-900 max-w-xs truncate" title="{{ session.file_name }}">
+                            {{ session.file_name }}
+                        </div>
+                        <div class="text-xs text-gray-500">
+                            {{ session.file_size|filesizeformat }}
+                        </div>
+                    </td>
+                    <td class="whitespace-nowrap">
+                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full
+                            {% if session.session_type == 'COMMIT' %}
+                                bg-blue-100 text-blue-800
+                            {% else %}
+                                bg-gray-100 text-gray-800
+                            {% endif %}">
+                            {{ session.get_session_type_display }}
+                        </span>
+                    </td>
+                    <td class="whitespace-nowrap">
+                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full
+                            {% if session.status == 'SUCCESS' %}
+                                bg-green-100 text-green-800
+                            {% elif session.status == 'WARNING' %}
+                                bg-yellow-100 text-yellow-800
+                            {% elif session.status == 'FAILED' %}
+                                bg-red-100 text-red-800
+                            {% elif session.status == 'IN_PROGRESS' %}
+                                bg-blue-100 text-blue-800
+                            {% elif session.status == 'PREVIEW' %}
+                                bg-purple-100 text-purple-800
+                            {% else %}
+                                bg-gray-100 text-gray-800
+                            {% endif %}">
+                            {{ session.get_status_display }}
+                        </span>
+                    </td>
+                    <td class="whitespace-nowrap text-right text-sm text-gray-500">
+                        {{ session.total_rows|default:0 }}
+                    </td>
+                    <td class="whitespace-nowrap text-right text-sm text-gray-500">
+                        {{ session.created_count|default:0 }}
+                    </td>
+                    <td class="whitespace-nowrap text-right text-sm text-gray-500">
+                        {{ session.updated_count|default:0 }}
+                    </td>
+                    <td class="whitespace-nowrap text-right text-sm text-gray-500">
+                        {% if session.skipped_count > 0 %}
+                            <span class="text-gray-600 font-medium">{{ session.skipped_count }}</span>
+                        {% else %}
+                            0
+                        {% endif %}
+                    </td>
+                    <td class="whitespace-nowrap text-right text-sm text-gray-500">
+                        {% if session.error_count > 0 %}
+                            <span class="text-gray-600 font-medium">{{ session.error_count }}</span>
+                        {% else %}
+                            0
+                        {% endif %}
+                    </td>
+                    <td class="whitespace-nowrap text-sm text-gray-500">
+                        {{ session.start_time|date:"d M, Y H:i" }}
+                    </td>
+                    <td class="whitespace-nowrap text-sm text-gray-500">
+                        {% if session.duration_seconds %}
+                            {{ session.duration_display }}
+                        {% elif session.status == 'IN_PROGRESS' %}
+                            <span class="text-indigo-600">In Progress</span>
+                        {% else %}
+                            N/A
+                        {% endif %}
+                    </td>
+                </tr>
+            {% endfor %}
+            {% if object_list.count < 40 %}
+                {% include 'components/empty_rows.html' with empty_cols=12 empty_rows=30|sub:object_list.count %}
+            {% endif %}
+            </tbody>
+        </table>
+    </div>
+{% else %}
+    <div class="py-12 text-center text-gray-500">
+        <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+             aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+        </svg>
+        <h3 class="mt-2 text-sm font-medium text-gray-900">No import sessions found.</h3>
+        <p class="mt-1 text-sm text-gray-500">Get started by creating a new import session.</p>
+        <div class="mt-6">
+            <a href="{% url 'staging:new_import_session' %}"
+               class="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                <svg class="-ml-1 mr-2 h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"
+                     fill="currentColor" aria-hidden="true">
+                    <path fill-rule="evenodd"
+                          d="M10 3a1 1 0 00-1 1v5H4a1 1 0 100 2h5v5a1 1 0 102 0v-5h5a1 1 0 100-2h-5V4a1 1 0 00-1-1z"
+                          clip-rule="evenodd"></path>
+                </svg>
+                New Import Session
+            </a>
+        </div>
+    </div>
+{% endif %}
+
+<!-- Pagination -->
+{% include "components/pagination.html" with overlay_loading_spinner="#overlay-loading-spinner" page_obj=page_obj paginator=paginator htmx_target="#import-session-list-container" htmx_url="staging:import_session_list" %}
+{% include "components/overlay-loading-spinner.html" %}
+

@@ -1,0 +1,59 @@
+<form hx-post="{% if volatility_surface.pk %}{% url 'enterprise_valuations:volatility-surface-update' pk=volatility_surface.pk %}{% else %}{% url 'enterprise_valuations:volatility-surface-create' %}{% endif %}"
+      hx-target="#volatility-surface-modal-content"
+      hx-swap="innerHTML"
+      class="space-y-6">
+    {% csrf_token %}
+    
+    <!-- Form Errors -->
+    {% include "components/form-errors.html" with form=form %}
+    
+    <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
+        <!-- Code -->
+        {% include "components/field.html" with field=form.code label="Code" required=True help_text="Unique identifier for the volatility surface" %}
+        
+        <!-- Name -->
+        {% include "components/field.html" with field=form.name label="Name" required=True help_text="Display name for the volatility surface" %}
+        
+        <!-- Description -->
+        <div class="sm:col-span-2">
+            {% include "components/field.html" with field=form.description label="Description" help_text="Optional description of the volatility surface" %}
+        </div>
+        
+        <!-- Surface Date -->
+        {% include "components/field.html" with field=form.surface_date label="Surface Date" required=True help_text="Date for which the volatility surface is valid" %}
+        
+        <!-- Currency -->
+        {% include "components/field.html" with field=form.currency label="Currency" required=True help_text="Currency in which the surface is denominated" %}
+        
+        <!-- Surface Type -->
+        {% include "components/field.html" with field=form.surface_type label="Surface Type" required=True help_text="Type of volatility surface" %}
+        
+        <!-- Underlying Asset -->
+        {% include "components/field.html" with field=form.underlying_asset label="Underlying Asset" help_text="Underlying asset for the volatility surface" %}
+        
+        <!-- Interpolation Method -->
+        {% include "components/field.html" with field=form.interpolation_method label="Interpolation Method" help_text="Method used for interpolating volatility values" %}
+        
+        <!-- Is Active -->
+        <div class="sm:col-span-2">
+            <div class="flex items-center">
+                {{ form.is_active }}
+                <label for="{{ form.is_active.id_for_label }}" class="ml-2 block text-sm text-gray-900">
+                    Active
+                </label>
+            </div>
+            {% if form.is_active.help_text %}
+                <p class="mt-1 text-sm text-gray-500">{{ form.is_active.help_text }}</p>
+            {% endif %}
+            {% if form.is_active.errors %}
+                <p class="mt-1 text-sm text-red-600">{{ form.is_active.errors.0 }}</p>
+            {% endif %}
+        </div>
+    </div>
+    
+    <!-- Submit Button -->
+    {% include "components/submit-btn.html" with text="Save Volatility Surface" %}
+    
+    <!-- Loading Spinner -->
+    {% include "components/overlay-loading-spinner.html" %}
+</form>

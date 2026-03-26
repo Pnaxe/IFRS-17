@@ -1,0 +1,137 @@
+<!-- Other Reconciliation Tab Content -->
+<div id="content-other" class="tab-content hidden flex-1 p-6 overflow-y-auto">
+    {% if income_statement_totals %}
+        <!-- Income Statement Summary -->
+        <div class="mb-6">
+            <h3 class="text-lg leading-6 font-medium text-gray-900 mb-4">Income Statement Summary</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-blue-50 rounded-lg p-4">
+                    <h4 class="text-sm font-semibold text-blue-700 mb-2">Insurance Revenue</h4>
+                    <p class="text-2xl font-bold text-blue-900">${{ income_statement_totals.total_revenue|floatformat:"0g" }}</p>
+                </div>
+                <div class="bg-red-50 rounded-lg p-4">
+                    <h4 class="text-sm font-semibold text-red-700 mb-2">Service Expenses</h4>
+                    <p class="text-2xl font-bold text-red-900">${{ income_statement_totals.total_expenses|floatformat:"0g" }}</p>
+                </div>
+                <div class="bg-purple-50 rounded-lg p-4">
+                    <h4 class="text-sm font-semibold text-purple-700 mb-2">Reinsurance Result</h4>
+                    <p class="text-2xl font-bold {% if income_statement_totals.total_reinsurance_result >= 0 %}text-purple-900{% else %}text-red-600{% endif %}">
+                        ${{ income_statement_totals.total_reinsurance_result|floatformat:"0g" }}
+                    </p>
+                </div>
+                <div class="bg-green-50 rounded-lg p-4">
+                    <h4 class="text-sm font-semibold text-green-700 mb-2">Service Result</h4>
+                    <p class="text-2xl font-bold {% if income_statement_totals.total_service_result >= 0 %}text-green-900{% else %}text-red-600{% endif %}">
+                        ${{ income_statement_totals.total_service_result|floatformat:"0g" }}
+                    </p>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+
+    <!-- Cohorts Overview -->
+    {% if cohorts %}
+    <div class="mb-6">
+        <h3 class="text-lg leading-6 font-medium text-gray-900 mb-4">Cohorts Overview</h3>
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-gray-200">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Cohort Code</th>
+                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Line of Business</th>
+                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Inception Year</th>
+                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Inception Quarter</th>
+                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Profitability</th>
+                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
+                    </tr>
+                </thead>
+                <tbody class="bg-white divide-y divide-gray-200">
+                    {% for cohort in cohorts %}
+                    <tr class="hover:bg-gray-50">
+                        <td class="px-4 py-3 whitespace-nowrap text-sm font-medium text-gray-900">
+                            {{ cohort.code }}
+                        </td>
+                        <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-900">
+                            {{ cohort.line_of_business.name }}
+                        </td>
+                        <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-900">
+                            {{ cohort.inception_year }}
+                        </td>
+                        <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-900">
+                            {% if cohort.inception_quarter %}Q{{ cohort.inception_quarter }}{% else %}-{% endif %}
+                        </td>
+                        <td class="px-4 py-3 whitespace-nowrap">
+                            <span class="px-2 py-1 text-xs font-semibold rounded-full
+                                {% if cohort.profitability == 'P' %}bg-green-100 text-green-800
+                                {% elif cohort.profitability == 'M' %}bg-yellow-100 text-yellow-800
+                                {% elif cohort.profitability == 'L' %}bg-red-100 text-red-800
+                                {% else %}bg-gray-100 text-gray-800{% endif %}">
+                                {% if cohort.profitability == 'P' %}Profitable
+                                {% elif cohort.profitability == 'M' %}Marginal
+                                {% elif cohort.profitability == 'L' %}Onerous
+                                {% else %}{{ cohort.profitability }}{% endif %}
+                            </span>
+                        </td>
+                        <td class="px-4 py-3 whitespace-nowrap">
+                            <span class="px-2 py-1 text-xs font-semibold rounded-full
+                                {% if cohort.is_active %}bg-indigo-100 text-indigo-800
+                                {% else %}bg-gray-100 text-gray-800{% endif %}">
+                                {% if cohort.is_active %}Active{% else %}Inactive{% endif %}
+                            </span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Additional Reconciliation Metrics -->
+    <div>
+        <h3 class="text-lg leading-6 font-medium text-gray-900 mb-4">Additional Metrics</h3>
+        <div class="bg-gray-50 rounded-lg p-4">
+            <p class="text-sm text-gray-600 mb-4">
+                Additional reconciliation metrics and analysis can be added here. This section is designed for 
+                custom reconciliation requirements beyond IFRS4 balances and liability reconciliation.
+            </p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="bg-white rounded p-3">
+                    <h5 class="text-sm font-semibold text-gray-700 mb-2">Period Information</h5>
+                    <dl class="space-y-1 text-sm">
+                        <div class="flex justify-between">
+                            <dt class="text-gray-600">Period Start:</dt>
+                            <dd class="font-medium text-gray-900">{{ selected_period.period_start|date:"M d, Y" }}</dd>
+                        </div>
+                        <div class="flex justify-between">
+                            <dt class="text-gray-600">Period End:</dt>
+                            <dd class="font-medium text-gray-900">{{ selected_period.period_end|date:"M d, Y" }}</dd>
+                        </div>
+                        <div class="flex justify-between">
+                            <dt class="text-gray-600">Status:</dt>
+                            <dd class="font-medium">
+                                <span class="px-2 py-1 text-xs rounded-full
+                                    {% if selected_period.status == 'APPROVED' %}bg-green-100 text-green-800
+                                    {% elif selected_period.status == 'FINALIZED' %}bg-blue-100 text-blue-800
+                                    {% elif selected_period.status == 'REVIEW' %}bg-yellow-100 text-yellow-800
+                                    {% else %}bg-gray-100 text-gray-800{% endif %}">
+                                    {{ selected_period.get_status_display }}
+                                </span>
+                            </dd>
+                        </div>
+                    </dl>
+                </div>
+                <div class="bg-white rounded p-3">
+                    <h5 class="text-sm font-semibold text-gray-700 mb-2">Data Summary</h5>
+                    <dl class="space-y-1 text-sm">
+                        <div class="flex justify-between">
+                            <dt class="text-gray-600">Total Cohorts:</dt>
+                            <dd class="font-medium text-gray-900">{{ cohorts|length }}</dd>
+                        </div>
+                    </dl>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+

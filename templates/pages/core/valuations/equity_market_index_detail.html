@@ -1,0 +1,517 @@
+{% extends "layouts/base.html" %}
+{% load static %}
+
+{% block title %}Equity Market Index - {{ equity_market_index.name }}{% endblock %}
+
+{% block content %}
+<div class="flex h-full">
+    <!-- Sidebar -->
+    <div class="w-64 bg-white border-r border-gray-200 flex-shrink-0">
+        {% include "components/sidebar.html" %}
+    </div>
+
+    <!-- Main Content -->
+    <div class="flex-1 flex flex-col overflow-hidden">
+        <!-- Header -->
+        <div class="bg-gradient-to-r from-blue-50 via-indigo-50 to-purple-50 shadow-lg border-b border-gray-200">
+            <div class="px-4 py-6 sm:px-6 lg:px-8">
+                <!-- Breadcrumbs -->
+                <nav class="flex" aria-label="Breadcrumb">
+                    <ol class="flex items-center space-x-4">
+                        <li>
+                            <div>
+                                <a href="{% url 'enterprise_valuations:equity-market-index-list' %}" class="text-gray-500 hover:text-indigo-600 transition-colors duration-200">
+                                    <span class="sr-only">Equity Market Indices</span>
+                                    <i class="fas fa-chart-line mr-1"></i>Equity Market Indices
+                                </a>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="flex items-center">
+                                <svg class="flex-shrink-0 h-5 w-5 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"></path>
+                                </svg>
+                                <span class="ml-4 text-sm font-medium text-gray-700">{{ equity_market_index.code }}</span>
+                            </div>
+                        </li>
+                    </ol>
+                </nav>
+                
+                <!-- Index Information Section -->
+                <div class="mt-6 bg-white/70 backdrop-blur-sm rounded-xl p-6 shadow-sm border border-white/50">
+                    <div class="flex items-start space-x-4">
+                        <div class="flex-shrink-0">
+                            <div class="w-12 h-12 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-xl flex items-center justify-center shadow-lg">
+                                <i class="fas fa-chart-line text-white text-lg"></i>
+                            </div>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <h1 class="text-2xl font-bold text-gray-900 sm:text-3xl">
+                                {{ equity_market_index.name }}
+                            </h1>
+                            <p class="mt-2 text-sm text-gray-600 leading-relaxed">
+                                Comprehensive equity market index details, historical performance data, and statistical analysis for informed investment decisions.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Action Buttons -->
+                <div class="mt-6 flex flex-wrap gap-3">
+                    <button type="button" class="inline-flex items-center px-6 py-3 bg-white/80 backdrop-blur-sm border border-gray-200 rounded-xl shadow-sm text-sm font-medium text-gray-700 hover:bg-white hover:shadow-md hover:border-gray-300 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-all duration-200"
+                            title="Export index data to various formats">
+                        <i class="fas fa-download mr-2 text-gray-500"></i>
+                        Export Data
+                    </button>
+                    <button type="button" class="inline-flex items-center px-6 py-3 bg-gradient-to-r from-indigo-600 to-purple-600 border border-transparent rounded-xl shadow-sm text-sm font-medium text-white hover:from-indigo-700 hover:to-purple-700 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-all duration-200"
+                            hx-get="{% url 'enterprise_valuations:equity-market-index-update' pk=equity_market_index.pk %}"
+                            hx-target="#equity-market-index-modal-content"
+                            data-bs-toggle="modal"
+                            data-bs-target="#equity-market-index-modal"
+                            title="Edit index information and settings">
+                        <i class="fas fa-edit mr-2"></i>
+                        Edit Index
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Content -->
+        <div class="flex-1 overflow-auto p-6">
+            <div class="max-w-7xl mx-auto">
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- Basic Information -->
+                    <div class="lg:col-span-2">
+                        <div class="bg-white shadow-lg rounded-xl border border-gray-100 overflow-hidden">
+                            <div class="bg-gradient-to-r from-indigo-50 to-blue-50 px-6 py-4 border-b border-gray-100">
+                                <div class="flex items-center space-x-3">
+                                    <div class="flex-shrink-0">
+                                        <div class="w-8 h-8 bg-gradient-to-br from-indigo-500 to-blue-600 rounded-lg flex items-center justify-center">
+                                            <i class="fas fa-info-circle text-white text-sm"></i>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <h3 class="text-lg font-semibold text-gray-900">Basic Information</h3>
+                                        <p class="text-sm text-gray-600">Core details and identification information</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="px-6 py-6">
+                                <dl class="grid grid-cols-1 gap-6 sm:grid-cols-2">
+                                    <div class="bg-gray-50 rounded-lg p-4 border border-gray-200">
+                                        <div class="flex items-center space-x-2 mb-2">
+                                            <i class="fas fa-barcode text-indigo-500 text-sm"></i>
+                                            <dt class="text-sm font-semibold text-gray-700">Index Code</dt>
+                                        </div>
+                                        <dd class="text-base font-mono text-gray-900 bg-white px-3 py-2 rounded border">{{ equity_market_index.code }}</dd>
+                                    </div>
+                                    <div class="bg-blue-50 rounded-lg p-4 border border-blue-200">
+                                        <div class="flex items-center space-x-2 mb-2">
+                                            <i class="fas fa-tag text-blue-500 text-sm"></i>
+                                            <dt class="text-sm font-semibold text-gray-700">Index Name</dt>
+                                        </div>
+                                        <dd class="text-base text-gray-900 bg-white px-3 py-2 rounded border">{{ equity_market_index.name }}</dd>
+                                    </div>
+                                    <div class="bg-green-50 rounded-lg p-4 border border-green-200">
+                                        <div class="flex items-center space-x-2 mb-2">
+                                            <i class="fas fa-building text-green-500 text-sm"></i>
+                                            <dt class="text-sm font-semibold text-gray-700">Exchange</dt>
+                                        </div>
+                                        <dd class="text-base text-gray-900 bg-white px-3 py-2 rounded border">{{ equity_market_index.exchange }}</dd>
+                                    </div>
+                                    <div class="bg-yellow-50 rounded-lg p-4 border border-yellow-200">
+                                        <div class="flex items-center space-x-2 mb-2">
+                                            <i class="fas fa-coins text-yellow-500 text-sm"></i>
+                                            <dt class="text-sm font-semibold text-gray-700">Currency</dt>
+                                        </div>
+                                        <dd class="text-base font-mono text-gray-900 bg-white px-3 py-2 rounded border">{{ equity_market_index.currency }}</dd>
+                                    </div>
+                                    <div class="bg-purple-50 rounded-lg p-4 border border-purple-200">
+                                        <div class="flex items-center space-x-2 mb-2">
+                                            <i class="fas fa-chart-bar text-purple-500 text-sm"></i>
+                                            <dt class="text-sm font-semibold text-gray-700">Index Type</dt>
+                                        </div>
+                                        <dd class="mt-1">
+                                            <span class="inline-flex items-center px-3 py-2 rounded-lg text-sm font-medium
+                                                {% if equity_market_index.index_type == 'LARGE_CAP' %}bg-blue-100 text-blue-800 border border-blue-200
+                                                {% elif equity_market_index.index_type == 'MID_CAP' %}bg-green-100 text-green-800 border border-green-200
+                                                {% elif equity_market_index.index_type == 'SMALL_CAP' %}bg-yellow-100 text-yellow-800 border border-yellow-200
+                                                {% elif equity_market_index.index_type == 'SECTOR' %}bg-purple-100 text-purple-800 border border-purple-200
+                                                {% else %}bg-gray-100 text-gray-800 border border-gray-200{% endif %}">
+                                                <i class="fas fa-chart-line mr-2 text-xs"></i>
+                                                {{ equity_market_index.get_index_type_display }}
+                                            </span>
+                                        </dd>
+                                    </div>
+                                    <div class="bg-indigo-50 rounded-lg p-4 border border-indigo-200">
+                                        <div class="flex items-center space-x-2 mb-2">
+                                            <i class="fas fa-dollar-sign text-indigo-500 text-sm"></i>
+                                            <dt class="text-sm font-semibold text-gray-700">Current Value</dt>
+                                        </div>
+                                        <dd class="text-lg font-bold text-gray-900 bg-white px-3 py-2 rounded border">
+                                            {% if equity_market_index.current_value %}
+                                                {{ equity_market_index.current_value|floatformat:2 }}
+                                            {% else %}
+                                                <span class="text-gray-400">-</span>
+                                            {% endif %}
+                                        </dd>
+                                    </div>
+                                    <div class="bg-gray-50 rounded-lg p-4 border border-gray-200">
+                                        <div class="flex items-center space-x-2 mb-2">
+                                            <i class="fas fa-power-off text-gray-500 text-sm"></i>
+                                            <dt class="text-sm font-semibold text-gray-700">Status</dt>
+                                        </div>
+                                        <dd class="mt-1">
+                                            <span class="inline-flex items-center px-4 py-2 rounded-lg text-sm font-medium
+                                                {% if equity_market_index.is_active %}bg-green-100 text-green-800 border border-green-200{% else %}bg-red-100 text-red-800 border border-red-200{% endif %}">
+                                                <i class="fas {% if equity_market_index.is_active %}fa-check-circle{% else %}fa-times-circle{% endif %} mr-2 text-xs"></i>
+                                                {% if equity_market_index.is_active %}Active{% else %}Inactive{% endif %}
+                                            </span>
+                                        </dd>
+                                    </div>
+                                </dl>
+                            </div>
+                        </div>
+
+                        <!-- Description -->
+                        {% if equity_market_index.description %}
+                        <div class="bg-white shadow-lg rounded-xl border border-gray-100 overflow-hidden mt-6">
+                            <div class="bg-gradient-to-r from-green-50 to-emerald-50 px-6 py-4 border-b border-gray-100">
+                                <div class="flex items-center space-x-3">
+                                    <div class="flex-shrink-0">
+                                        <div class="w-8 h-8 bg-gradient-to-br from-green-500 to-emerald-600 rounded-lg flex items-center justify-center">
+                                            <i class="fas fa-file-alt text-white text-sm"></i>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <h3 class="text-lg font-semibold text-gray-900">Description</h3>
+                                        <p class="text-sm text-gray-600">Detailed information about this equity index</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="px-6 py-6">
+                                <div class="bg-gray-50 rounded-lg p-4 border border-gray-200">
+                                    <p class="text-sm text-gray-700 leading-relaxed">{{ equity_market_index.description }}</p>
+                                </div>
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        <!-- Market Data -->
+                        <div class="bg-white shadow-lg rounded-xl border border-gray-100 overflow-hidden mt-6">
+                            <div class="bg-gradient-to-r from-blue-50 to-cyan-50 px-6 py-4 border-b border-gray-100">
+                                <div class="flex items-center justify-between">
+                                    <div class="flex items-center space-x-3">
+                                        <div class="flex-shrink-0">
+                                            <div class="w-8 h-8 bg-gradient-to-br from-blue-500 to-cyan-600 rounded-lg flex items-center justify-center">
+                                                <i class="fas fa-chart-area text-white text-sm"></i>
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <h3 class="text-lg font-semibold text-gray-900">Historical Market Data</h3>
+                                            <p class="text-sm text-gray-600">Performance history and trading statistics</p>
+                                        </div>
+                                    </div>
+                                    {% if equity_market_index.market_data.all %}
+                                        <div class="bg-white/70 backdrop-blur-sm rounded-lg px-3 py-1 border border-blue-200">
+                                            <span class="text-sm font-medium text-blue-700">
+                                                <i class="fas fa-database mr-1 text-xs"></i>
+                                                {{ equity_market_index.market_data.count }} records
+                                            </span>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="px-6 py-6">
+                                {% if equity_market_index.market_data.all %}
+                                    <div class="overflow-x-auto">
+                                        <table class="min-w-full divide-y divide-gray-200">
+                                            <thead class="bg-gradient-to-r from-gray-50 to-blue-50">
+                                                <tr>
+                                                    <th class="px-6 py-4 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
+                                                        <div class="flex items-center space-x-1">
+                                                            <i class="fas fa-calendar text-blue-500 text-xs"></i>
+                                                            <span>Date</span>
+                                                        </div>
+                                                    </th>
+                                                    <th class="px-6 py-4 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
+                                                        <div class="flex items-center space-x-1">
+                                                            <i class="fas fa-chart-line text-green-500 text-xs"></i>
+                                                            <span>Index Value</span>
+                                                        </div>
+                                                    </th>
+                                                    <th class="px-6 py-4 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
+                                                        <div class="flex items-center space-x-1">
+                                                            <i class="fas fa-percentage text-purple-500 text-xs"></i>
+                                                            <span>Return (%)</span>
+                                                        </div>
+                                                    </th>
+                                                    <th class="px-6 py-4 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
+                                                        <div class="flex items-center space-x-1">
+                                                            <i class="fas fa-chart-bar text-orange-500 text-xs"></i>
+                                                            <span>Volume</span>
+                                                        </div>
+                                                    </th>
+                                                    <th class="px-6 py-4 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
+                                                        <div class="flex items-center space-x-1">
+                                                            <i class="fas fa-database text-indigo-500 text-xs"></i>
+                                                            <span>Data Source</span>
+                                                        </div>
+                                                    </th>
+                                                </tr>
+                                            </thead>
+                                            <tbody class="bg-white divide-y divide-gray-100">
+                                                {% for data in equity_market_index.market_data.all|slice:":20" %}
+                                                    <tr class="hover:bg-gray-50 transition-colors duration-150">
+                                                        <td class="px-6 py-4 whitespace-nowrap">
+                                                            <div class="flex items-center space-x-2">
+                                                                <div class="w-2 h-2 bg-blue-400 rounded-full"></div>
+                                                                <span class="text-sm font-medium text-gray-900">{{ data.date|date:"M d, Y" }}</span>
+                                                            </div>
+                                                        </td>
+                                                        <td class="px-6 py-4 whitespace-nowrap">
+                                                            <div class="flex items-center space-x-2">
+                                                                <div class="w-2 h-2 bg-green-400 rounded-full"></div>
+                                                                <span class="text-sm font-bold text-gray-900">{{ data.index_value|floatformat:2 }}</span>
+                                                            </div>
+                                                        </td>
+                                                        <td class="px-6 py-4 whitespace-nowrap">
+                                                            {% if data.return_percentage %}
+                                                                <div class="flex items-center space-x-2">
+                                                                    <div class="w-2 h-2 {% if data.return_percentage >= 0 %}bg-green-400{% else %}bg-red-400{% endif %} rounded-full"></div>
+                                                                    <span class="text-sm font-medium {% if data.return_percentage >= 0 %}text-green-700{% else %}text-red-700{% endif %}">
+                                                                        <i class="fas {% if data.return_percentage >= 0 %}fa-arrow-up{% else %}fa-arrow-down{% endif %} mr-1 text-xs"></i>
+                                                                        {{ data.return_percentage|floatformat:2 }}%
+                                                                    </span>
+                                                                </div>
+                                                                <div class="mt-1 w-full bg-gray-200 rounded-full h-1.5">
+                                                                    <div class="{% if data.return_percentage >= 0 %}bg-green-400{% else %}bg-red-400{% endif %} h-1.5 rounded-full" 
+                                                                         style="width: {% if data.return_percentage >= 0 %}{{ data.return_percentage|floatformat:0 }}{% else %}{{ data.return_percentage|floatformat:0|slice:'1:' }}{% endif %}%"></div>
+                                                                </div>
+                                                            {% else %}
+                                                                <div class="flex items-center space-x-2">
+                                                                    <div class="w-2 h-2 bg-gray-300 rounded-full"></div>
+                                                                    <span class="text-sm text-gray-400">-</span>
+                                                                </div>
+                                                            {% endif %}
+                                                        </td>
+                                                        <td class="px-6 py-4 whitespace-nowrap">
+                                                            {% if data.volume %}
+                                                                <div class="flex items-center space-x-2">
+                                                                    <div class="w-2 h-2 bg-orange-400 rounded-full"></div>
+                                                                    <span class="text-sm font-medium text-gray-700">{{ data.volume|floatformat:0 }}</span>
+                                                                </div>
+                                                            {% else %}
+                                                                <div class="flex items-center space-x-2">
+                                                                    <div class="w-2 h-2 bg-gray-300 rounded-full"></div>
+                                                                    <span class="text-sm text-gray-400">-</span>
+                                                                </div>
+                                                            {% endif %}
+                                                        </td>
+                                                        <td class="px-6 py-4 whitespace-nowrap">
+                                                            <div class="flex items-center space-x-2">
+                                                                <div class="w-2 h-2 bg-indigo-400 rounded-full"></div>
+                                                                <span class="text-sm text-gray-600">{{ data.data_source|default:"-" }}</span>
+                                                            </div>
+                                                        </td>
+                                                    </tr>
+                                                {% endfor %}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                    {% if equity_market_index.market_data.count > 20 %}
+                                        <div class="mt-6 bg-gradient-to-r from-blue-50 to-indigo-50 rounded-lg p-4 border border-blue-200">
+                                            <div class="flex items-center justify-center space-x-2">
+                                                <i class="fas fa-info-circle text-blue-500 text-sm"></i>
+                                                <p class="text-sm font-medium text-blue-700">
+                                                    Showing latest 20 of {{ equity_market_index.market_data.count }} data points
+                                                </p>
+                                            </div>
+                                        </div>
+                                    {% endif %}
+                                {% else %}
+                                    <div class="text-center py-12">
+                                        <div class="mx-auto w-24 h-24 bg-gradient-to-br from-gray-100 to-gray-200 rounded-full flex items-center justify-center mb-4">
+                                            <i class="fas fa-chart-line text-gray-400 text-2xl"></i>
+                                        </div>
+                                        <h3 class="text-lg font-semibold text-gray-900 mb-2">No Market Data Available</h3>
+                                        <p class="text-sm text-gray-500 mb-6 max-w-sm mx-auto">
+                                            Historical market data for this equity index has not been uploaded yet. Import data to view performance history.
+                                        </p>
+                                        <button type="button" class="inline-flex items-center px-4 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 border border-transparent rounded-lg shadow-sm text-sm font-medium text-white hover:from-blue-700 hover:to-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-all duration-200">
+                                            <i class="fas fa-upload mr-2"></i>
+                                            Import Market Data
+                                        </button>
+                                        <p class="text-xs text-gray-400 mt-4">
+                                            Supported formats: CSV, Excel, JSON
+                                        </p>
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Sidebar Info -->
+                    <div class="lg:col-span-1">
+                        <!-- Category Information -->
+                        {% if equity_market_index.category %}
+                        <div class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+                            <div class="bg-gradient-to-r from-purple-50 to-pink-50 px-6 py-4 border-b border-gray-200">
+                                <div class="flex items-center space-x-2">
+                                    <i class="fas fa-tags text-purple-500"></i>
+                                    <h3 class="text-lg font-semibold text-gray-900">Category Information</h3>
+                                </div>
+                                <p class="text-sm text-gray-600 mt-1">Classification and grouping details</p>
+                            </div>
+                            <div class="p-6 space-y-4">
+                                <div class="bg-gradient-to-r from-purple-50 to-purple-100 rounded-lg p-4 border border-purple-200">
+                                    <div class="flex items-center space-x-2 mb-2">
+                                        <i class="fas fa-folder text-purple-500 text-sm"></i>
+                                        <label class="block text-sm font-medium text-purple-700">Category</label>
+                                    </div>
+                                    <p class="text-sm font-semibold text-gray-900">{{ equity_market_index.category.name }}</p>
+                                </div>
+                                {% if equity_market_index.category.description %}
+                                <div class="bg-gradient-to-r from-pink-50 to-pink-100 rounded-lg p-4 border border-pink-200">
+                                    <div class="flex items-center space-x-2 mb-2">
+                                        <i class="fas fa-info-circle text-pink-500 text-sm"></i>
+                                        <label class="block text-sm font-medium text-pink-700">Description</label>
+                                    </div>
+                                    <p class="text-sm text-gray-900">{{ equity_market_index.category.description }}</p>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        <!-- Statistics -->
+                        <div class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden mt-6">
+                            <div class="bg-gradient-to-r from-blue-50 to-cyan-50 px-6 py-4 border-b border-gray-200">
+                                <div class="flex items-center space-x-2">
+                                    <i class="fas fa-chart-bar text-blue-500"></i>
+                                    <h3 class="text-lg font-semibold text-gray-900">Statistics</h3>
+                                </div>
+                                <p class="text-sm text-gray-600 mt-1">Key metrics and data insights</p>
+                            </div>
+                            <div class="p-6 space-y-4">
+                                <div class="bg-gradient-to-r from-blue-50 to-blue-100 rounded-lg p-4 border border-blue-200">
+                                    <div class="flex items-center space-x-2 mb-2">
+                                        <i class="fas fa-database text-blue-500 text-sm"></i>
+                                        <dt class="text-sm font-medium text-blue-700">Data Points</dt>
+                                    </div>
+                                    <dd class="text-lg font-bold text-gray-900">{{ equity_market_index.market_data.count }}</dd>
+                                </div>
+                                {% if equity_market_index.market_data.exists %}
+                                    <div class="bg-gradient-to-r from-green-50 to-green-100 rounded-lg p-4 border border-green-200">
+                                        <div class="flex items-center space-x-2 mb-2">
+                                            <i class="fas fa-calendar-check text-green-500 text-sm"></i>
+                                            <dt class="text-sm font-medium text-green-700">Latest Date</dt>
+                                        </div>
+                                        <dd class="text-sm font-semibold text-gray-900">{{ equity_market_index.market_data.first.date|date:"M d, Y" }}</dd>
+                                    </div>
+                                    <div class="bg-gradient-to-r from-orange-50 to-orange-100 rounded-lg p-4 border border-orange-200">
+                                        <div class="flex items-center space-x-2 mb-2">
+                                            <i class="fas fa-calendar-alt text-orange-500 text-sm"></i>
+                                            <dt class="text-sm font-medium text-orange-700">Earliest Date</dt>
+                                        </div>
+                                        <dd class="text-sm font-semibold text-gray-900">{{ equity_market_index.market_data.last.date|date:"M d, Y" }}</dd>
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Audit Information -->
+                        <div class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden mt-6">
+                            <div class="bg-gradient-to-r from-gray-50 to-slate-50 px-6 py-4 border-b border-gray-200">
+                                <div class="flex items-center space-x-2">
+                                    <i class="fas fa-history text-gray-500"></i>
+                                    <h3 class="text-lg font-semibold text-gray-900">Audit Information</h3>
+                                </div>
+                                <p class="text-sm text-gray-600 mt-1">Record creation and modification history</p>
+                            </div>
+                            <div class="p-6">
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <div class="bg-gradient-to-r from-green-50 to-emerald-50 rounded-lg p-4 border border-green-200">
+                                        <div class="flex items-center space-x-2 mb-2">
+                                            <i class="fas fa-user-plus text-green-500 text-sm"></i>
+                                            <label class="block text-sm font-medium text-green-700">Created By</label>
+                                        </div>
+                                        <p class="text-sm font-semibold text-gray-900">{{ equity_market_index.created_by|default:"-" }}</p>
+                                    </div>
+                                    <div class="bg-gradient-to-r from-blue-50 to-cyan-50 rounded-lg p-4 border border-blue-200">
+                                        <div class="flex items-center space-x-2 mb-2">
+                                            <i class="fas fa-calendar-plus text-blue-500 text-sm"></i>
+                                            <label class="block text-sm font-medium text-blue-700">Created At</label>
+                                        </div>
+                                        <p class="text-sm font-semibold text-gray-900">{{ equity_market_index.created_at|date:"F d, Y H:i" }}</p>
+                                    </div>
+                                    <div class="bg-gradient-to-r from-orange-50 to-amber-50 rounded-lg p-4 border border-orange-200">
+                                        <div class="flex items-center space-x-2 mb-2">
+                                            <i class="fas fa-user-edit text-orange-500 text-sm"></i>
+                                            <label class="block text-sm font-medium text-orange-700">Updated By</label>
+                                        </div>
+                                        <p class="text-sm font-semibold text-gray-900">{{ equity_market_index.updated_by|default:"-" }}</p>
+                                    </div>
+                                    <div class="bg-gradient-to-r from-purple-50 to-violet-50 rounded-lg p-4 border border-purple-200">
+                                        <div class="flex items-center space-x-2 mb-2">
+                                            <i class="fas fa-clock text-purple-500 text-sm"></i>
+                                            <label class="block text-sm font-medium text-purple-700">Updated At</label>
+                                        </div>
+                                        <p class="text-sm font-semibold text-gray-900">{{ equity_market_index.updated_at|date:"F d, Y H:i" }}</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal for Edit -->
+<div class="modal fade" id="equity-market-index-modal" tabindex="-1" aria-labelledby="equity-market-index-modal-label" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="equity-market-index-modal-label">Edit Equity Market Index</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-0">
+                <div id="equity-market-index-modal-content">
+                    <!-- Form content will be loaded here -->
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Modal handling
+    document.addEventListener('DOMContentLoaded', function() {
+        const modal = document.getElementById('equity-market-index-modal');
+        
+        // Handle successful form submission
+        document.body.addEventListener('htmx:afterRequest', function(event) {
+            if (event.detail.xhr.status === 200 && event.detail.target.id === 'equity-market-index-modal-content') {
+                // Check if the response contains a success indicator
+                if (event.detail.xhr.responseText.includes('success')) {
+                    // Close modal and reload page
+                    const modalInstance = bootstrap.Modal.getInstance(modal);
+                    if (modalInstance) {
+                        modalInstance.hide();
+                    }
+                    location.reload();
+                }
+            }
+        });
+        
+        // Clear modal content when closed
+        modal.addEventListener('hidden.bs.modal', function() {
+            document.getElementById('equity-market-index-modal-content').innerHTML = '';
+        });
+    });
+</script>
+{% endblock %}

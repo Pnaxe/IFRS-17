@@ -1,0 +1,171 @@
+{% load mathfilters %}
+<!-- Insurance Revenue Reconciliation Tab Content -->
+<div id="content-revenue" class="tab-content hidden flex-1 p-6 overflow-y-auto">
+    {% if insurance_revenue_reconciliation %}
+        <div class="space-y-6">
+            <!-- Header -->
+            <div>
+                <h2 class="text-xl font-semibold text-gray-900 mb-2">Insurance Revenue Reconciliation</h2>
+                <p class="text-sm text-gray-600">
+                    IFRS 17 requires analysis of insurance revenue showing how revenue is derived from various components.
+                    Period: {{ selected_period.name }}
+                </p>
+            </div>
+
+            <!-- Insurance Revenue Breakdown -->
+            <div class="bg-white border border-gray-200 rounded-lg overflow-hidden">
+                <div class="bg-purple-50 px-2 py-1 border-b border-gray-200">
+                    <h3 class="text-lg font-semibold text-gray-900">Insurance Revenue Components</h3>
+                    <p class="text-sm text-gray-600 mt-1">Breakdown of insurance revenue recognized during the period</p>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="min-w-full divide-y divide-gray-200">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-2 py-1 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Revenue Component</th>
+                                <th class="px-2 py-1 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Amount</th>
+                                <th class="px-2 py-1 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Description</th>
+                            </tr>
+                        </thead>
+                        <tbody class="bg-white divide-y divide-gray-200">
+                            <tr>
+                                <td class="px-2 py-1 whitespace-nowrap text-sm font-medium text-gray-900">Premium Earned</td>
+                                <td class="px-2 py-1 whitespace-nowrap text-sm text-right text-gray-900">${{ insurance_revenue_reconciliation.premium_earned|floatformat:"2g"|default:"0" }}</td>
+                                <td class="px-2 py-1 text-sm text-gray-600">Premium recognized as revenue (GWP - UPR movement)</td>
+                            </tr>
+                            <tr class="bg-gray-50">
+                                <td class="px-2 py-1 whitespace-nowrap text-sm font-medium text-gray-900">UPR Released</td>
+                                <td class="px-2 py-1 whitespace-nowrap text-sm text-right text-gray-900">${{ insurance_revenue_reconciliation.upr_released|floatformat:"2g"|default:"0" }}</td>
+                                <td class="px-2 py-1 text-sm text-gray-600">Unearned premium reserve released to revenue</td>
+                            </tr>
+                            <tr>
+                                <td class="px-2 py-1 whitespace-nowrap text-sm font-medium text-gray-900">Risk Adjustment Release</td>
+                                <td class="px-2 py-1 whitespace-nowrap text-sm text-right text-gray-900">${{ insurance_revenue_reconciliation.risk_adjustment_release|floatformat:"2g"|default:"0" }}</td>
+                                <td class="px-2 py-1 text-sm text-gray-600">Release of risk adjustment as uncertainty reduces</td>
+                            </tr>
+                            <tr class="bg-purple-50 border-t-2 border-purple-200">
+                                <td class="px-2 py-1 whitespace-nowrap text-sm font-bold text-gray-900">Total Insurance Revenue</td>
+                                <td class="px-2 py-1 whitespace-nowrap text-sm text-right font-bold text-gray-900">${{ insurance_revenue_reconciliation.total_insurance_revenue|floatformat:"2g"|default:"0" }}</td>
+                                <td class="px-2 py-1 text-sm text-gray-600">Total revenue recognized during period</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Insurance Service Expenses Breakdown -->
+            <div class="bg-white border border-gray-200 rounded-lg overflow-hidden">
+                <div class="bg-red-50 px-2 py-1 border-b border-gray-200">
+                    <h3 class="text-lg font-semibold text-gray-900">Insurance Service Expenses</h3>
+                    <p class="text-sm text-gray-600 mt-1">Expenses incurred in providing insurance coverage</p>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="min-w-full divide-y divide-gray-200">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-2 py-1 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Expense Component</th>
+                                <th class="px-2 py-1 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Amount</th>
+                                <th class="px-2 py-1 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Description</th>
+                            </tr>
+                        </thead>
+                        <tbody class="bg-white divide-y divide-gray-200">
+                            <tr>
+                                <td class="px-2 py-1 whitespace-nowrap text-sm font-medium text-gray-900">Incurred Claims</td>
+                                <td class="px-2 py-1 whitespace-nowrap text-sm text-right text-gray-900">${{ insurance_revenue_reconciliation.incurred_claims|floatformat:"2g"|default:"0" }}</td>
+                                <td class="px-2 py-1 text-sm text-gray-600">Claims incurred during the period</td>
+                            </tr>
+                            <tr class="bg-gray-50">
+                                <td class="px-2 py-1 whitespace-nowrap text-sm font-medium text-gray-900">Acquisition Cost Amortization</td>
+                                <td class="px-2 py-1 whitespace-nowrap text-sm text-right text-gray-900">${{ insurance_revenue_reconciliation.acquisition_cost_amortization|floatformat:"2g"|default:"0" }}</td>
+                                <td class="px-2 py-1 text-sm text-gray-600">DAC amortized during the period</td>
+                            </tr>
+                            <tr>
+                                <td class="px-2 py-1 whitespace-nowrap text-sm font-medium text-gray-900">Other Expenses</td>
+                                <td class="px-2 py-1 whitespace-nowrap text-sm text-right text-gray-900">${{ insurance_revenue_reconciliation.other_expenses|floatformat:"2g"|default:"0" }}</td>
+                                <td class="px-2 py-1 text-sm text-gray-600">Other attributable expenses</td>
+                            </tr>
+                            <tr class="bg-red-50 border-t-2 border-red-200">
+                                <td class="px-2 py-1 whitespace-nowrap text-sm font-bold text-gray-900">Total Insurance Service Expenses</td>
+                                <td class="px-2 py-1 whitespace-nowrap text-sm text-right font-bold text-gray-900">${{ insurance_revenue_reconciliation.total_service_expenses|floatformat:"2g"|default:"0" }}</td>
+                                <td class="px-2 py-1 text-sm text-gray-600">Total expenses incurred during period</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Insurance Service Result Summary -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Revenue Card -->
+                <div class="bg-white border border-purple-200 rounded-lg overflow-hidden">
+                    <div class="bg-purple-50 px-2 py-1 border-b border-gray-200">
+                        <h3 class="text-lg font-semibold text-gray-900">Insurance Revenue</h3>
+                    </div>
+                    <div class="px-3 py-2">
+                        <div class="text-3xl font-bold text-purple-600">
+                            ${{ insurance_revenue_reconciliation.total_insurance_revenue|floatformat:"2g"|default:"0" }}
+                        </div>
+                        <p class="text-sm text-gray-600 mt-2">
+                            Total revenue recognized from insurance contracts
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Expenses Card -->
+                <div class="bg-white border border-red-200 rounded-lg overflow-hidden">
+                    <div class="bg-red-50 px-2 py-1 border-b border-gray-200">
+                        <h3 class="text-lg font-semibold text-gray-900">Insurance Service Expenses</h3>
+                    </div>
+                    <div class="px-3 py-2">
+                        <div class="text-3xl font-bold text-red-600">
+                            ${{ insurance_revenue_reconciliation.total_service_expenses|floatformat:"2g"|default:"0" }}
+                        </div>
+                        <p class="text-sm text-gray-600 mt-2">
+                            Total expenses incurred in providing insurance
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Net Result Card -->
+            <div class="bg-white border {% if insurance_revenue_reconciliation.insurance_service_result >= 0 %}border-green-200{% else %}border-red-200{% endif %} rounded-lg overflow-hidden">
+                <div class="bg-{% if insurance_revenue_reconciliation.insurance_service_result >= 0 %}green{% else %}red{% endif %}-50 px-2 py-1 border-b border-gray-200">
+                    <h3 class="text-lg font-semibold text-gray-900">Insurance Service Result</h3>
+                    <p class="text-sm text-gray-600 mt-1">Net result from insurance activities</p>
+                </div>
+                <div class="px-3 py-2">
+                    <div class="text-3xl font-bold {% if insurance_revenue_reconciliation.insurance_service_result >= 0 %}text-green-600{% else %}text-red-600{% endif %}">
+                        ${{ insurance_revenue_reconciliation.insurance_service_result|floatformat:"2g"|default:"0" }}
+                    </div>
+                    <p class="text-sm text-gray-600 mt-2">
+                        Revenue - Expenses = ${{ insurance_revenue_reconciliation.total_insurance_revenue|floatformat:"2g"|default:"0" }} - 
+                        ${{ insurance_revenue_reconciliation.total_service_expenses|floatformat:"2g"|default:"0" }}
+                    </p>
+                </div>
+            </div>
+
+            <!-- Summary Note -->
+            <div class="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                <div class="flex">
+                    <div class="flex-shrink-0">
+                        <svg class="h-5 w-5 text-blue-400" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"></path>
+                        </svg>
+                    </div>
+                    <div class="ml-3">
+                        <p class="text-sm text-blue-700">
+                            <strong>Note:</strong> For PAA (Premium Allocation Approach), insurance revenue is primarily derived from premium earned 
+                            (which includes UPR release). In the full IFRS 17 General Model, insurance revenue also includes expected claims and expenses, 
+                            recovery of acquisition costs, release of CSM, and experience adjustments.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% else %}
+        <div class="text-center py-12">
+            <p class="text-gray-500">No insurance revenue reconciliation data available for the selected period.</p>
+        </div>
+    {% endif %}
+</div>
+

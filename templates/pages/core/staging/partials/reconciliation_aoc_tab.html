@@ -1,0 +1,172 @@
+{% load mathfilters %}
+<!-- Analysis of Change (AoC) Tab Content -->
+<div id="content-aoc" class="tab-content hidden flex-1 p-6 overflow-y-auto">
+    {% if lrc_aoc %}
+        <div class="space-y-6">
+            <!-- Header -->
+            <div>
+                <h2 class="text-xl font-semibold text-gray-900 mb-2">Analysis of Change (AoC) - Insurance Contract Liabilities</h2>
+                <p class="text-sm text-gray-600">
+                    IFRS 17 requires detailed reconciliation showing the change in net carrying amount of liabilities, 
+                    isolating specific movements for LRC and LIC components.
+                    {% if prior_period_for_aoc %}
+                        Period: {{ selected_period.name }} (vs. prior period: {{ prior_period_for_aoc.name }})
+                    {% else %}
+                        Period: {{ selected_period.name }} (No prior period available for comparison)
+                    {% endif %}
+                </p>
+            </div>
+
+            <!-- LRC Analysis of Change -->
+            <div class="bg-white border border-gray-200 rounded-lg overflow-hidden">
+                <div class="bg-indigo-50 px-2 py-1 border-b border-gray-200">
+                    <h3 class="text-lg font-semibold text-gray-900">Liability for Remaining Coverage (LRC) - Analysis of Change</h3>
+                    <p class="text-sm text-gray-600 mt-1">Detailed breakdown of movements affecting LRC during the period</p>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="min-w-full divide-y divide-gray-200">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-2 py-1 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Movement Description</th>
+                                <th class="px-2 py-1 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Amount</th>
+                                <th class="px-2 py-1 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Note</th>
+                            </tr>
+                        </thead>
+                        <tbody class="bg-white divide-y divide-gray-200">
+                            <tr class="bg-blue-50">
+                                <td class="px-2 py-1 whitespace-nowrap text-sm font-semibold text-gray-900">Opening Balance</td>
+                                <td class="px-2 py-1 whitespace-nowrap text-sm text-right font-semibold text-gray-900">${{ lrc_aoc.opening_balance|floatformat:"2g"|default:"0" }}</td>
+                                <td class="px-2 py-1 text-sm text-gray-600">LRC balance at start of period</td>
+                            </tr>
+                            <tr>
+                                <td class="px-2 py-1 whitespace-nowrap text-sm text-gray-900">Premium Received</td>
+                                <td class="px-2 py-1 whitespace-nowrap text-sm text-right text-red-600 font-medium">(${{ lrc_aoc.premium_received|floatformat:"2g"|default:"0" }})</td>
+                                <td class="px-2 py-1 text-sm text-gray-600">New business written - increases liability</td>
+                            </tr>
+                            <tr class="bg-gray-50">
+                                <td class="px-2 py-1 whitespace-nowrap text-sm text-gray-900">UPR Released</td>
+                                <td class="px-2 py-1 whitespace-nowrap text-sm text-right text-green-600 font-medium">${{ lrc_aoc.upr_released|floatformat:"2g"|default:"0" }}</td>
+                                <td class="px-2 py-1 text-sm text-gray-600">Unearned premium recognized as revenue - decreases liability</td>
+                            </tr>
+                            <tr>
+                                <td class="px-2 py-1 whitespace-nowrap text-sm text-gray-900">DAC Amortized</td>
+                                <td class="px-2 py-1 whitespace-nowrap text-sm text-right text-green-600 font-medium">${{ lrc_aoc.dac_amortized|floatformat:"2g"|default:"0" }}</td>
+                                <td class="px-2 py-1 text-sm text-gray-600">Deferred acquisition costs expensed - decreases liability</td>
+                            </tr>
+                            <tr class="bg-gray-50">
+                                <td class="px-2 py-1 whitespace-nowrap text-sm text-gray-900">Loss Component Change</td>
+                                <td class="px-2 py-1 whitespace-nowrap text-sm text-right {% if lrc_aoc.loss_component_change > 0 %}text-red-600{% elif lrc_aoc.loss_component_change < 0 %}text-green-600{% else %}text-gray-900{% endif %} font-medium">
+                                    {% if lrc_aoc.loss_component_change > 0 %}(${{ lrc_aoc.loss_component_change|floatformat:"2g"|default:"0" }}){% else %}${{ lrc_aoc.loss_component_change|floatformat:"2g"|default:"0" }}{% endif %}
+                                </td>
+                                <td class="px-2 py-1 text-sm text-gray-600">Change in loss component for onerous contracts</td>
+                            </tr>
+                            <tr class="bg-indigo-50 border-t-2 border-indigo-200">
+                                <td class="px-2 py-1 whitespace-nowrap text-sm font-bold text-gray-900">Closing Balance</td>
+                                <td class="px-2 py-1 whitespace-nowrap text-sm text-right font-bold text-gray-900">${{ lrc_aoc.closing_balance|floatformat:"2g"|default:"0" }}</td>
+                                <td class="px-2 py-1 text-sm text-gray-600">LRC balance at end of period</td>
+                            </tr>
+                            <tr class="bg-yellow-50">
+                                <td class="px-2 py-1 whitespace-nowrap text-sm font-semibold text-gray-900">Calculated Movement</td>
+                                <td class="px-2 py-1 whitespace-nowrap text-sm text-right font-semibold {% if lrc_aoc.calculated_movement > 0 %}text-red-600{% elif lrc_aoc.calculated_movement < 0 %}text-green-600{% else %}text-gray-900{% endif %}">
+                                    ${{ lrc_aoc.calculated_movement|floatformat:"2g"|default:"0" }}
+                                </td>
+                                <td class="px-2 py-1 text-sm text-gray-600">Closing - Opening = {{ lrc_aoc.closing_balance|floatformat:"2g"|default:"0" }} - {{ lrc_aoc.opening_balance|floatformat:"2g"|default:"0" }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- LIC Analysis of Change -->
+            <div class="bg-white border border-gray-200 rounded-lg overflow-hidden">
+                <div class="bg-green-50 px-2 py-1 border-b border-gray-200">
+                    <h3 class="text-lg font-semibold text-gray-900">Liability for Incurred Claims (LIC) - Analysis of Change</h3>
+                    <p class="text-sm text-gray-600 mt-1">Detailed breakdown of movements affecting LIC during the period</p>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="min-w-full divide-y divide-gray-200">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-2 py-1 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Movement Description</th>
+                                <th class="px-2 py-1 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Amount</th>
+                                <th class="px-2 py-1 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Note</th>
+                            </tr>
+                        </thead>
+                        <tbody class="bg-white divide-y divide-gray-200">
+                            <tr class="bg-blue-50">
+                                <td class="px-2 py-1 whitespace-nowrap text-sm font-semibold text-gray-900">Opening Balance</td>
+                                <td class="px-2 py-1 whitespace-nowrap text-sm text-right font-semibold text-gray-900">${{ lic_aoc.opening_balance|floatformat:"2g"|default:"0" }}</td>
+                                <td class="px-2 py-1 text-sm text-gray-600">LIC balance at start of period</td>
+                            </tr>
+                            <tr>
+                                <td class="px-2 py-1 whitespace-nowrap text-sm text-gray-900">Claims and Expenses Incurred</td>
+                                <td class="px-2 py-1 whitespace-nowrap text-sm text-right text-red-600 font-medium">(${{ lic_aoc.claims_incurred|floatformat:"2g"|default:"0" }})</td>
+                                <td class="px-2 py-1 text-sm text-gray-600">New claims incurred during period - increases liability</td>
+                            </tr>
+                            <tr class="bg-gray-50">
+                                <td class="px-2 py-1 whitespace-nowrap text-sm text-gray-900">Claims and Expenses Paid</td>
+                                <td class="px-2 py-1 whitespace-nowrap text-sm text-right text-green-600 font-medium">${{ lic_aoc.claims_paid|floatformat:"2g"|default:"0" }}</td>
+                                <td class="px-2 py-1 text-sm text-gray-600">Claims paid during period - decreases liability</td>
+                            </tr>
+                            <tr>
+                                <td class="px-2 py-1 whitespace-nowrap text-sm text-gray-900">OCR Movement</td>
+                                <td class="px-2 py-1 whitespace-nowrap text-sm text-right {% if lic_aoc.ocr_movement > 0 %}text-red-600{% elif lic_aoc.ocr_movement < 0 %}text-green-600{% else %}text-gray-900{% endif %} font-medium">
+                                    {% if lic_aoc.ocr_movement > 0 %}(${{ lic_aoc.ocr_movement|floatformat:"2g"|default:"0" }}){% else %}${{ lic_aoc.ocr_movement|floatformat:"2g"|default:"0" }}{% endif %}
+                                </td>
+                                <td class="px-2 py-1 text-sm text-gray-600">Change in outstanding claims reserve</td>
+                            </tr>
+                            <tr class="bg-gray-50">
+                                <td class="px-2 py-1 whitespace-nowrap text-sm text-gray-900">IBNR Movement</td>
+                                <td class="px-2 py-1 whitespace-nowrap text-sm text-right {% if lic_aoc.ibnr_movement > 0 %}text-red-600{% elif lic_aoc.ibnr_movement < 0 %}text-green-600{% else %}text-gray-900{% endif %} font-medium">
+                                    {% if lic_aoc.ibnr_movement > 0 %}(${{ lic_aoc.ibnr_movement|floatformat:"2g"|default:"0" }}){% else %}${{ lic_aoc.ibnr_movement|floatformat:"2g"|default:"0" }}{% endif %}
+                                </td>
+                                <td class="px-2 py-1 text-sm text-gray-600">Change in IBNR reserve</td>
+                            </tr>
+                            <tr>
+                                <td class="px-2 py-1 whitespace-nowrap text-sm text-gray-900">Risk Adjustment Change</td>
+                                <td class="px-2 py-1 whitespace-nowrap text-sm text-right {% if lic_aoc.risk_adjustment_change > 0 %}text-red-600{% elif lic_aoc.risk_adjustment_change < 0 %}text-green-600{% else %}text-gray-900{% endif %} font-medium">
+                                    {% if lic_aoc.risk_adjustment_change > 0 %}(${{ lic_aoc.risk_adjustment_change|floatformat:"2g"|default:"0" }}){% else %}${{ lic_aoc.risk_adjustment_change|floatformat:"2g"|default:"0" }}{% endif %}
+                                </td>
+                                <td class="px-2 py-1 text-sm text-gray-600">Change in risk adjustment for non-financial risk</td>
+                            </tr>
+                            <tr class="bg-green-50 border-t-2 border-green-200">
+                                <td class="px-2 py-1 whitespace-nowrap text-sm font-bold text-gray-900">Closing Balance</td>
+                                <td class="px-2 py-1 whitespace-nowrap text-sm text-right font-bold text-gray-900">${{ lic_aoc.closing_balance|floatformat:"2g"|default:"0" }}</td>
+                                <td class="px-2 py-1 text-sm text-gray-600">LIC balance at end of period</td>
+                            </tr>
+                            <tr class="bg-yellow-50">
+                                <td class="px-2 py-1 whitespace-nowrap text-sm font-semibold text-gray-900">Calculated Movement</td>
+                                <td class="px-2 py-1 whitespace-nowrap text-sm text-right font-semibold {% if lic_aoc.calculated_movement > 0 %}text-red-600{% elif lic_aoc.calculated_movement < 0 %}text-green-600{% else %}text-gray-900{% endif %}">
+                                    ${{ lic_aoc.calculated_movement|floatformat:"2g"|default:"0" }}
+                                </td>
+                                <td class="px-2 py-1 text-sm text-gray-600">Closing - Opening = {{ lic_aoc.closing_balance|floatformat:"2g"|default:"0" }} - {{ lic_aoc.opening_balance|floatformat:"2g"|default:"0" }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Summary Note -->
+            <div class="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                <div class="flex">
+                    <div class="flex-shrink-0">
+                        <svg class="h-5 w-5 text-blue-400" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"></path>
+                        </svg>
+                    </div>
+                    <div class="ml-3">
+                        <p class="text-sm text-blue-700">
+                            <strong>Note:</strong> The Analysis of Change (AoC) isolates specific movements affecting insurance contract liabilities during the period. 
+                            Amounts in parentheses (red) increase liabilities, while amounts without parentheses (green) decrease liabilities.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% else %}
+        <div class="text-center py-12">
+            <p class="text-gray-500">No Analysis of Change data available for the selected period.</p>
+        </div>
+    {% endif %}
+</div>
+

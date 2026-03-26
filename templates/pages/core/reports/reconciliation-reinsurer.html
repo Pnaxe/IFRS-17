@@ -1,0 +1,611 @@
+{% extends "layouts/core_layout.html" %}
+
+{% block title %}Reinsurer Valuations{% endblock %}
+
+{% block sidebar %}
+    {% include "sidebars/reports.html" %}
+{% endblock %}
+
+{% block content %}
+    <div class="flex flex-col flex-1  overflow-y-auto max-w-full max-h-full p-2">
+        <div class="bg-white flex flex-col flex-1 shadow overflow-hidden max-h-full max-w-full rounded-sm">
+            <div class="flex justify-between px-4 py-5 sm:px-6">
+
+                <div>
+                    <h3 class="text-lg leading-6 font-medium text-gray-900">
+                        Reinsurance Reconciliation Reports
+                    </h3>
+                    <p class="mt-1 max-w-2xl text-sm text-gray-500">
+                        IFRS 17 Reinsurance Contract Liability and Asset Reconciliations
+                    </p>
+                </div>
+
+
+                <div class="flex space-x-2">
+                    <button class="flex items-center gap-2 text-sm px-3 py-1.5 bg-secondary-600 text-white rounded">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                             class="h-4 w-4" viewBox="0 0 16 16">
+                            <path d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5z"></path>
+                            <path d="M7.646 11.854a.5.5 0 0 0 .708 0l3-3a.5.5 0 0 0-.708-.708L8.5 10.293V1.5a.5.5 0 0 0-1 0v8.793L5.354 8.146a.5.5 0 1 0-.708.708l3 3z"></path>
+                        </svg>
+                        Export
+                    </button>
+                    <button class="flex items-center gap-2 text-sm px-3 py-1.5 bg-white border border-gray-300 rounded">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                             class="h-4 w-4" viewBox="0 0 16 16">
+                            <path d="M5 4a.5.5 0 0 0 0 1h6a.5.5 0 0 0 0-1H5zm-.5 2.5A.5.5 0 0 1 5 6h6a.5.5 0 0 1 0 1H5a.5.5 0 0 1-.5-.5zM5 8a.5.5 0 0 0 0 1h6a.5.5 0 0 0 0-1H5zm0 2a.5.5 0 0 0 0 1h3a.5.5 0 0 0 0-1H5z"></path>
+                            <path d="M2 2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V2zm10-1H4a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1z"></path>
+                        </svg>
+                        Print
+                    </button>
+                </div>
+            </div>
+
+            <!-- Tabbed interface for different reconciliations -->
+            <div class="border-b border-gray-200 ">
+                <div class="flex space-x-4">
+                    <button type="button" data-tab="reinsurance-liabilities-tab"
+                            class="tab-button px-4 py-2 text-sm font-medium text-indigo-600 border-b-2 border-indigo-600 active">
+                        Reinsurance Contract Liabilities
+                    </button>
+                    <button type="button" data-tab="reinsurance-assets-tab" class="tab-button px-4 py-2 text-sm font-medium text-gray-500 hover:text-gray-700">
+                        Reinsurance Contract Assets
+                    </button>
+                    <button type="button" data-tab="retrocession-tab" class="tab-button px-4 py-2 text-sm font-medium text-gray-500 hover:text-gray-700">
+                        Retrocession Recoverable
+                    </button>
+                    <button type="button" data-tab="cedant-receivables-tab" class="tab-button px-4 py-2 text-sm font-medium text-gray-500 hover:text-gray-700">
+                        Cedant Receivables
+                    </button>
+                    <button type="button" data-tab="csm-reinsurance-tab" class="tab-button px-4 py-2 text-sm font-medium text-gray-500 hover:text-gray-700">
+                        CSM - Reinsurance
+                    </button>
+                </div>
+            </div>
+
+
+            <div class="py-4 max-h-full max-w-full overflow-hidden flex-1 flex flex-col">
+
+                <!-- Reinsurance Contract Liabilities Reconciliation Tab-->
+                <div id="reinsurance-liabilities-tab" class="tab-content max-h-full max-w-full overflow-hidden flex-1 flex flex-col">
+                    <h3 class="text-md font-bold text-gray-900 mb-3 px-4">Reinsurance Contract Liabilities Reconciliation</h3>
+                    <div class="overflow-auto relative mb-4 max-h-full max-w-full flex-1">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50 sticky top-0 z-50">
+                            <tr>
+                                <th scope="col"
+                                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Components
+                                </th>
+                                <th scope="col"
+                                    class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Fire Treaty
+                                </th>
+                                <th scope="col"
+                                    class="text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Engineering Treaty
+                                </th>
+                                <th scope="col"
+                                    class="text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Marine Treaty
+                                </th>
+                                <th scope="col"
+                                    class="text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Aviation Treaty
+                                </th>
+                                <th scope="col"
+                                    class="text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Accident Treaty
+                                </th>
+                                <th scope="col"
+                                    class="text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Total
+                                </th>
+                            </tr>
+                            </thead>
+                            <tbody class="bg-white divide-y divide-gray-200">
+                            <tr>
+                                <td class="text-sm font-medium text-gray-900">Opening balance (Jan 1, 2024)</td>
+                                <td class="text-sm text-gray-900 text-right">$8,450,000</td>
+                                <td class="text-sm text-gray-900 text-right">$6,230,000</td>
+                                <td class="text-sm text-gray-900 text-right">$2,670,000</td>
+                                <td class="text-sm text-gray-900 text-right">$1,340,000</td>
+                                <td class="text-sm text-gray-900 text-right">$1,890,000</td>
+                                <td class="text-sm text-gray-900 text-right">$20,580,000</td>
+                            </tr>
+                            <tr>
+                                <td class="text-sm font-medium text-gray-900">Reinsurance premiums received</td>
+                                <td class="text-sm text-gray-900 text-right">$2,850,000</td>
+                                <td class="text-sm text-gray-900 text-right">$2,100,000</td>
+                                <td class="text-sm text-gray-900 text-right">$890,000</td>
+                                <td class="text-sm text-gray-900 text-right">$450,000</td>
+                                <td class="text-sm text-gray-900 text-right">$630,000</td>
+                                <td class="text-sm text-gray-900 text-right">$6,920,000</td>
+                            </tr>
+                            <tr>
+                                <td class="pl-10 text-sm font-medium text-gray-900">Ceding commission paid</td>
+                                <td class="text-sm text-gray-500 text-right">$(285,000)</td>
+                                <td class="text-sm text-gray-500 text-right">$(210,000)</td>
+                                <td class="text-sm text-gray-500 text-right">$(89,000)</td>
+                                <td class="text-sm text-gray-500 text-right">$(45,000)</td>
+                                <td class="text-sm text-gray-500 text-right">$(63,000)</td>
+                                <td class="text-sm text-gray-500 text-right">$(692,000)</td>
+                            </tr>
+                            <tr>
+                                <td class="pl-10 text-sm font-medium text-gray-900">Brokerage and acquisition costs</td>
+                                <td class="text-sm text-gray-500 text-right">$(142,500)</td>
+                                <td class="text-sm text-gray-500 text-right">$(105,000)</td>
+                                <td class="text-sm text-gray-500 text-right">$(44,500)</td>
+                                <td class="text-sm text-gray-500 text-right">$(22,500)</td>
+                                <td class="text-sm text-gray-500 text-right">$(31,500)</td>
+                                <td class="text-sm text-gray-500 text-right">$(346,000)</td>
+                            </tr>
+                            <tr>
+                                <td class="text-sm font-medium text-gray-900">Claims incurred</td>
+                                <td class="text-sm text-gray-900 text-right">$(1,995,000)</td>
+                                <td class="text-sm text-gray-900 text-right">$(1,470,000)</td>
+                                <td class="text-sm text-gray-900 text-right">$(623,000)</td>
+                                <td class="text-sm text-gray-900 text-right">$(315,000)</td>
+                                <td class="text-sm text-gray-900 text-right">$(441,000)</td>
+                                <td class="text-sm text-gray-900 text-right">$(4,844,000)</td>
+                            </tr>
+                            <tr>
+                                <td class="text-sm font-medium text-gray-900">Claims paid</td>
+                                <td class="text-sm text-gray-900 text-right">$(1,710,000)</td>
+                                <td class="text-sm text-gray-900 text-right">$(1,260,000)</td>
+                                <td class="text-sm text-gray-900 text-right">$(534,000)</td>
+                                <td class="text-sm text-gray-900 text-right">$(270,000)</td>
+                                <td class="text-sm text-gray-900 text-right">$(378,000)</td>
+                                <td class="text-sm text-gray-900 text-right">$(4,152,000)</td>
+                            </tr>
+                            <tr>
+                                <td class="text-sm font-medium text-gray-900">Retrocession recoveries</td>
+                                <td class="text-sm text-gray-900 text-right">$570,000</td>
+                                <td class="text-sm text-gray-900 text-right">$420,000</td>
+                                <td class="text-sm text-gray-900 text-right">$178,000</td>
+                                <td class="text-sm text-gray-900 text-right">$90,000</td>
+                                <td class="text-sm text-gray-900 text-right">$126,000</td>
+                                <td class="text-sm text-gray-900 text-right">$1,384,000</td>
+                            </tr>
+                            <tr>
+                                <td class="text-sm font-medium text-gray-900">Risk adjustment changes</td>
+                                <td class="text-sm text-gray-900 text-right">$85,000</td>
+                                <td class="text-sm text-gray-900 text-right">$63,000</td>
+                                <td class="text-sm text-gray-900 text-right">$27,000</td>
+                                <td class="text-sm text-gray-900 text-right">$13,500</td>
+                                <td class="text-sm text-gray-900 text-right">$18,900</td>
+                                <td class="text-sm text-gray-900 text-right">$207,400</td>
+                            </tr>
+                            <tr>
+                                <td class="text-sm font-medium text-gray-900">Interest accretion</td>
+                                <td class="text-sm text-gray-900 text-right">$338,000</td>
+                                <td class="text-sm text-gray-900 text-right">$249,000</td>
+                                <td class="text-sm text-gray-900 text-right">$107,000</td>
+                                <td class="text-sm text-gray-900 text-right">$54,000</td>
+                                <td class="text-sm text-gray-900 text-right">$75,600</td>
+                                <td class="text-sm text-gray-900 text-right">$823,600</td>
+                            </tr>
+                            <tr>
+                                <td class="text-sm font-medium text-gray-900">Foreign exchange impact</td>
+                                <td class="text-sm text-gray-900 text-right">$(42,250)</td>
+                                <td class="text-sm text-gray-900 text-right">$(31,150)</td>
+                                <td class="text-sm text-gray-900 text-right">$(13,350)</td>
+                                <td class="text-sm text-gray-900 text-right">$(6,700)</td>
+                                <td class="text-sm text-gray-900 text-right">$(9,450)</td>
+                                <td class="text-sm text-gray-900 text-right">$(102,900)</td>
+                            </tr>
+                            <tr class="bg-gray-100">
+                                <td class="text-sm font-bold text-gray-900">Closing balance (Dec 31, 2024)</td>
+                                <td class="text-sm font-bold text-gray-900 text-right">$8,118,250</td>
+                                <td class="text-sm font-bold text-gray-900 text-right">$5,985,850</td>
+                                <td class="text-sm font-bold text-gray-900 text-right">$2,568,150</td>
+                                <td class="text-sm font-bold text-gray-900 text-right">$1,287,300</td>
+                                <td class="text-sm font-bold text-gray-900 text-right">$1,817,550</td>
+                                <td class="text-sm font-bold text-gray-900 text-right">$19,777,100</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="text-sm text-gray-700 px-4">
+                        <p>The table above presents the reconciliation of Reinsurance Contract Liabilities from the
+                            opening to the closing balance for the year ended December 31, 2024, showing the impact of
+                            reinsurance premiums received, claims incurred and paid, retrocession recoveries, and other adjustments.</p>
+                    </div>
+                </div>
+
+                <!-- Reinsurance Contract Assets Reconciliation Tab-->
+                <div id="reinsurance-assets-tab" class="tab-content hidden max-h-full max-w-full overflow-hidden flex-1 flex flex-col">
+                    <h3 class="text-md font-bold text-gray-900 mb-3 px-4">Reinsurance Contract Assets Reconciliation</h3>
+                    <div class="overflow-auto relative mb-4 max-h-full max-w-full flex-1">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50 sticky top-0 z-50">
+                            <tr>
+                                <th scope="col"
+                                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Asset Components
+                                </th>
+                                <th scope="col"
+                                    class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Deferred Acquisition Costs
+                                </th>
+                                <th scope="col"
+                                    class="text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Ceding Commission Receivable
+                                </th>
+                                <th scope="col"
+                                    class="text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Premium Receivables
+                                </th>
+                                <th scope="col"
+                                    class="text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Total
+                                </th>
+                            </tr>
+                            </thead>
+                            <tbody class="bg-white divide-y divide-gray-200">
+                            <tr>
+                                <td class="text-sm font-medium text-gray-900">Opening balance (Jan 1, 2024)</td>
+                                <td class="text-sm text-gray-900 text-right">$1,250,000</td>
+                                <td class="text-sm text-gray-900 text-right">$890,000</td>
+                                <td class="text-sm text-gray-900 text-right">$2,340,000</td>
+                                <td class="text-sm text-gray-900 text-right">$4,480,000</td>
+                            </tr>
+                            <tr>
+                                <td class="text-sm font-medium text-gray-900">New business additions</td>
+                                <td class="text-sm text-gray-900 text-right">$346,000</td>
+                                <td class="text-sm text-gray-900 text-right">$692,000</td>
+                                <td class="text-sm text-gray-900 text-right">$6,920,000</td>
+                                <td class="text-sm text-gray-900 text-right">$7,958,000</td>
+                            </tr>
+                            <tr>
+                                <td class="text-sm font-medium text-gray-900">Amortization/Collection</td>
+                                <td class="text-sm text-gray-900 text-right">$(280,000)</td>
+                                <td class="text-sm text-gray-900 text-right">$(650,000)</td>
+                                <td class="text-sm text-gray-900 text-right">$(6,780,000)</td>
+                                <td class="text-sm text-gray-900 text-right">$(7,710,000)</td>
+                            </tr>
+                            <tr>
+                                <td class="text-sm font-medium text-gray-900">Impairment adjustments</td>
+                                <td class="text-sm text-gray-900 text-right">$(15,000)</td>
+                                <td class="text-sm text-gray-900 text-right">$(8,000)</td>
+                                <td class="text-sm text-gray-900 text-right">$(45,000)</td>
+                                <td class="text-sm text-gray-900 text-right">$(68,000)</td>
+                            </tr>
+                            <tr>
+                                <td class="text-sm font-medium text-gray-900">Foreign exchange impact</td>
+                                <td class="text-sm text-gray-900 text-right">$(6,250)</td>
+                                <td class="text-sm text-gray-900 text-right">$(4,450)</td>
+                                <td class="text-sm text-gray-900 text-right">$(11,700)</td>
+                                <td class="text-sm text-gray-900 text-right">$(22,400)</td>
+                            </tr>
+                            <tr class="bg-gray-100">
+                                <td class="text-sm font-bold text-gray-900">Closing balance (Dec 31, 2024)</td>
+                                <td class="text-sm font-bold text-gray-900 text-right">$1,294,750</td>
+                                <td class="text-sm font-bold text-gray-900 text-right">$919,550</td>
+                                <td class="text-sm font-bold text-gray-900 text-right">$2,423,300</td>
+                                <td class="text-sm font-bold text-gray-900 text-right">$4,637,600</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="text-sm text-gray-700 px-4">
+                        <p>This reconciliation shows the movement in Reinsurance Contract Assets during 2024, including deferred acquisition costs, ceding commission receivables, and premium receivables from cedants.</p>
+                    </div>
+                </div>
+
+                <!-- Retrocession Recoverable Tab-->
+                <div id="retrocession-tab" class="tab-content hidden max-h-full max-w-full overflow-hidden flex-1 flex flex-col">
+                    <h3 class="text-md font-bold text-gray-900 mb-3 px-4">Retrocession Recoverable Reconciliation</h3>
+                    <div class="overflow-auto relative mb-4 max-h-full max-w-full flex-1">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50 sticky top-0 z-50">
+                            <tr>
+                                <th scope="col"
+                                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Components
+                                </th>
+                                <th scope="col"
+                                    class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Outstanding Claims Recovery
+                                </th>
+                                <th scope="col"
+                                    class="text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Unearned Premium Recovery
+                                </th>
+                                <th scope="col"
+                                    class="text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Total
+                                </th>
+                            </tr>
+                            </thead>
+                            <tbody class="bg-white divide-y divide-gray-200">
+                            <tr>
+                                <td class="text-sm font-medium text-gray-900">Opening balance (Jan 1, 2024)</td>
+                                <td class="text-sm text-gray-900 text-right">$2,890,000</td>
+                                <td class="text-sm text-gray-900 text-right">$1,450,000</td>
+                                <td class="text-sm text-gray-900 text-right">$4,340,000</td>
+                            </tr>
+                            <tr>
+                                <td class="text-sm font-medium text-gray-900">Claims recoverable recognized</td>
+                                <td class="text-sm text-gray-900 text-right">$1,384,000</td>
+                                <td class="text-sm text-gray-900 text-right">$0</td>
+                                <td class="text-sm text-gray-900 text-right">$1,384,000</td>
+                            </tr>
+                            <tr>
+                                <td class="text-sm font-medium text-gray-900">Premium ceded to retrocessionaires</td>
+                                <td class="text-sm text-gray-900 text-right">$0</td>
+                                <td class="text-sm text-gray-900 text-right">$2,076,000</td>
+                                <td class="text-sm text-gray-900 text-right">$2,076,000</td>
+                            </tr>
+                            <tr>
+                                <td class="text-sm font-medium text-gray-900">Recoveries received</td>
+                                <td class="text-sm text-gray-900 text-right">$(1,200,000)</td>
+                                <td class="text-sm text-gray-900 text-right">$(1,950,000)</td>
+                                <td class="text-sm text-gray-900 text-right">$(3,150,000)</td>
+                            </tr>
+                            <tr>
+                                <td class="text-sm font-medium text-gray-900">Impairment provisions</td>
+                                <td class="text-sm text-gray-900 text-right">$(69,200)</td>
+                                <td class="text-sm text-gray-900 text-right">$(14,500)</td>
+                                <td class="text-sm text-gray-900 text-right">$(83,700)</td>
+                            </tr>
+                            <tr>
+                                <td class="text-sm font-medium text-gray-900">Interest accretion</td>
+                                <td class="text-sm text-gray-900 text-right">$115,560</td>
+                                <td class="text-sm text-gray-900 text-right">$58,000</td>
+                                <td class="text-sm text-gray-900 text-right">$173,560</td>
+                            </tr>
+                            <tr>
+                                <td class="text-sm font-medium text-gray-900">Foreign exchange impact</td>
+                                <td class="text-sm text-gray-900 text-right">$(14,450)</td>
+                                <td class="text-sm text-gray-900 text-right">$(7,250)</td>
+                                <td class="text-sm text-gray-900 text-right">$(21,700)</td>
+                            </tr>
+                            <tr class="bg-gray-100">
+                                <td class="text-sm font-bold text-gray-900">Closing balance (Dec 31, 2024)</td>
+                                <td class="text-sm font-bold text-gray-900 text-right">$3,105,910</td>
+                                <td class="text-sm font-bold text-gray-900 text-right">$1,612,250</td>
+                                <td class="text-sm font-bold text-gray-900 text-right">$4,718,160</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="text-sm text-gray-700 px-4">
+                        <p>This reconciliation tracks retrocession recoverable balances, showing claims recoverable from retrocessionaires and unearned premium recoveries, including impairment provisions and collection activities.</p>
+                    </div>
+                </div>
+
+                <!-- Cedant Receivables Tab-->
+                <div id="cedant-receivables-tab" class="tab-content hidden max-h-full max-w-full overflow-hidden flex-1 flex flex-col">
+                    <h3 class="text-md font-bold text-gray-900 mb-3 px-4">Cedant Receivables Reconciliation</h3>
+                    <div class="overflow-auto relative mb-4 max-h-full max-w-full flex-1">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50 sticky top-0 z-50">
+                            <tr>
+                                <th scope="col"
+                                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Receivable Type
+                                </th>
+                                <th scope="col"
+                                    class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Premium Receivables
+                                </th>
+                                <th scope="col"
+                                    class="text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Accrued Reinsurance Income
+                                </th>
+                                <th scope="col"
+                                    class="text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Other Receivables
+                                </th>
+                                <th scope="col"
+                                    class="text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Total
+                                </th>
+                            </tr>
+                            </thead>
+                            <tbody class="bg-white divide-y divide-gray-200">
+                            <tr>
+                                <td class="text-sm font-medium text-gray-900">Opening balance (Jan 1, 2024)</td>
+                                <td class="text-sm text-gray-900 text-right">$2,340,000</td>
+                                <td class="text-sm text-gray-900 text-right">$450,000</td>
+                                <td class="text-sm text-gray-900 text-right">$180,000</td>
+                                <td class="text-sm text-gray-900 text-right">$2,970,000</td>
+                            </tr>
+                            <tr>
+                                <td class="text-sm font-medium text-gray-900">New premiums invoiced</td>
+                                <td class="text-sm text-gray-900 text-right">$6,920,000</td>
+                                <td class="text-sm text-gray-900 text-right">$0</td>
+                                <td class="text-sm text-gray-900 text-right">$0</td>
+                                <td class="text-sm text-gray-900 text-right">$6,920,000</td>
+                            </tr>
+                            <tr>
+                                <td class="text-sm font-medium text-gray-900">Accrued income recognized</td>
+                                <td class="text-sm text-gray-900 text-right">$0</td>
+                                <td class="text-sm text-gray-900 text-right">$1,380,000</td>
+                                <td class="text-sm text-gray-900 text-right">$85,000</td>
+                                <td class="text-sm text-gray-900 text-right">$1,465,000</td>
+                            </tr>
+                            <tr>
+                                <td class="text-sm font-medium text-gray-900">Collections received</td>
+                                <td class="text-sm text-gray-900 text-right">$(6,780,000)</td>
+                                <td class="text-sm text-gray-900 text-right">$(1,200,000)</td>
+                                <td class="text-sm text-gray-900 text-right">$(195,000)</td>
+                                <td class="text-sm text-gray-900 text-right">$(8,175,000)</td>
+                            </tr>
+                            <tr>
+                                <td class="text-sm font-medium text-gray-900">Bad debt provisions</td>
+                                <td class="text-sm text-gray-900 text-right">$(45,000)</td>
+                                <td class="text-sm text-gray-900 text-right">$(9,000)</td>
+                                <td class="text-sm text-gray-900 text-right">$(3,600)</td>
+                                <td class="text-sm text-gray-900 text-right">$(57,600)</td>
+                            </tr>
+                            <tr>
+                                <td class="text-sm font-medium text-gray-900">Foreign exchange impact</td>
+                                <td class="text-sm text-gray-900 text-right">$(11,700)</td>
+                                <td class="text-sm text-gray-900 text-right">$(2,250)</td>
+                                <td class="text-sm text-gray-900 text-right">$(900)</td>
+                                <td class="text-sm text-gray-900 text-right">$(14,850)</td>
+                            </tr>
+                            <tr class="bg-gray-100">
+                                <td class="text-sm font-bold text-gray-900">Closing balance (Dec 31, 2024)</td>
+                                <td class="text-sm font-bold text-gray-900 text-right">$2,423,300</td>
+                                <td class="text-sm font-bold text-gray-900 text-right">$618,750</td>
+                                <td class="text-sm font-bold text-gray-900 text-right">$65,500</td>
+                                <td class="text-sm font-bold text-gray-900 text-right">$3,107,550</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="text-sm text-gray-700 px-4">
+                        <p>This reconciliation shows the movement in receivables from cedants, including premium receivables, accrued reinsurance income, and other amounts due from ceding companies.</p>
+                    </div>
+                </div>
+
+                <!-- CSM Reinsurance Tab-->
+                <div id="csm-reinsurance-tab" class="tab-content hidden max-h-full max-w-full overflow-hidden flex-1 flex flex-col">
+                    <h3 class="text-md font-bold text-gray-900 mb-3 px-4">Contractual Service Margin - Reinsurance Reconciliation</h3>
+                    <div class="overflow-auto relative mb-4 max-h-full max-w-full flex-1">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50 sticky top-0 z-50">
+                            <tr>
+                                <th scope="col"
+                                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Components
+                                </th>
+                                <th scope="col"
+                                    class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Property Treaty
+                                </th>
+                                <th scope="col"
+                                    class="text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Casualty Treaty
+                                </th>
+                                <th scope="col"
+                                    class="text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Marine Treaty
+                                </th>
+                                <th scope="col"
+                                    class="text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Aviation Treaty
+                                </th>
+                                <th scope="col"
+                                    class="text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Facultative
+                                </th>
+                                <th scope="col"
+                                    class="text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Total
+                                </th>
+                            </tr>
+                            </thead>
+                            <tbody class="bg-white divide-y divide-gray-200">
+                            <tr>
+                                <td class="text-sm font-medium text-gray-900">Opening balance (Jan 1, 2024)</td>
+                                <td class="text-sm text-gray-900 text-right">$1,690,000</td>
+                                <td class="text-sm text-gray-900 text-right">$1,246,000</td>
+                                <td class="text-sm text-gray-900 text-right">$534,000</td>
+                                <td class="text-sm text-gray-900 text-right">$268,000</td>
+                                <td class="text-sm text-gray-900 text-right">$378,000</td>
+                                <td class="text-sm text-gray-900 text-right">$4,116,000</td>
+                            </tr>
+                            <tr>
+                                <td class="text-sm font-medium text-gray-900">New business CSM</td>
+                                <td class="text-sm text-gray-900 text-right">$285,000</td>
+                                <td class="text-sm text-gray-900 text-right">$210,000</td>
+                                <td class="text-sm text-gray-900 text-right">$89,000</td>
+                                <td class="text-sm text-gray-900 text-right">$45,000</td>
+                                <td class="text-sm text-gray-900 text-right">$63,000</td>
+                                <td class="text-sm text-gray-900 text-right">$692,000</td>
+                            </tr>
+                            <tr>
+                                <td class="text-sm font-medium text-gray-900">Interest accretion</td>
+                                <td class="text-sm text-gray-900 text-right">$67,600</td>
+                                <td class="text-sm text-gray-900 text-right">$49,840</td>
+                                <td class="text-sm text-gray-900 text-right">$21,360</td>
+                                <td class="text-sm text-gray-900 text-right">$10,720</td>
+                                <td class="text-sm text-gray-900 text-right">$15,120</td>
+                                <td class="text-sm text-gray-900 text-right">$164,640</td>
+                            </tr>
+                            <tr>
+                                <td class="text-sm font-medium text-gray-900">CSM released to revenue</td>
+                                <td class="text-sm text-gray-900 text-right">$(507,000)</td>
+                                <td class="text-sm text-gray-900 text-right">$(373,800)</td>
+                                <td class="text-sm text-gray-900 text-right">$(160,200)</td>
+                                <td class="text-sm text-gray-900 text-right">$(80,400)</td>
+                                <td class="text-sm text-gray-900 text-right">$(113,400)</td>
+                                <td class="text-sm text-gray-900 text-right">$(1,234,800)</td>
+                            </tr>
+                            <tr>
+                                <td class="text-sm font-medium text-gray-900">Changes in estimates</td>
+                                <td class="text-sm text-gray-900 text-right">$42,500</td>
+                                <td class="text-sm text-gray-900 text-right">$31,300</td>
+                                <td class="text-sm text-gray-900 text-right">$13,400</td>
+                                <td class="text-sm text-gray-900 text-right">$6,700</td>
+                                <td class="text-sm text-gray-900 text-right">$9,450</td>
+                                <td class="text-sm text-gray-900 text-right">$103,350</td>
+                            </tr>
+                            <tr>
+                                <td class="text-sm font-medium text-gray-900">Foreign exchange impact</td>
+                                <td class="text-sm text-gray-900 text-right">$(8,450)</td>
+                                <td class="text-sm text-gray-900 text-right">$(6,230)</td>
+                                <td class="text-sm text-gray-900 text-right">$(2,670)</td>
+                                <td class="text-sm text-gray-900 text-right">$(1,340)</td>
+                                <td class="text-sm text-gray-900 text-right">$(1,890)</td>
+                                <td class="text-sm text-gray-900 text-right">$(20,580)</td>
+                            </tr>
+                            <tr class="bg-gray-100">
+                                <td class="text-sm font-bold text-gray-900">Closing balance (Dec 31, 2024)</td>
+                                <td class="text-sm font-bold text-gray-900 text-right">$1,569,650</td>
+                                <td class="text-sm font-bold text-gray-900 text-right">$1,157,110</td>
+                                <td class="text-sm font-bold text-gray-900 text-right">$494,890</td>
+                                <td class="text-sm font-bold text-gray-900 text-right">$248,680</td>
+                                <td class="text-sm font-bold text-gray-900 text-right">$350,280</td>
+                                <td class="text-sm font-bold text-gray-900 text-right">$3,820,610</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="text-sm text-gray-700 px-4">
+                        <p>The CSM reconciliation shows how the unearned profit in reinsurance contracts evolved during 2024, including new business written, interest accretion, and the release of CSM to revenue as reinsurance coverage is provided.</p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const tabButtons = document.querySelectorAll('.tab-button');
+            const tabContents = document.querySelectorAll('.tab-content');
+
+            tabButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const targetTab = this.getAttribute('data-tab');
+
+                    // Remove active class from all buttons
+                    tabButtons.forEach(btn => {
+                        btn.classList.remove('text-indigo-600', 'border-indigo-600', 'active');
+                        btn.classList.add('text-gray-500');
+                    });
+
+                    // Add active class to clicked button
+                    this.classList.remove('text-gray-500');
+                    this.classList.add('text-indigo-600', 'border-indigo-600', 'active');
+
+                    // Hide all tab contents
+                    tabContents.forEach(content => {
+                        content.classList.add('hidden');
+                    });
+
+                    // Show target tab content
+                    const targetContent = document.getElementById(targetTab);
+                    if (targetContent) {
+                        targetContent.classList.remove('hidden');
+                    }
+                });
+            });
+        });
+    </script>
+{% endblock %}

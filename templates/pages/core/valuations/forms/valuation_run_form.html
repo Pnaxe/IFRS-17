@@ -1,0 +1,50 @@
+<form id="valuation-run-form"
+      class="p-2"
+        {% if object %}
+      hx-post="{% url 'valuations:valuation_runs_update' pk=object.pk %}"
+        {% else %}
+      hx-post="{% url 'valuations:valuation_runs_create' %}"
+        {% endif %}
+      hx-target="#calculation-run-modal-content"
+      hx-indicator="#form-indicator"
+      hx-swap="innerHTML"
+      novalidate
+      hx-disabled-elt="#valuation-run-form *">
+    {% csrf_token %}
+    <div class="p-2">
+        {% include "components/form/form-errors.html" %}
+        
+        <!-- Basic Information -->
+        {% include "components/form/field.html" with field=form.run_name %}
+        {% include "components/form/field.html" with field=form.description %}
+        
+        <!-- Valuation Parameters -->
+        <div class="grid grid-cols-2 gap-4">
+            {% include "components/form/field.html" with field=form.valuation_date %}
+            {% include "components/form/field.html" with field=form.business_unit %}
+        </div>
+        
+        <div class="grid grid-cols-2 gap-4">
+            {% include "components/form/field.html" with field=form.measurement_period %}
+            {% include "components/form/field.html" with field=form.assumption_set %}
+        </div>
+        
+        <!-- Calculation Configuration -->
+        {% include "components/form/field.html" with field=form.calculation_method %}
+        
+        <div class="grid grid-cols-2 gap-4">
+            {% include "components/form/field.html" with field=form.monte_carlo_simulations %}
+            {% include "components/form/field.html" with field=form.confidence_level %}
+        </div>
+        
+        <!-- Scope Configuration -->
+        {% include "components/form/field.html" with field=form.include_all_active_contracts %}
+        {% include "components/form/field.html" with field=form.cohort_groups %}
+    </div>
+
+    <div class="p-2 absolute bottom-0 left-0 right-0 pt-4 border-t border-gray-300 flex items-center justify-end">
+        {% include "components/form/submit-btn.html" %}
+    </div>
+</form>
+
+{% include "components/overlay-loading-spinner.html" with overlay_id="form-indicator" %}

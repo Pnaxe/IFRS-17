@@ -1,0 +1,491 @@
+{% extends "layouts/core_layout.html" %}
+
+{% block title %}{{ cohort_group.name }} - Cohort Group Details{% endblock %}
+
+{% block sidebar %}
+    {% include "sidebars/datamanagement.html" %}
+{% endblock %}
+
+{% block content %}
+    <div class="flex-1 flex flex-col p-2 max-w-full max-h-full overflow-x-auto">
+        <!-- Header Section -->
+        <div class="bg-white rounded-sm shadow-sm border border-gray-200 p-4 mb-6">
+            <div class="flex justify-between items-start">
+                <div class="flex-1">
+                    <div class="flex items-center gap-4 mb-2">
+                        <div>
+                            <h1 class="text-base font-bold text-gray-900">{{ cohort_group.name }}</h1>
+                            <p class="text-gray-600 text-sm">{{ cohort_group.code }} - {{ cohort_group.product_type.name|default:"N/A" }}</p>
+                        </div>
+                        <span class="px-3 py-1 text-xs font-medium rounded-full
+                            {% if cohort_group.valuation_status == 'COMPLETED' %}
+                                bg-green-100 text-green-800 border border-green-200
+                            {% elif cohort_group.valuation_status == 'IN_PROGRESS' %}
+                                bg-yellow-100 text-yellow-800 border border-yellow-200
+                            {% elif cohort_group.valuation_status == 'PENDING' %}
+                                bg-gray-100 text-gray-800 border border-gray-200
+                            {% else %}
+                                bg-red-100 text-red-800 border border-red-200
+                            {% endif %}">
+                            {{ cohort_group.get_valuation_status_display|default:"Unknown" }}
+                        </span>
+                    </div>
+                </div>
+                <!-- Action Buttons -->
+                <div class="flex items-center gap-3 ml-4">
+                    {% if request.GET.from_dashboard %}
+                        <a href="{% url 'data_management:dashboard' %}"
+                           class="inline-flex items-center px-4 py-2 border border-gray-300 rounded-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors">
+                            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+                            </svg>
+                            Back to Dashboard
+                        </a>
+                    {% else %}
+                        <a href="{% url 'data_management:cohort_groups' %}"
+                           class="inline-flex items-center px-4 py-2 border border-gray-300 rounded-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors">
+                            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+                            </svg>
+                            Back to List
+                        </a>
+                    {% endif %}
+                    <button hx-get="{% url 'data_management:cohort_groups_update' pk=cohort_group.pk %}"
+                            hx-target="#cohort-group-modal-content"
+                            hx-swap="innerHTML"
+                            hx-indicator="#form-indicator"
+                            class="inline-flex items-center px-4 py-2 border border-transparent rounded-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors"
+                            onclick="modal.show()">
+                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                  d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                        </svg>
+                        Edit Cohort Group
+                    </button>
+                </div>
+            </div>
+            <!-- Key Metrics Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 mt-6">
+                <div class="bg-gradient-to-r from-blue-50 to-blue-100 p-4 rounded-sm border border-blue-200">
+                    <div class="flex items-center">
+                        <div class="p-2 bg-blue-500 rounded-lg">
+                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                            </svg>
+                        </div>
+                        <div class="ml-4">
+                            <p class="text-sm font-medium text-blue-600">Total Contracts</p>
+                            <p class="text-base font-bold text-blue-900">{{ cohort_group.total_contracts|default:0 }}</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-gradient-to-r from-green-50 to-green-100 p-4 rounded-sm border border-green-200">
+                    <div class="flex items-center">
+                        <div class="p-2 bg-green-500 rounded-lg">
+                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"></path>
+                            </svg>
+                        </div>
+                        <div class="ml-4">
+                            <p class="text-sm font-medium text-green-600">Total Sum Assured</p>
+                            <p class="text-base font-bold text-green-900">{{ cohort_group.total_sum_assured|floatformat:2|default:"0.00" }}</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-gradient-to-r from-purple-50 to-purple-100 p-4 rounded-sm border border-purple-200">
+                    <div class="flex items-center">
+                        <div class="p-2 bg-purple-500 rounded-lg">
+                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                            </svg>
+                        </div>
+                        <div class="ml-4">
+                            <p class="text-sm font-medium text-purple-600">Annual Premium</p>
+                            <p class="text-base font-bold text-purple-900">{{ cohort_group.total_annual_premium|floatformat:2|default:"0.00" }}</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-gradient-to-r from-orange-50 to-orange-100 p-4 rounded-sm border border-orange-200">
+                    <div class="flex items-center">
+                        <div class="p-2 bg-orange-500 rounded-lg">
+                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                            </svg>
+                        </div>
+                        <div class="ml-4">
+                            <p class="text-sm font-medium text-orange-600">Issue Year</p>
+                            <p class="text-base font-bold text-orange-900">{{ cohort_group.issue_year|default:"N/A" }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabs Section -->
+        <div class="bg-white flex-1 rounded-sm shadow-sm border border-gray-200">
+            <!-- Tab Navigation -->
+            <div class="border-b border-gray-200">
+                <nav class="-mb-px flex space-x-8 px-6" aria-label="Tabs">
+                    <button onclick="showTab('overview')" id="tab-overview"
+                            class="tab-button border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm transition-colors">
+                        <div class="flex items-center">
+                            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                            </svg>
+                            Overview
+                        </div>
+                    </button>
+                    <button onclick="showTab('contracts')" id="tab-contracts"
+                            class="tab-button border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm transition-colors">
+                        <div class="flex items-center">
+                            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                            </svg>
+                            Associated Contracts
+                        </div>
+                    </button>
+                    <button onclick="showTab('audit')" id="tab-audit"
+                            class="tab-button border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm transition-colors">
+                        <div class="flex items-center">
+                            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                            Audit Trail
+                        </div>
+                    </button>
+                </nav>
+            </div>
+
+            <!-- Tab Content -->
+            <div class="p-0">
+                <!-- Cohort Group Overview Tab -->
+                <div id="content-overview" class="tab-content p-6">
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                        <!-- Basic Information -->
+                        <div class="space-y-6">
+                            <div>
+                                <h3 class="text-lg font-semibold text-gray-900 mb-4 flex items-center">
+                                    <svg class="w-5 h-5 mr-2 text-indigo-600" fill="none" stroke="currentColor"
+                                         viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                              d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                                    </svg>
+                                    Basic Information
+                                </h3>
+                                <div class="bg-gray-50 rounded-lg p-4 space-y-4">
+                                    <div class="grid grid-cols-2 gap-4">
+                                        <div>
+                                            <dt class="text-sm font-medium text-gray-500">Cohort Code</dt>
+                                            <dd class="mt-1 text-sm text-gray-900 font-semibold">{{ cohort_group.code|default:"N/A" }}</dd>
+                                        </div>
+                                        <div>
+                                            <dt class="text-sm font-medium text-gray-500">Cohort Name</dt>
+                                            <dd class="mt-1 text-sm text-gray-900 font-semibold">{{ cohort_group.name|upper|default:"N/A" }}</dd>
+                                        </div>
+                                        <div>
+                                            <dt class="text-sm font-medium text-gray-500">Product Type</dt>
+                                            <dd class="mt-1 text-sm text-gray-900">{{ cohort_group.product_type.name|upper|default:"N/A" }}</dd>
+                                        </div>
+                                        <div>
+                                            <dt class="text-sm font-medium text-gray-500">Valuation Status</dt>
+                                            <dd class="mt-1 text-sm text-gray-900">{{ cohort_group.get_valuation_status_display|default:"N/A" }}</dd>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Issue Details -->
+                        <div class="space-y-6">
+                            <div>
+                                <h3 class="text-lg font-semibold text-gray-900 mb-4 flex items-center">
+                                    <svg class="w-5 h-5 mr-2 text-green-600" fill="none" stroke="currentColor"
+                                         viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                              d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                                    </svg>
+                                    Issue Details
+                                </h3>
+                                <div class="bg-gray-50 rounded-lg p-4 space-y-4">
+                                    <div class="grid grid-cols-1 gap-4">
+                                        <div>
+                                            <dt class="text-sm font-medium text-gray-500">Issue Year</dt>
+                                            <dd class="mt-1 text-sm text-gray-900 font-semibold">{{ cohort_group.issue_year|default:"N/A" }}</dd>
+                                        </div>
+                                        <div>
+                                            <dt class="text-sm font-medium text-gray-500">Issue Quarter</dt>
+                                            <dd class="mt-1 text-sm text-gray-900 font-semibold">Q{{ cohort_group.issue_quarter|default:"N/A" }}</dd>
+                                        </div>
+                                        <div>
+                                            <dt class="text-sm font-medium text-gray-500">Issue Month</dt>
+                                            <dd class="mt-1 text-sm text-gray-900 font-semibold">{{ cohort_group.get_issue_month_display|default:"N/A" }}</dd>
+                                        </div>
+                                        <div>
+                                            <dt class="text-sm font-medium text-gray-500">Profitability Group</dt>
+                                            <dd class="mt-1 text-sm text-gray-900 font-semibold">{{ cohort_group.get_profitability_group_display|default:"N/A" }}</dd>
+                                        </div>
+                                        <div>
+                                            <dt class="text-sm font-medium text-gray-500">Average Issue Age</dt>
+                                            <dd class="mt-1 text-sm text-gray-900 font-semibold">{{ cohort_group.average_issue_age|floatformat:1|default:"N/A" }} years</dd>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Summary Statistics -->
+                    <div class="mt-8">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-4 flex items-center">
+                            <svg class="w-5 h-5 mr-2 text-purple-600" fill="none" stroke="currentColor"
+                                 viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                            </svg>
+                            Summary Statistics
+                        </h3>
+                        <div class="bg-gray-50 rounded-lg p-4">
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                                <div>
+                                    <dt class="text-sm font-medium text-gray-500">Total Contracts</dt>
+                                    <dd class="mt-1 text-sm text-gray-900 font-semibold">{{ cohort_group.total_contracts|default:0 }}</dd>
+                                </div>
+                                <div>
+                                    <dt class="text-sm font-medium text-gray-500">Total Sum Assured</dt>
+                                    <dd class="mt-1 text-sm text-gray-900 font-semibold">{{ cohort_group.total_sum_assured|floatformat:2|default:"0.00" }}</dd>
+                                </div>
+                                <div>
+                                    <dt class="text-sm font-medium text-gray-500">Total Annual Premium</dt>
+                                    <dd class="mt-1 text-sm text-gray-900 font-semibold">{{ cohort_group.total_annual_premium|floatformat:2|default:"0.00" }}</dd>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Associated Contracts Tab -->
+                <div id="content-contracts" class="tab-content hidden">
+                    <div class="py-4 px-6">
+                        <h3 class="text-lg font-semibold text-gray-900 flex items-center mb-4">
+                            <svg class="w-5 h-5 mr-2 text-indigo-600" fill="none" stroke="currentColor"
+                                 viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                            </svg>
+                            Associated Insurance Contracts
+                        </h3>
+                        <p class="text-sm text-gray-500 mb-6">Insurance contracts in this cohort group</p>
+                        
+                        {% if contracts.exists %}
+                            <div class="overflow-x-auto">
+                                <table class="min-w-full divide-y divide-gray-200">
+                                    <thead class="bg-gray-50">
+                                    <tr>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Contract Number</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Issue Date</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Sum Assured</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Annual Premium</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Issue Age</th>
+                                    </tr>
+                                    </thead>
+                                    <tbody class="bg-white divide-y divide-gray-200">
+                                    {% for contract in contracts|slice:":10" %}
+                                        <tr>
+                                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                                                <a href="{% url 'data_management:insurance_contracts_detail' contract.id %}"
+                                                   class="text-indigo-600 inline-flex font-bold items-center gap-2 hover:text-indigo-900">
+                                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+                                                         fill="currentColor" class="bi bi-box-arrow-up-right"
+                                                         viewBox="0 0 16 16">
+                                                        <path fill-rule="evenodd"
+                                                              d="M8.636 3.5a.5.5 0 0 0-.5-.5H1.5A1.5 1.5 0 0 0 0 4.5v10A1.5 1.5 0 0 0 1.5 16h10a1.5 1.5 0 0 0 1.5-1.5V7.864a.5.5 0 0 0-1 0V14.5a.5.5 0 0 1-.5.5h-10a.5.5 0 0 1-.5-.5v-10a.5.5 0 0 1 .5-.5h6.636a.5.5 0 0 0 .5-.5"></path>
+                                                        <path fill-rule="evenodd"
+                                                              d="M16 .5a.5.5 0 0 0-.5-.5h-5a.5.5 0 0 0 0 1h3.793L6.146 9.146a.5.5 0 1 0 .708.708L15 1.707V5.5a.5.5 0 0 0 1 0z"></path>
+                                                    </svg>
+                                                    View
+                                                </a>
+                                            </td>
+                                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                                                <a href="{% url 'data_management:insurance_contracts_detail' contract.id %}"
+                                                   class="text-indigo-600 hover:text-indigo-900">
+                                                    {{ contract.contract_number }}
+                                                </a>
+                                            </td>
+                                            <td class="px-6 py-4 whitespace-nowrap">
+                                                <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full
+                                                    {% if contract.contract_status == 'ACTIVE' %}bg-green-100 text-green-800
+                                                    {% elif contract.contract_status == 'LAPSED' %}bg-red-100 text-red-800
+                                                    {% elif contract.contract_status == 'SURRENDERED' %}bg-yellow-100 text-yellow-800
+                                                    {% else %}bg-gray-100 text-gray-800{% endif %}">
+                                                    {{ contract.get_contract_status_display }}
+                                                </span>
+                                            </td>
+                                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                                                {{ contract.issue_date|date:"Y-m-d" }}
+                                            </td>
+                                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                                                {{ contract.sum_assured|floatformat:2|default:"N/A" }}
+                                            </td>
+                                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                                                {{ contract.annual_premium|floatformat:2|default:"N/A" }}
+                                            </td>
+                                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                                                {{ contract.insured_age_at_entry|default:"N/A" }}
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                            {% if contracts.count > 10 %}
+                                <div class="mt-4 text-center">
+                                    <a href="{% url 'data_management:insurance-contracts' %}?cohort_group={{ cohort_group.id }}"
+                                       class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-sm text-indigo-700 bg-indigo-100 hover:bg-indigo-200">
+                                        View All {{ contracts.count }} Contracts
+                                    </a>
+                                </div>
+                            {% endif %}
+                        {% else %}
+                            <div class="text-center py-8">
+                                <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" viewBox="0 0 24 24"
+                                     stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                          d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                                </svg>
+                                <h3 class="mt-2 text-sm font-medium text-gray-900">No contracts found</h3>
+                                <p class="mt-1 text-sm text-gray-500">No insurance contracts are associated with this cohort group yet.</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Audit Trail Tab -->
+                <div id="content-audit" class="tab-content hidden">
+                    <div class="py-4 px-6">
+                        <h3 class="text-lg font-semibold text-gray-900 flex items-center mb-4">
+                            <svg class="w-5 h-5 mr-2 text-indigo-600" fill="none" stroke="currentColor"
+                                 viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                            Audit Trail
+                        </h3>
+                        <p class="text-sm text-gray-500 mb-6">Recent changes and updates to this cohort group</p>
+                        
+                        <div class="flow-root">
+                            <ul class="-mb-8">
+                                <li>
+                                    <div class="relative pb-8">
+                                        <div class="relative flex space-x-3">
+                                            <div>
+                                                <span class="h-8 w-8 rounded-full bg-green-500 flex items-center justify-center ring-8 ring-white">
+                                                    <svg class="h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg"
+                                                         viewBox="0 0 20 20" fill="currentColor">
+                                                        <path fill-rule="evenodd"
+                                                              d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                                                              clip-rule="evenodd"></path>
+                                                    </svg>
+                                                </span>
+                                            </div>
+                                            <div class="min-w-0 flex-1 pt-1.5 flex justify-between space-x-4">
+                                                <div>
+                                                    <p class="text-sm text-gray-500">Cohort group created</p>
+                                                </div>
+                                                <div class="text-right text-sm whitespace-nowrap text-gray-500">
+                                                    <time>{{ cohort_group.created_at|date:"M d, Y" }}</time>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </li>
+                                {% if cohort_group.updated_at != cohort_group.created_at %}
+                                    <li>
+                                        <div class="relative pb-8">
+                                            <div class="relative flex space-x-3">
+                                                <div>
+                                                <span class="h-8 w-8 rounded-full bg-blue-500 flex items-center justify-center ring-8 ring-white">
+                                                    <svg class="h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg"
+                                                         viewBox="0 0 20 20" fill="currentColor">
+                                                        <path d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zM11.379 5.793L3 14.172V17h2.828l8.38-8.379-2.83-2.828z"></path>
+                                                    </svg>
+                                                </span>
+                                                </div>
+                                                <div class="min-w-0 flex-1 pt-1.5 flex justify-between space-x-4">
+                                                    <div>
+                                                        <p class="text-sm text-gray-500">Cohort group updated</p>
+                                                    </div>
+                                                    <div class="text-right text-sm whitespace-nowrap text-gray-500">
+                                                        <time>{{ cohort_group.updated_at|date:"M d, Y" }}</time>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </li>
+                                {% endif %}
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block modals %}
+    {% include "pages/core/data-management/modals/cohort_group_modal.html" with is_form=True modal_id="cohort-group-modal" modal_title="Cohort Groups" %}
+{% endblock %}
+
+{% block scripts %}
+    <script>
+        const modal = new Modal(document.getElementById('cohort-group-modal'), {
+            backdrop: 'static',
+            keyboard: false,
+            backdropClasses: 'bg-gray-900/50 fixed inset-0 z-40',
+        });
+
+        // Tab functionality
+        function showTab(tabName) {
+            // Hide all tab contents
+            const tabContents = document.querySelectorAll('.tab-content');
+            tabContents.forEach(content => {
+                content.classList.add('hidden');
+            });
+
+            // Remove active state from all tab buttons
+            const tabButtons = document.querySelectorAll('.tab-button');
+            tabButtons.forEach(button => {
+                button.classList.remove('border-indigo-500', 'text-indigo-600');
+                button.classList.add('border-transparent', 'text-gray-500');
+            });
+
+            // Show selected tab content
+            const selectedContent = document.getElementById(`content-${tabName}`);
+            if (selectedContent) {
+                selectedContent.classList.remove('hidden');
+            }
+
+            // Add active state to selected tab button
+            const selectedButton = document.getElementById(`tab-${tabName}`);
+            if (selectedButton) {
+                selectedButton.classList.remove('border-transparent', 'text-gray-500');
+                selectedButton.classList.add('border-indigo-500', 'text-indigo-600');
+            }
+        }
+
+        // Initialize first tab as active
+        document.addEventListener('DOMContentLoaded', function() {
+            showTab('overview');
+        });
+    </script>
+{% endblock %}

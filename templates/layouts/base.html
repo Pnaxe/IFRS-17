@@ -1,0 +1,160 @@
+{% load tailwind_tags %}
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth max-h-screen max-w-full w-full h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}{% endblock %} | IFRS 17 Reporting Tool</title>
+
+    <!-- Tailwind CSS -->
+    {% tailwind_css %}
+
+    <!-- Google font nunito -->
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <!-- HTMX -->
+    <script src="https://unpkg.com/htmx.org@1.9.6"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flowbite@3.1.2/dist/flowbite.min.js"></script>
+    <!-- Notyf for notifications -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/notyf@3/notyf.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/notyf@3/notyf.min.js"></script>
+
+    <!-- Rainbow progress bar styles -->
+    <style>
+        /* Custom Notyf Notification Styles */
+        .notyf {
+            padding: 1rem 1.25rem;
+            min-width: 320px;
+            max-width: 420px;
+        }
+    
+        .notyf__toast {
+            padding: 0;
+        }
+    
+        .notyf__wrapper {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+    
+        .notyf__icon {
+            flex-shrink: 0;
+            width: 1.5rem;
+            height: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+    
+        .notyf__icon svg {
+            width: 100%;
+            height: 100%;
+        }
+    
+        .notyf__message {
+            flex: 1;
+            font-size: 0.875rem;
+            font-weight: 500;
+            line-height: 1.5;
+            color: white;
+        }
+    
+        /* Success Notification */
+        .notyf__toast--success {
+            background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+            border-left: 4px solid #047857;
+        }
+    
+        /* Error Notification */
+        .notyf__toast--error {
+            background: linear-gradient(135deg, #EF4444 0%, #DC2626 100%);
+            border-left: 4px solid #B91C1C;
+        }
+    
+        /* Warning Notification */
+        .notyf__toast--warning {
+            background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);
+            border-left: 4px solid #B45309;
+        }
+    
+        /* Info Notification */
+        .notyf__toast--info {
+            background: linear-gradient(135deg, #3B82F6 0%, #2563EB 100%);
+            border-left: 4px solid #1D4ED8;
+        }
+    </style>
+    
+
+    <!-- Custom styles -->
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="bg-gray-200 max-h-screen overflow-hidden min-h-screen htmx-loading text-sm">
+<!-- Rainbow progress bar for HTMX requests -->
+<div class="rainbow-progress htmx-indicator"></div>
+
+<!-- Content wrapper -->
+<div id="app" class="flex flex-col h-full max-h-screen max-w-full overflow-hidden">
+    {% block layout %}
+        <!-- This will be overridden by auth_layout.html or core_layout.html -->
+    {% endblock %}
+</div>
+
+{% block modals %}{% endblock %}
+
+<!-- Notification system -->
+{% include 'layouts/notification-system.html' %}
+<script>
+    // HTMX events for loading states
+    document.body.addEventListener('htmx:beforeRequest', function(event) {
+        // Add a class to the body to indicate loading state
+        document.body.classList.add('htmx-loading');
+
+        // Find and disable form elements if specified with hx-disabled-elt
+        const disableSelector = event.detail.elt.getAttribute('hx-disabled-elt');
+        if (disableSelector) {
+            const elementsToDisable = document.querySelectorAll(disableSelector);
+            elementsToDisable.forEach(function(el) {
+                el.classList.add('htmx-disabled-element');
+                if (el.tagName === 'BUTTON' || el.tagName === 'INPUT' || el.tagName === 'SELECT' || el.tagName === 'TEXTAREA') {
+                    el.disabled = true;
+                }
+            });
+        }
+    });
+
+    document.body.addEventListener('htmx:afterRequest', function(event) {
+        // Remove the loading class
+        document.body.classList.remove('htmx-loading');
+
+        // Re-enable form elements
+        const disableSelector = event.detail.elt.getAttribute('hx-disabled-elt');
+        if (disableSelector) {
+            const elementsToEnable = document.querySelectorAll(disableSelector);
+            elementsToEnable.forEach(function(el) {
+                el.classList.remove('htmx-disabled-element');
+                if (el.tagName === 'BUTTON' || el.tagName === 'INPUT' || el.tagName === 'SELECT' || el.tagName === 'TEXTAREA') {
+                    el.disabled = false;
+                }
+            });
+        }
+    });
+
+    document.body.addEventListener('htmx:beforeSwap', function(event) {
+        // Any pre-swap actions can go here
+    });
+
+    // Add support for error handling
+    document.body.addEventListener('htmx:responseError', function(event) {
+        console.error('HTMX request failed:', event.detail.error);
+        // You could show a toast notification or other error feedback here
+        if (window.notyf) {
+            notyf.error('An error occurred while processing your request.');
+        }
+    });
+</script>
+{% include "components/filter_modal_script.html" %}
+{% block scripts %}{% endblock %}
+</body>
+</html>

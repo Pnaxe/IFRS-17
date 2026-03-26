@@ -1,0 +1,104 @@
+<!-- Configuration Settings Tab Content -->
+<div id="content-settings" class="tab-content hidden flex-1 p-6 overflow-y-auto">
+    <div class="space-y-6">
+        <h3 class="text-lg font-semibold text-gray-900">Detailed Configuration Settings</h3>
+        
+        <!-- Profitability Thresholds -->
+        <div class="bg-gray-50 rounded-lg p-4">
+            <h4 class="text-md font-semibold text-gray-800 mb-3">Profitability Thresholds</h4>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <dt class="text-sm font-medium text-gray-500">Profitable Threshold</dt>
+                    <dd class="mt-1 text-sm text-gray-900">{{ config.profitable_threshold }}%</dd>
+                    <p class="mt-1 text-xs text-gray-400">Combined ratio below this value is considered Profitable (P)</p>
+                </div>
+                <div>
+                    <dt class="text-sm font-medium text-gray-500">Marginal Threshold</dt>
+                    <dd class="mt-1 text-sm text-gray-900">{{ config.marginal_threshold }}%</dd>
+                    <p class="mt-1 text-xs text-gray-400">Combined ratio at or above profitable_threshold but below this value is Marginal (M). Above this is Onerous (L)</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- IBNR & DAC Settings -->
+        <div class="bg-gray-50 rounded-lg p-4">
+            <h4 class="text-md font-semibold text-gray-800 mb-3">IBNR & DAC Settings</h4>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <dt class="text-sm font-medium text-gray-500">IBNR Percentage</dt>
+                    <dd class="mt-1 text-sm text-gray-900">{{ config.ibnr_percentage }}%</dd>
+                    <p class="mt-1 text-xs text-gray-400">IBNR calculated as percentage of Net Written Premium (GWP - Reinsurance Ceded)</p>
+                </div>
+                <div>
+                    <dt class="text-sm font-medium text-gray-500">DAC Percentage</dt>
+                    <dd class="mt-1 text-sm text-gray-900">{{ config.dac_percentage }}%</dd>
+                    <p class="mt-1 text-xs text-gray-400">DAC calculated as percentage of Unearned Premium Reserve (UPR)</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Risk Adjustment -->
+        <div class="bg-gray-50 rounded-lg p-4">
+            <h4 class="text-md font-semibold text-gray-800 mb-3">Risk Adjustment Settings</h4>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <dt class="text-sm font-medium text-gray-500">Method</dt>
+                    <dd class="mt-1 text-sm text-gray-900">{{ config.get_risk_adjustment_method_display }}</dd>
+                </div>
+                <div>
+                    <dt class="text-sm font-medium text-gray-500">Percentage</dt>
+                    <dd class="mt-1 text-sm text-gray-900">{{ config.risk_adjustment_percentage }}%</dd>
+                </div>
+                <div>
+                    <dt class="text-sm font-medium text-gray-500">Confidence Level</dt>
+                    <dd class="mt-1 text-sm text-gray-900">{{ config.risk_adjustment_confidence_level }}%</dd>
+                </div>
+                <div>
+                    <dt class="text-sm font-medium text-gray-500">Cost of Capital Rate</dt>
+                    <dd class="mt-1 text-sm text-gray-900">{{ config.cost_of_capital_rate|floatformat:4 }}</dd>
+                </div>
+            </div>
+        </div>
+
+        <!-- LIC Calculation -->
+        <div class="bg-gray-50 rounded-lg p-4">
+            <h4 class="text-md font-semibold text-gray-800 mb-3">LIC Calculation Settings</h4>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <dt class="text-sm font-medium text-gray-500">Calculation Method</dt>
+                    <dd class="mt-1 text-sm text-gray-900">{{ config.get_lic_calculation_method_display }}</dd>
+                </div>
+            </div>
+        </div>
+
+        <!-- Discounting -->
+        <div class="bg-gray-50 rounded-lg p-4">
+            <h4 class="text-md font-semibold text-gray-800 mb-3">Discounting Settings</h4>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <dt class="text-sm font-medium text-gray-500">Apply Discounting</dt>
+                    <dd class="mt-1 text-sm text-gray-900">
+                        {% if config.apply_discounting %}Yes{% else %}No{% endif %}
+                    </dd>
+                </div>
+                <div>
+                    <dt class="text-sm font-medium text-gray-500">Discount Rate Source</dt>
+                    <dd class="mt-1 text-sm text-gray-900">{{ config.get_discount_rate_source_display }}</dd>
+                </div>
+                <div>
+                    <dt class="text-sm font-medium text-gray-500">Default Discount Rate</dt>
+                    <dd class="mt-1 text-sm text-gray-900">{{ config.default_discount_rate|floatformat:4 }}</dd>
+                </div>
+            </div>
+        </div>
+
+        <!-- Notes -->
+        {% if config.notes %}
+        <div class="bg-gray-50 rounded-lg p-4">
+            <h4 class="text-md font-semibold text-gray-800 mb-3">Notes</h4>
+            <p class="text-sm text-gray-900 whitespace-pre-wrap">{{ config.notes }}</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+

@@ -1,0 +1,122 @@
+{% load humanize %}
+
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+    {% for result in cohort_results %}
+    <div class="bg-white rounded-lg shadow-md p-6 h-full">
+        <div class="mb-4">
+            <h6 class="text-lg font-semibold text-gray-900">{{ result.cohort_group.name }}</h6>
+            <p class="text-sm text-gray-500">{{ result.cohort_group.product_type.name }}</p>
+        </div>
+        
+        <div class="grid grid-cols-2 gap-4 mb-4">
+            <div class="text-center border-r border-gray-200">
+                <div class="text-xl font-semibold text-gray-900">{{ result.total_contracts|intcomma }}</div>
+                <div class="text-sm text-gray-500">Contracts</div>
+            </div>
+            <div class="text-center">
+                <div class="text-xl font-semibold {% if result.contracts_with_errors %}text-red-600{% else %}text-green-600{% endif %}">
+                    {{ result.contracts_with_errors|default:0|intcomma }}
+                </div>
+                <div class="text-sm text-gray-500">Errors</div>
+            </div>
+        </div>
+        
+        <hr class="border-gray-200 my-4">
+        
+        <div class="space-y-2 text-sm">
+            <div class="flex justify-between">
+                <span class="font-medium text-gray-700">LRC:</span>
+                <span class="text-gray-900">${{ result.total_lrc|floatformat:0|intcomma }}</span>
+            </div>
+            <div class="flex justify-between">
+                <span class="font-medium text-gray-700">CSM:</span>
+                <span class="text-gray-900">${{ result.total_closing_csm|floatformat:0|intcomma }}</span>
+            </div>
+            <div class="flex justify-between">
+                <span class="font-medium text-gray-700">Risk Adj:</span>
+                <span class="text-gray-900">${{ result.total_risk_adjustment|floatformat:0|intcomma }}</span>
+            </div>
+        </div>
+        
+        {% if result.total_pv_premiums or result.total_pv_benefits or result.total_pv_expenses %}
+        <hr class="border-gray-200 my-4">
+        <div class="space-y-2 text-sm text-gray-600">
+            {% if result.total_pv_premiums %}
+            <div class="flex justify-between">
+                <span class="font-medium">PV Premiums:</span>
+                <span>${{ result.total_pv_premiums|floatformat:0|intcomma }}</span>
+            </div>
+            {% endif %}
+            {% if result.total_pv_benefits %}
+            <div class="flex justify-between">
+                <span class="font-medium">PV Benefits:</span>
+                <span>${{ result.total_pv_benefits|floatformat:0|intcomma }}</span>
+            </div>
+            {% endif %}
+            {% if result.total_pv_expenses %}
+            <div class="flex justify-between">
+                <span class="font-medium">PV Expenses:</span>
+                <span>${{ result.total_pv_expenses|floatformat:0|intcomma }}</span>
+            </div>
+            {% endif %}
+        </div>
+        {% endif %}
+        
+        <div class="mt-4 pt-4 border-t border-gray-200">
+            <div class="text-sm text-gray-500">
+                Model: {{ result.cohort_group.product_type.measurement_model }}
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-span-full">
+        <div class="text-center text-gray-500 py-8">
+            <svg class="w-12 h-12 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+            </svg>
+            <p>No cohort results available.</p>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+{% if cohort_results %}
+<div class="mt-6">
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <div class="bg-blue-600 text-white rounded-lg p-4 text-center">
+            <div class="text-2xl font-bold">{{ cohort_results|length }}</div>
+            <div class="text-sm opacity-90">Cohort Groups</div>
+        </div>
+        <div class="bg-green-600 text-white rounded-lg p-4 text-center">
+            <div class="text-2xl font-bold">
+                {% with total_contracts=cohort_results|length %}
+                    {{ total_contracts|intcomma }}
+                {% endwith %}
+            </div>
+            <div class="text-sm opacity-90">Total Groups</div>
+        </div>
+        <div class="bg-indigo-600 text-white rounded-lg p-4 text-center">
+            <div class="text-2xl font-bold">
+                {% with total_lrc=0 %}
+                    {% for result in cohort_results %}
+                        {% with total_lrc=total_lrc|add:result.total_lrc %}{% endwith %}
+                    {% endfor %}
+                    ${{ total_lrc|floatformat:0|intcomma }}
+                {% endwith %}
+            </div>
+            <div class="text-sm opacity-90">Total LRC</div>
+        </div>
+        <div class="bg-yellow-600 text-white rounded-lg p-4 text-center">
+            <div class="text-2xl font-bold">
+                {% with total_errors=0 %}
+                    {% for result in cohort_results %}
+                        {% with total_errors=total_errors|add:result.contracts_with_errors %}{% endwith %}
+                    {% endfor %}
+                    {{ total_errors|intcomma }}
+                {% endwith %}
+            </div>
+            <div class="text-sm opacity-90">Total Errors</div>
+        </div>
+    </div>
+</div>
+{% endif %}

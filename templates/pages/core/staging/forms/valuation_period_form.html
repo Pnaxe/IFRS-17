@@ -1,0 +1,312 @@
+<form id="valuation-period-form"
+      class="p-2"
+        {% if object %}
+      hx-post="{% url 'staging:valuation_period_update' pk=object.pk %}"
+        {% else %}
+      hx-post="{% url 'staging:valuation_period_create' %}"
+        {% endif %}
+      hx-target="#valuation-period-modal-content"
+      hx-indicator="#form-indicator"
+      hx-swap="innerHTML"
+      novalidate
+      hx-disabled-elt="#valuation-period-form *">
+    {% csrf_token %}
+    <div class="p-2">
+        {% include "components/form/form-errors.html" %}
+        
+        <!-- Year Field -->
+        <div class="mb-4">
+            {% include "components/form/field.html" with field=form.year %}
+        </div>
+        
+        <!-- Period Type Selection: Quarter OR Month OR Year-End -->
+        <div class="mb-4">
+            <label class="block text-sm font-medium text-gray-700 mb-2">
+                Period Type <span class="text-red-500" id="period-type-required">*</span>
+            </label>
+            <p class="text-xs text-gray-500 mb-3">Select either a Quarter or a Month (not both), or mark as Year-End</p>
+            
+            <div class="grid grid-cols-2 gap-4">
+                <div class="relative">
+                    {% include "components/form/field.html" with field=form.quarter %}
+                </div>
+                <div class="relative">
+                    {% include "components/form/field.html" with field=form.month %}
+                </div>
+            </div>
+            <div class="mt-2 text-xs text-gray-500 flex items-center">
+                <svg class="h-4 w-4 mr-1 text-blue-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+                <span id="period-type-hint" class="text-gray-600">Select either Quarter or Month to define the period</span>
+            </div>
+        </div>
+        
+        <!-- Period Dates (Auto-calculated) -->
+        <div class="mb-4">
+            <label class="block text-sm font-medium text-gray-700 mb-2">
+                Period Dates <span class="text-xs text-gray-500 font-normal">(Auto-calculated)</span>
+            </label>
+            <div class="grid grid-cols-2 gap-4">
+                {% include "components/form/field.html" with field=form.period_start %}
+                {% include "components/form/field.html" with field=form.period_end %}
+            </div>
+            <p class="mt-1 text-xs text-gray-500">
+                Dates are automatically calculated based on Year and Period Type selection
+            </p>
+        </div>
+        
+        <!-- Additional Options -->
+        <div class="grid grid-cols-2 gap-4 mb-4">
+            {% include "components/form/field.html" with field=form.is_year_end %}
+            {% include "components/form/field.html" with field=form.is_active %}
+        </div>
+        
+        <!-- From Start of Year Option -->
+        <div class="mb-4">
+            {% include "components/form/field.html" with field=form.from_start_of_year %}
+        </div>
+    </div>
+    <div class="p-2 absolute bottom-0 left-0 right-0 pt-4 border-t border-gray-300 flex items-center justify-end">
+        {% include "components/form/submit-btn.html" %}
+    </div>
+</form>
+
+{% include "components/overlay-loading-spinner.html" with overlay_id="form-indicator" %}
+
+<script>
+(function() {
+    const form = document.getElementById('valuation-period-form');
+    if (!form) return;
+    
+    const yearField = form.querySelector('[name="year"]');
+    const quarterField = form.querySelector('[name="quarter"]');
+    const monthField = form.querySelector('[name="month"]');
+    const isYearEndField = form.querySelector('[name="is_year_end"]');
+    const fromStartOfYearField = form.querySelector('[name="from_start_of_year"]');
+    const periodStartField = form.querySelector('[name="period_start"]');
+    const periodEndField = form.querySelector('[name="period_end"]');
+    const periodTypeHint = document.getElementById('period-type-hint');
+    const periodTypeRequired = document.getElementById('period-type-required');
+    
+    if (!yearField || !periodStartField || !periodEndField) return;
+    
+    function getDaysInMonth(year, month) {
+        return new Date(year, month, 0).getDate();
+    }
+    
+    function updatePeriodTypeHint() {
+        const quarter = quarterField ? quarterField.value : '';
+        const month = monthField ? monthField.value : '';
+        const isYearEnd = isYearEndField ? isYearEndField.checked : false;
+        
+        // Update required indicator
+        if (periodTypeRequired) {
+            periodTypeRequired.style.display = isYearEnd ? 'none' : 'inline';
+        }
+        
+        // Enable/disable quarter and month fields based on year-end
+        if (quarterField) {
+            quarterField.disabled = isYearEnd;
+            if (isYearEnd) {
+                quarterField.value = '';
+            }
+        }
+        if (monthField) {
+            monthField.disabled = isYearEnd;
+            if (isYearEnd) {
+                monthField.value = '';
+            }
+        }
+        
+        // Disable from_start_of_year field when is_year_end is checked
+        if (fromStartOfYearField) {
+            fromStartOfYearField.disabled = isYearEnd;
+            if (isYearEnd) {
+                fromStartOfYearField.checked = false;
+            }
+        }
+        
+        if (isYearEnd) {
+            if (periodTypeHint) {
+                periodTypeHint.textContent = 'Year-end period selected (full year)';
+                periodTypeHint.className = 'text-blue-600';
+            }
+        } else if (quarter && month) {
+            if (periodTypeHint) {
+                periodTypeHint.textContent = 'Both Quarter and Month selected. Month will be used (more specific).';
+                periodTypeHint.className = 'text-yellow-600';
+            }
+        } else if (quarter) {
+            if (periodTypeHint) {
+                periodTypeHint.textContent = 'Quarterly period selected';
+                periodTypeHint.className = 'text-green-600';
+            }
+        } else if (month) {
+            if (periodTypeHint) {
+                periodTypeHint.textContent = 'Monthly period selected';
+                periodTypeHint.className = 'text-green-600';
+            }
+        } else {
+            if (periodTypeHint) {
+                periodTypeHint.textContent = 'Select either Quarter or Month to define the period (or mark as Year-End)';
+                periodTypeHint.className = 'text-gray-600';
+            }
+        }
+    }
+    
+    function handleMutualExclusivity() {
+        const quarter = quarterField ? quarterField.value : '';
+        const month = monthField ? monthField.value : '';
+        
+        // If both are selected, prefer month (more specific) and clear quarter
+        if (quarter && month) {
+            if (quarterField) {
+                quarterField.value = '';
+                // Trigger change event to update styling
+                quarterField.dispatchEvent(new Event('change'));
+            }
+        }
+    }
+    
+    function calculatePeriodDates() {
+        const year = parseInt(yearField.value);
+        const quarter = quarterField && quarterField.value && !quarterField.disabled ? parseInt(quarterField.value) : null;
+        const month = monthField && monthField.value && !monthField.disabled ? parseInt(monthField.value) : null;
+        const isYearEnd = isYearEndField ? isYearEndField.checked : false;
+        const fromStartOfYear = fromStartOfYearField && !fromStartOfYearField.disabled ? fromStartOfYearField.checked : false;
+        
+        if (!year || year < 2000 || year > 2099) {
+            periodStartField.value = '';
+            periodEndField.value = '';
+            return;
+        }
+        
+        let startDate, endDate;
+        
+        if (isYearEnd) {
+            // Year-end period: full year
+            startDate = new Date(year, 0, 1);
+            endDate = new Date(year, 11, 31);
+        } else if (month && month >= 1 && month <= 12) {
+            // If month is provided, use the specific month
+            // If from_start_of_year is checked, start from year start, otherwise start from month start
+            if (fromStartOfYear) {
+                startDate = new Date(year, 0, 1);
+            } else {
+                startDate = new Date(year, month - 1, 1);
+            }
+            const lastDay = getDaysInMonth(year, month);
+            endDate = new Date(year, month - 1, lastDay);
+        } else if (quarter && quarter >= 1 && quarter <= 4) {
+            // Calculate based on quarter
+            const quarterMonths = {
+                1: { start: 1, end: 3 },   // Q1: January to March
+                2: { start: 4, end: 6 },   // Q2: April to June
+                3: { start: 7, end: 9 },   // Q3: July to September
+                4: { start: 10, end: 12 }  // Q4: October to December
+            };
+            const months = quarterMonths[quarter];
+            // If from_start_of_year is checked, start from year start, otherwise start from quarter start
+            if (fromStartOfYear) {
+                startDate = new Date(year, 0, 1);
+            } else {
+                startDate = new Date(year, months.start - 1, 1);
+            }
+            const lastDay = getDaysInMonth(year, months.end);
+            endDate = new Date(year, months.end - 1, lastDay);
+        } else {
+            // No period type selected yet
+            periodStartField.value = '';
+            periodEndField.value = '';
+            return;
+        }
+        
+        // Format dates as YYYY-MM-DD for date input fields
+        const formatDate = (date) => {
+            const y = date.getFullYear();
+            const m = String(date.getMonth() + 1).padStart(2, '0');
+            const d = String(date.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        };
+        
+        periodStartField.value = formatDate(startDate);
+        periodEndField.value = formatDate(endDate);
+    }
+    
+    // Add event listeners for mutual exclusivity
+    if (quarterField) {
+        quarterField.addEventListener('change', function() {
+            handleMutualExclusivity();
+            updatePeriodTypeHint();
+            calculatePeriodDates();
+        });
+    }
+    
+    if (monthField) {
+        monthField.addEventListener('change', function() {
+            handleMutualExclusivity();
+            updatePeriodTypeHint();
+            calculatePeriodDates();
+        });
+    }
+    
+    // Add event listener for year-end checkbox
+    if (isYearEndField) {
+        isYearEndField.addEventListener('change', function() {
+            updatePeriodTypeHint();
+            calculatePeriodDates();
+        });
+    }
+    
+    // Add event listener for from_start_of_year checkbox
+    if (fromStartOfYearField) {
+        fromStartOfYearField.addEventListener('change', function() {
+            calculatePeriodDates();
+        });
+    }
+    
+    // Add event listeners for date calculation
+    if (yearField) {
+        yearField.addEventListener('input', function() {
+            updatePeriodTypeHint();
+            calculatePeriodDates();
+        });
+        yearField.addEventListener('change', function() {
+            updatePeriodTypeHint();
+            calculatePeriodDates();
+        });
+    }
+    
+    // Make date fields readonly and ensure they're computed
+    if (periodStartField) {
+        periodStartField.setAttribute('readonly', 'readonly');
+        periodStartField.style.backgroundColor = '#f3f4f6';
+        periodStartField.style.cursor = 'not-allowed';
+        // Prevent manual editing
+        periodStartField.addEventListener('focus', function(e) {
+            e.target.blur();
+        });
+    }
+    
+    if (periodEndField) {
+        periodEndField.setAttribute('readonly', 'readonly');
+        periodEndField.style.backgroundColor = '#f3f4f6';
+        periodEndField.style.cursor = 'not-allowed';
+        // Prevent manual editing
+        periodEndField.addEventListener('focus', function(e) {
+            e.target.blur();
+        });
+    }
+    
+    // Initialize on page load - compute dates if year exists
+    updatePeriodTypeHint();
+    if (yearField && yearField.value) {
+        calculatePeriodDates();
+    } else {
+        // Clear dates if no year
+        if (periodStartField) periodStartField.value = '';
+        if (periodEndField) periodEndField.value = '';
+    }
+})();
+</script>

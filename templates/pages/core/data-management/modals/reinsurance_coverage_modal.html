@@ -1,0 +1,25 @@
+{% extends "components/modal.html" %}
+
+{% block modal_id %}reinsurance-coverage-modal{% endblock %}
+
+{% block modal_title %}Add New Reinsurance Coverage{% endblock %}
+
+{% block modal_content %}
+    <div id="reinsurance-coverage-modal-content">
+        <!-- Form content will be loaded here via HTMX -->
+        <!-- {% include "pages/core/data-management/forms/reinsurance_coverage_form.html" %} -->
+    </div>
+{% endblock %}
+
+{% block modal_overlay %}
+    <!-- Overlay Loading Spinner -->
+    <div id="modal-overlay-indicator" class="htmx-indicator fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50 flex items-center justify-center">
+        <div class="bg-white p-6 rounded-lg shadow-lg flex items-center space-x-3">
+            <svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-indigo-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+            </svg>
+            <span class="text-gray-700">Loading...</span>
+        </div>
+    </div>
+{% endblock %}

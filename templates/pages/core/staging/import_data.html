@@ -1,0 +1,280 @@
+{% extends "layouts/core_layout.html" %}
+{% load static %}
+
+{% block title %}Import IFRS 4 Data{% endblock %}
+
+{% block sidebar %}
+    {% include "sidebars/staging.html" %}
+{% endblock %}
+
+{% block content %}
+    <div class="flex flex-col flex-1 overflow-y-auto max-w-full max-h-full p-2">
+        <div class="bg-white flex-1 shadow overflow-y-auto sm:rounded-sm max-w-full max-h-full">
+            <!-- Header -->
+            <div class="p-4 border-b border-gray-200">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h3 class="text-lg leading-6 font-medium text-gray-900">
+                            Import IFRS 4 Data
+                        </h3>
+                        <p class="mt-1 max-w-2xl text-sm text-gray-500">
+                            Upload CSV files containing IFRS 4 balance data for conversion to IFRS 17
+                        </p>
+                    </div>
+                    <div>
+                        <a href="{% url 'staging:dashboard' %}" class="inline-flex items-center px-3 py-2 border border-gray-300 text-sm leading-4 font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                            <svg class="-ml-0.5 mr-2 h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+                            </svg>
+                            Back to Dashboard
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Upload Form -->
+            <div class="p-6">
+                <form method="post" enctype="multipart/form-data" class="space-y-6">
+                    {% csrf_token %}
+                    
+                    <!-- File Upload Section -->
+                    <div class="bg-gray-50 border-2 border-dashed border-gray-300 rounded-lg p-6">
+                        <div class="text-center">
+                            <svg class="mx-auto h-12 w-12 text-gray-400" stroke="currentColor" fill="none" viewBox="0 0 48 48">
+                                <path d="M28 8H12a4 4 0 00-4 4v20m32-12v8m0 0v8a4 4 0 01-4 4H12a4 4 0 01-4-4v-4m32-4l-3.172-3.172a4 4 0 00-5.656 0L28 28M8 32l9.172-9.172a4 4 0 015.656 0L28 28m0 0l4 4m4-24h8m-4-4v8m-12 4h.02" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                            </svg>
+                            <div class="mt-4">
+                                <label for="file-upload" class="cursor-pointer">
+                                    <span class="mt-2 block text-sm font-medium text-gray-900">
+                                        Upload IFRS 4 CSV File
+                                    </span>
+                                    <input id="file-upload" name="csv_file" type="file" accept=".csv" class="sr-only" required>
+                                    <span class="mt-1 block text-sm text-gray-500">
+                                        or drag and drop
+                                    </span>
+                                </label>
+                                <p class="mt-1 text-xs text-gray-500">
+                                    CSV files up to 10MB
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Valuation Period Selection -->
+                    <div>
+                        <label for="valuation_period" class="block text-sm font-medium text-gray-700">
+                            Valuation Period
+                        </label>
+                        <select id="valuation_period" name="valuation_period" class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md" required>
+                            <option value="">Select a valuation period</option>
+                            {% for period in valuation_periods %}
+                                <option value="{{ period.id }}">{{ period.name }} ({{ period.year }} Q{{ period.quarter }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <!-- Line of Business Selection -->
+                    <div>
+                        <label for="line_of_business" class="block text-sm font-medium text-gray-700">
+                            Line of Business
+                        </label>
+                        <select id="line_of_business" name="line_of_business" class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md" required>
+                            <option value="">Select a line of business</option>
+                            {% for lob in lines_of_business %}
+                                <option value="{{ lob.id }}">{{ lob.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <!-- Import Options -->
+                    <div class="space-y-4">
+                        <h4 class="text-lg font-medium text-gray-900">Import Options</h4>
+                        
+                        <div class="flex items-center">
+                            <input id="validate_data" name="validate_data" type="checkbox" checked class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded">
+                            <label for="validate_data" class="ml-2 block text-sm text-gray-900">
+                                Validate data before import
+                            </label>
+                        </div>
+                        
+                        <div class="flex items-center">
+                            <input id="overwrite_existing" name="overwrite_existing" type="checkbox" class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded">
+                            <label for="overwrite_existing" class="ml-2 block text-sm text-gray-900">
+                                Overwrite existing data for this period
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <div class="flex justify-end">
+                        <button type="submit" class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                            <svg class="-ml-1 mr-2 h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
+                            </svg>
+                            Import Data
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- CSV Format Guide -->
+            <div class="p-6 border-t border-gray-200">
+                <h4 class="text-lg font-medium text-gray-900 mb-4">CSV Format Requirements</h4>
+                <div class="bg-blue-50 border border-blue-200 rounded-md p-4">
+                    <div class="flex">
+                        <div class="flex-shrink-0">
+                            <svg class="h-5 w-5 text-blue-400" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"></path>
+                            </svg>
+                        </div>
+                        <div class="ml-3">
+                            <h3 class="text-sm font-medium text-blue-800">
+                                Required CSV Columns
+                            </h3>
+                            <div class="mt-2 text-sm text-blue-700">
+                                <p>Your CSV file must include the following columns:</p>
+                                <ul class="list-disc list-inside mt-2 space-y-1">
+                                    <li><strong>product_type</strong> - Type of insurance product</li>
+                                    <li><strong>gross_balance</strong> - Gross balance amount</li>
+                                    <li><strong>reinsurance_balance</strong> - Reinsurance balance amount</li>
+                                    <li><strong>net_balance</strong> - Net balance amount (gross - reinsurance)</li>
+                                    <li><strong>data_source</strong> - Source system or description</li>
+                                    <li><strong>notes</strong> - Additional notes or comments (optional)</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sample CSV -->
+                <div class="mt-6">
+                    <h5 class="text-sm font-medium text-gray-900 mb-2">Sample CSV Format:</h5>
+                    <div class="bg-gray-100 rounded-md p-3 text-sm font-mono">
+                        <div class="text-gray-600">
+                            product_type,gross_balance,reinsurance_balance,net_balance,data_source,notes<br>
+                            "Life Insurance",1000000.00,100000.00,900000.00,"Legacy System","Q1 2024 data"<br>
+                            "Health Insurance",500000.00,50000.00,450000.00,"Legacy System","Q1 2024 data"
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Download Template -->
+                <div class="mt-4">
+                    <a href="{% url 'staging:download_csv_template' %}" class="inline-flex items-center px-3 py-2 border border-gray-300 text-sm leading-4 font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                        <svg class="-ml-0.5 mr-2 h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                        </svg>
+                        Download CSV Template
+                    </a>
+                </div>
+            </div>
+
+            <!-- Recent Imports -->
+            {% if recent_imports %}
+                <div class="p-6 border-t border-gray-200">
+                    <h4 class="text-lg font-medium text-gray-900 mb-4">Recent Imports</h4>
+                    <div class="overflow-hidden border border-gray-200 sm:rounded-md">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Date
+                                </th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Period
+                                </th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Line of Business
+                                </th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Records
+                                </th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Status
+                                </th>
+                            </tr>
+                            </thead>
+                            <tbody class="bg-white divide-y divide-gray-200">
+                            {% for import in recent_imports %}
+                                <tr>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                                        {{ import.created_at|date:"M d, Y H:i" }}
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                        {{ import.valuation_period.name }}
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                        {{ import.line_of_business.name }}
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                        {{ import.records_count }}
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                        {% if import.status == 'completed' %}
+                                            <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800">
+                                                Completed
+                                            </span>
+                                        {% elif import.status == 'failed' %}
+                                            <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-red-100 text-red-800">
+                                                Failed
+                                            </span>
+                                        {% else %}
+                                            <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-yellow-100 text-yellow-800">
+                                                {{ import.status|title }}
+                                            </span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- JavaScript for file upload handling -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const fileInput = document.getElementById('file-upload');
+            const dropZone = fileInput.closest('.bg-gray-50');
+            
+            // Handle file selection
+            fileInput.addEventListener('change', function(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    updateDropZone(file.name);
+                }
+            });
+            
+            // Handle drag and drop
+            dropZone.addEventListener('dragover', function(e) {
+                e.preventDefault();
+                dropZone.classList.add('border-indigo-500', 'bg-indigo-50');
+            });
+            
+            dropZone.addEventListener('dragleave', function(e) {
+                e.preventDefault();
+                dropZone.classList.remove('border-indigo-500', 'bg-indigo-50');
+            });
+            
+            dropZone.addEventListener('drop', function(e) {
+                e.preventDefault();
+                dropZone.classList.remove('border-indigo-500', 'bg-indigo-50');
+                
+                const files = e.dataTransfer.files;
+                if (files.length > 0) {
+                    fileInput.files = files;
+                    updateDropZone(files[0].name);
+                }
+            });
+            
+            function updateDropZone(fileName) {
+                const textElement = dropZone.querySelector('.text-gray-900');
+                textElement.textContent = `Selected: ${fileName}`;
+                dropZone.classList.add('border-green-500', 'bg-green-50');
+            }
+        });
+    </script>
+{% endblock %}

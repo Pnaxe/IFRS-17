@@ -1,0 +1,399 @@
+{% extends "layouts/core_layout.html" %}
+{% load static %}
+
+{% block title %}{{ balance.line_of_business.name }} - IFRS4 Balance Details{% endblock %}
+
+{% block sidebar %}
+    {% include "sidebars/staging.html" %}
+{% endblock %}
+
+{% block content %}
+    <div class="flex-1 flex flex-col p-0 max-w-full max-h-full overflow-hidden p-2">
+        <!-- Header Section -->
+        <div class="bg-white rounded-sm shadow-sm border border-gray-200 p-4 mb-6">
+            <div class="flex justify-between items-start">
+                <div class="flex-1">
+                    <div class="flex items-center gap-4 mb-2">
+                        <div>
+                            <h1 class="text-base font-bold text-gray-900">{{ balance.line_of_business.name }}</h1>
+                            <p class="text-gray-600 text-sm">
+                                Q{{ balance.valuation_period.quarter }} {{ balance.valuation_period.year }} | 
+                                LOB Code: {{ balance.line_of_business.code|upper }}
+                                {% if balance.data_source %} | Source: {{ balance.data_source }}{% endif %}
+                            </p>
+                        </div>
+                        <span class="px-3 py-1 text-xs font-medium rounded-full
+                            {% if balance.is_active %}
+                                bg-indigo-100 text-indigo-800 border border-indigo-200
+                            {% else %}
+                                bg-gray-100 text-gray-800 border border-gray-200
+                            {% endif %}">
+                            {% if balance.is_active %}Active{% else %}Inactive{% endif %}
+                        </span>
+                    </div>
+                    <!-- Key Metrics Cards -->
+                </div>
+                <!-- Action Buttons -->
+                <div class="flex items-center gap-3 ml-4">
+                    <a href="{% url 'staging:ifrs4_balances' %}"
+                       class="inline-flex items-center px-4 py-2 border border-gray-300 rounded-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors">
+                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                  d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+                        </svg>
+                        Back to List
+                    </a>
+                    <button hx-get="{% url 'staging:ifrs4_balance_update' balance.pk %}"
+                            hx-target="#ifrs4-balance-modal-content"
+                            hx-swap="innerHTML"
+                            hx-indicator="#form-indicator"
+                            class="inline-flex items-center px-4 py-2 border border-transparent rounded-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors"
+                            onclick="handleShow()">
+                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                  d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                        </svg>
+                        Edit
+                    </button>
+                </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 mt-6">
+                <div class="bg-gradient-to-r from-indigo-50 to-indigo-100 p-4 rounded-sm border border-indigo-200">
+                    <div class="flex items-center">
+                        <div class="p-2 bg-indigo-500 rounded-lg">
+                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                        </div>
+                        <div class="ml-4">
+                            <p class="text-sm font-medium text-indigo-600">Gross Written Premium</p>
+                            <p class="text-base font-bold text-indigo-900">{{ balance.gross_written_premium|floatformat:"2g"|default:"0.00" }}</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-gradient-to-r from-indigo-50 to-indigo-100 p-4 rounded-sm border border-indigo-200">
+                    <div class="flex items-center">
+                        <div class="p-2 bg-indigo-500 rounded-lg">
+                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                        </div>
+                        <div class="ml-4">
+                            <p class="text-sm font-medium text-indigo-600">Net Written Premium</p>
+                            <p class="text-base font-bold text-indigo-900">{{ balance.net_written_premium|floatformat:"2g"|default:"0.00" }}</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-gradient-to-r from-indigo-50 to-indigo-100 p-4 rounded-sm border border-indigo-200">
+                    <div class="flex items-center">
+                        <div class="p-2 bg-indigo-500 rounded-lg">
+                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+                            </svg>
+                        </div>
+                        <div class="ml-4">
+                            <p class="text-sm font-medium text-indigo-600">Claims Reserve</p>
+                            <p class="text-base font-bold text-indigo-900">{{ balance.outstanding_claims_reserve|floatformat:"2g"|default:"0.00" }}</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-gradient-to-r from-indigo-50 to-indigo-100 p-4 rounded-sm border border-indigo-200">
+                    <div class="flex items-center">
+                        <div class="p-2 bg-indigo-500 rounded-lg">
+                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                        </div>
+                        <div class="ml-4">
+                            <p class="text-sm font-medium text-indigo-600">IBNR Reserve</p>
+                            <p class="text-base font-bold text-indigo-900">{{ balance.ibnr_reserve|floatformat:"2g"|default:"0.00" }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabs Section -->
+        <div class="bg-white flex-1 flex flex-col rounded-sm shadow-sm border border-gray-200 max-w-full max-h-full overflow-hidden">
+            <!-- Tab Navigation -->
+            <div class="border-b border-gray-200">
+                <nav class="-mb-px flex space-x-8 px-6" aria-label="Tabs">
+                    <button onclick="showTab('overview')" id="tab-overview"
+                            class="tab-button border-indigo-500 text-indigo-600 whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm">
+                        <div class="flex items-center">
+                            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                            </svg>
+                            Balance Overview
+                        </div>
+                    </button>
+                    <button onclick="showTab('audit')" id="tab-audit"
+                            class="tab-button border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm transition-colors">
+                        <div class="flex items-center">
+                            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                            Audit Trail
+                        </div>
+                    </button>
+                </nav>
+            </div>
+
+            <!-- Tab Content -->
+            <!-- Balance Overview Tab -->
+            <div id="content-overview"
+                 class="tab-content flex-1 p-2 flex flex-col max-w-full max-h-full overflow-hidden">
+                <div class="grid grid-cols-1 p-2 lg:grid-cols-2 gap-8 flex-1 flex flex-col max-w-full max-h-full overflow-y-auto">
+                    <!-- Premium Information -->
+                    <div class="space-y-6">
+                        <div>
+                            <h3 class="text-lg font-semibold text-gray-900 mb-4 flex items-center">
+                                <svg class="w-5 h-5 mr-2 text-indigo-600" fill="none" stroke="currentColor"
+                                     viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                          d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
+                                Premium Information
+                            </h3>
+                            <div class="bg-gray-50 rounded-lg p-4 space-y-4">
+                                <div class="grid grid-cols-2 gap-4">
+                                    <div>
+                                        <dt class="text-sm font-medium text-gray-500">Gross Written Premium</dt>
+                                        <dd class="mt-1 text-sm text-gray-900 font-semibold">{{ balance.gross_written_premium|floatformat:"2g"|default:"0.00" }}</dd>
+                                    </div>
+                                    <div>
+                                        <dt class="text-sm font-medium text-gray-500">Net Written Premium</dt>
+                                        <dd class="mt-1 text-sm text-gray-900 font-semibold">{{ balance.net_written_premium|floatformat:"2g"|default:"0.00" }}</dd>
+                                    </div>
+                                    <div>
+                                        <dt class="text-sm font-medium text-gray-500">Unearned Premium Reserve</dt>
+                                        <dd class="mt-1 text-sm text-gray-900 font-semibold">{{ balance.unearned_premium_reserve|floatformat:"2g"|default:"0.00" }}</dd>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Claims Information -->
+                        <div>
+                            <h3 class="text-lg font-semibold text-gray-900 mb-4 flex items-center">
+                                <svg class="w-5 h-5 mr-2 text-indigo-600" fill="none" stroke="currentColor"
+                                     viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                          d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                                </svg>
+                                Claims Information
+                            </h3>
+                            <div class="bg-gray-50 rounded-lg p-4 space-y-4">
+                                <div class="grid grid-cols-2 gap-4">
+                                    <div>
+                                        <dt class="text-sm font-medium text-gray-500">Outstanding Claims Reserve</dt>
+                                        <dd class="mt-1 text-sm text-gray-900 font-semibold">{{ balance.outstanding_claims_reserve|floatformat:"2g"|default:"0.00" }}</dd>
+                                    </div>
+                                    <div>
+                                        <dt class="text-sm font-medium text-gray-500">IBNR Reserve</dt>
+                                        <dd class="mt-1 text-sm text-gray-900 font-semibold">{{ balance.ibnr_reserve|floatformat:"2g"|default:"0.00" }}</dd>
+                                    </div>
+                                    <div>
+                                        <dt class="text-sm font-medium text-gray-500">Claims Paid</dt>
+                                        <dd class="mt-1 text-sm text-gray-900 font-semibold">{{ balance.claims_paid|floatformat:"2g"|default:"0.00" }}</dd>
+                                    </div>
+                                    <div>
+                                        <dt class="text-sm font-medium text-gray-500">Claims Incurred</dt>
+                                        <dd class="mt-1 text-sm text-gray-900 font-semibold">{{ balance.claims_incurred|floatformat:"2g"|default:"0.00" }}</dd>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Additional Information -->
+                    <div class="space-y-6">
+                        <!-- Commission & Expenses -->
+                        <div>
+                            <h3 class="text-lg font-semibold text-gray-900 mb-4 flex items-center">
+                                <svg class="w-5 h-5 mr-2 text-indigo-600" fill="none" stroke="currentColor"
+                                     viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                          d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
+                                </svg>
+                                Commission & Expenses
+                            </h3>
+                            <div class="bg-gray-50 rounded-lg p-4 space-y-4">
+                                <div class="grid grid-cols-2 gap-4">
+                                    <div>
+                                        <dt class="text-sm font-medium text-gray-500">Commission Paid</dt>
+                                        <dd class="mt-1 text-sm text-gray-900">{{ balance.commission_paid|floatformat:"2g"|default:"0.00" }}</dd>
+                                    </div>
+                                    <div>
+                                        <dt class="text-sm font-medium text-gray-500">Commission Income</dt>
+                                        <dd class="mt-1 text-sm text-gray-900">{{ balance.commission_income|floatformat:"2g"|default:"0.00" }}</dd>
+                                    </div>
+                                    <div>
+                                        <dt class="text-sm font-medium text-gray-500">Acquisition Expenses</dt>
+                                        <dd class="mt-1 text-sm text-gray-900">{{ balance.acquisition_expenses|floatformat:"2g"|default:"0.00" }}</dd>
+                                    </div>
+                                    <div>
+                                        <dt class="text-sm font-medium text-gray-500">Attributable Expenses</dt>
+                                        <dd class="mt-1 text-sm text-gray-900">{{ balance.attributable_expenses|floatformat:"2g"|default:"0.00" }}</dd>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Reinsurance -->    
+                        <div>
+                            <h3 class="text-lg font-semibold text-gray-900 mb-4 flex items-center">
+                                <svg class="w-5 h-5 mr-2 text-indigo-600" fill="none" stroke="currentColor"
+                                     viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                          d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
+                                </svg>
+                                Reinsurance
+                            </h3>
+                            <div class="bg-gray-50 rounded-lg p-4 space-y-4">
+                                <div class="grid grid-cols-2 gap-4">
+                                    <div>
+                                        <dt class="text-sm font-medium text-gray-500">Premium Ceded</dt>
+                                        <dd class="mt-1 text-sm text-gray-900">{{ balance.reinsurance_premium_ceded|floatformat:"2g"|default:"0.00" }}</dd>
+                                    </div>
+                                    <div>
+                                        <dt class="text-sm font-medium text-gray-500">Commission Received</dt>
+                                        <dd class="mt-1 text-sm text-gray-900">{{ balance.reinsurance_commission_received|floatformat:"2g"|default:"0.00" }}</dd>
+                                    </div>
+                                    <div>
+                                        <dt class="text-sm font-medium text-gray-500">Recoveries</dt>
+                                        <dd class="mt-1 text-sm text-gray-900">{{ balance.reinsurance_recoveries|floatformat:"2g"|default:"0.00" }}</dd>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Additional Information -->
+                        <div>
+                            <h3 class="text-lg font-semibold text-gray-900 mb-4 flex items-center">
+                                <svg class="w-5 h-5 mr-2 text-gray-600" fill="none" stroke="currentColor"
+                                     viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                          d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
+                                Additional Information      
+                            </h3>
+                            <div class="bg-gray-50 rounded-lg p-4 space-y-4">
+                                <div class="grid grid-cols-2 gap-4">
+                                    <div>
+                                        <dt class="text-sm font-medium text-gray-500">Valuation Period</dt>
+                                        <dd class="mt-1 text-sm text-gray-900">Q{{ balance.valuation_period.quarter }} {{ balance.valuation_period.year }}</dd>
+                                    </div>
+                                    <div>
+                                        <dt class="text-sm font-medium text-gray-500">Line of Business</dt>
+                                        <dd class="mt-1 text-sm text-gray-900">{{ balance.line_of_business.name }} ({{ balance.line_of_business.code|upper }})</dd>
+                                    </div>
+                                    {% if balance.data_source %}
+                                    <div>
+                                        <dt class="text-sm font-medium text-gray-500">Data Source</dt>
+                                        <dd class="mt-1 text-sm text-gray-900">{{ balance.data_source }}</dd>
+                                    </div>
+                                    {% endif %}
+                                </div>
+                                {% if balance.notes %}
+                                <div class="mt-4 pt-4 border-t border-gray-200">
+                                    <dt class="text-sm font-medium text-gray-500">Notes</dt>
+                                    <dd class="mt-1 text-sm text-gray-900 whitespace-pre-wrap">{{ balance.notes }}</dd>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Audit Trail Tab -->
+            <div id="content-audit" class="tab-content hidden flex-1 p-6 overflow-y-auto">
+                <div class="space-y-4">
+                    <h3 class="text-lg font-semibold text-gray-900">Audit Trail</h3>
+                    <div class="bg-gray-50 rounded-lg p-4 space-y-4">
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <dt class="text-sm font-medium text-gray-500">Created By</dt>
+                                <dd class="mt-1 text-sm text-gray-900">{{ balance.created_by|default:"System" }}</dd>
+                            </div>
+                            <div>
+                                <dt class="text-sm font-medium text-gray-500">Created At</dt>
+                                <dd class="mt-1 text-sm text-gray-900">{{ balance.created_at|date:"M d, Y H:i:s"|default:"N/A" }}</dd>
+                            </div>
+                            <div>
+                                <dt class="text-sm font-medium text-gray-500">Updated By</dt>
+                                <dd class="mt-1 text-sm text-gray-900">{{ balance.updated_by|default:"N/A" }}</dd>
+                            </div>
+                            <div>
+                                <dt class="text-sm font-medium text-gray-500">Updated At</dt>
+                                <dd class="mt-1 text-sm text-gray-900">{{ balance.updated_at|date:"M d, Y H:i:s"|default:"N/A" }}</dd>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showTab(tabName) {
+            // Hide all tab contents
+            const tabContents = document.querySelectorAll('.tab-content');
+            tabContents.forEach(content => {
+                content.classList.add('hidden');
+            });
+
+            // Remove active state from all tabs
+            const tabButtons = document.querySelectorAll('.tab-button');
+            tabButtons.forEach(button => {
+                button.classList.remove('border-indigo-500', 'text-indigo-600');
+                button.classList.add('border-transparent', 'text-gray-500');
+            });
+
+            // Show selected tab content
+            const selectedContent = document.getElementById('content-' + tabName);
+            if (selectedContent) {
+                selectedContent.classList.remove('hidden');
+            }
+
+            // Add active state to selected tab
+            const selectedTab = document.getElementById('tab-' + tabName);
+            if (selectedTab) {
+                selectedTab.classList.remove('border-transparent', 'text-gray-500');
+                selectedTab.classList.add('border-indigo-500', 'text-indigo-600');
+            }
+        }
+
+        // Initialize with overview tab
+        document.addEventListener('DOMContentLoaded', function() {
+            showTab('overview');
+        });
+    </script>
+
+    <!-- Include the IFRS4 balance modal -->
+    {% include "pages/core/staging/modals/ifrs4_balance_modal.html" with is_form=True modal_id="ifrs4-balance-modal" modal_title="IFRS4 Balance" %}
+{% endblock %}
+
+{% block scripts %}
+    <script>
+        const modal = new Modal(document.getElementById('ifrs4-balance-modal'), {
+            backdrop: 'static',
+            keyboard: false,
+            backdropClasses: 'bg-gray-900/50 fixed inset-0 z-40',
+        });
+
+        const handleShow = () => {
+            modal.show()
+        }
+    </script>
+{% endblock %}

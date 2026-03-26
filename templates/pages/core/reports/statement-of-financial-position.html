@@ -1,0 +1,526 @@
+{% extends "layouts/core_layout.html" %}
+
+{% block title %}Enterprise Valuations - Statement of Financial Position{% endblock %}
+
+{% block sidebar %}
+    {% include "sidebars/reports.html" %}
+{% endblock %}
+
+{% block content %}
+    <div class="flex flex-col flex-1 overflow-y-auto max-w-full max-h-full p-2">
+        <div class="bg-white flex flex-col flex-1 shadow overflow-hidden max-h-full max-w-full rounded-sm">
+            <div class="flex justify-between px-4 py-5 sm:px-6">
+
+                <div>
+                    <h3 class="text-lg leading-6 font-medium text-gray-900">
+                        Statement of Financial Position
+                    </h3>
+                    <p class="mt-1 max-w-2xl text-sm text-gray-500">
+                        IFRS 17 Balance Sheet as at December 31, 2024
+                    </p>
+                </div>
+
+                <div class="flex space-x-2">
+                    <!-- Measurement Period Dropdown -->
+                    <div class="relative">
+                        <select id="measurement-period-select" 
+                                class="block w-48 pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md">
+                            <option value="">Select Measurement Period</option>
+                            {% for period in measurement_periods %}
+                                <option value="{{ period.id }}">{{ period.reporting_date|date:"F Y" }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <button class="flex items-center gap-2 text-sm px-3 py-1.5 bg-secondary-600 text-white rounded">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                             class="h-4 w-4" viewBox="0 0 16 16">
+                            <path d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5z"></path>
+                            <path d="M7.646 11.854a.5.5 0 0 0 .708 0l3-3a.5.5 0 0 0-.708-.708L8.5 10.293V1.5a.5.5 0 0 0-1 0v8.793L5.354 8.146a.5.5 0 1 0-.708.708l3 3z"></path>
+                        </svg>
+                        Export
+                    </button>
+                    <button class="flex items-center gap-2 text-sm px-3 py-1.5 bg-white border border-gray-300 rounded">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                             class="h-4 w-4" viewBox="0 0 16 16">
+                            <path d="M5 4a.5.5 0 0 0 0 1h6a.5.5 0 0 0 0-1H5zm-.5 2.5A.5.5 0 0 1 5 6h6a.5.5 0 0 1 0 1H5a.5.5 0 0 1-.5-.5zM5 8a.5.5 0 0 0 0 1h6a.5.5 0 0 0 0-1H5zm0 2a.5.5 0 0 0 0 1h3a.5.5 0 0 0 0-1H5z"></path>
+                            <path d="M2 2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V2zm10-1H4a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1z"></path>
+                        </svg>
+                        Print
+                    </button>
+                </div>
+            </div>
+
+            <!-- Tabbed interface for balance sheet components -->
+            <div class="border-b border-gray-200">
+                <div class="flex space-x-4">
+                    <button type="button" data-tab="balance-sheet-tab"
+                            class="tab-button px-4 py-2 text-sm font-medium text-indigo-600 border-b-2 border-indigo-600 active">
+                        Balance Sheet
+                    </button>
+                    <button type="button" data-tab="insurance-liabilities-tab" class="tab-button px-4 py-2 text-sm font-medium text-gray-500 hover:text-gray-700">
+                        Insurance Liabilities
+                    </button>
+                    <button type="button" data-tab="paa-analysis-tab" class="tab-button px-4 py-2 text-sm font-medium text-gray-500 hover:text-gray-700">
+                        PAA Analysis
+                    </button>
+                    <button type="button" data-tab="notes-tab" class="tab-button px-4 py-2 text-sm font-medium text-gray-500 hover:text-gray-700">
+                        Notes
+                    </button>
+                </div>
+            </div>
+
+            <div class="py-4 max-h-full max-w-full overflow-hidden flex-1 flex flex-col">
+
+                <!-- Balance Sheet Tab -->
+                <div id="balance-sheet-tab" class="tab-content max-h-full max-w-full overflow-hidden flex-1 flex flex-col">
+                    <h3 class="text-md font-bold text-gray-900 mb-3 px-4">Statement of Financial Position (IFRS 17 PAA)</h3>
+                    <div class="overflow-auto relative mb-4 max-h-full max-w-full flex-1">
+                        <div class="grid grid-cols-2 gap-8 px-4">
+                            <!-- Assets Column -->
+                            <div>
+                                <h4 class="text-lg font-semibold text-gray-900 mb-4">ASSETS</h4>
+                                <table class="min-w-full divide-y divide-gray-200">
+                                    <tbody class="bg-white divide-y divide-gray-200">
+                                        <tr class="bg-blue-50">
+                                            <td class="text-sm font-bold text-gray-900 py-2">Current Assets</td>
+                                            <td class="text-sm font-bold text-gray-900 text-right py-2">$2,847,650</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="pl-4 text-sm font-medium text-gray-900">Cash and cash equivalents</td>
+                                            <td class="text-sm text-gray-900 text-right">$485,200</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="pl-4 text-sm font-medium text-gray-900">Insurance receivables</td>
+                                            <td class="text-sm text-gray-900 text-right">$342,180</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="pl-4 text-sm font-medium text-gray-900">Reinsurance contract assets</td>
+                                            <td class="text-sm text-gray-900 text-right">$156,420</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="pl-4 text-sm font-medium text-gray-900">Prepaid acquisition costs</td>
+                                            <td class="text-sm text-gray-900 text-right">$89,340</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="pl-4 text-sm font-medium text-gray-900">Other current assets</td>
+                                            <td class="text-sm text-gray-900 text-right">$124,510</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="pl-4 text-sm font-medium text-gray-900">Financial assets at FVTPL</td>
+                                            <td class="text-sm text-gray-900 text-right">$1,650,000</td>
+                                        </tr>
+                                        
+                                        <tr class="bg-blue-50">
+                                            <td class="text-sm font-bold text-gray-900">Non-Current Assets</td>
+                                            <td class="text-sm font-bold text-gray-900 text-right">$892,340</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="pl-4 text-sm font-medium text-gray-900">Property, plant and equipment</td>
+                                            <td class="text-sm text-gray-900 text-right">$456,780</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="pl-4 text-sm font-medium text-gray-900">Intangible assets</td>
+                                            <td class="text-sm text-gray-900 text-right">$234,560</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="pl-4 text-sm font-medium text-gray-900">Deferred tax assets</td>
+                                            <td class="text-sm text-gray-900 text-right">$125,680</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="pl-4 text-sm font-medium text-gray-900">Other non-current assets</td>
+                                            <td class="text-sm text-gray-900 text-right">$75,320</td>
+                                        </tr>
+                                        
+                                        <tr class="bg-gray-100 border-t-2 border-gray-300">
+                                            <td class="text-lg font-bold text-gray-900">TOTAL ASSETS</td>
+                                            <td class="text-lg font-bold text-gray-900 text-right">$3,739,990</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <!-- Liabilities and Equity Column -->
+                            <div>
+                                <h4 class="text-lg font-semibold text-gray-900 mb-4">LIABILITIES AND EQUITY</h4>
+                                <table class="min-w-full divide-y divide-gray-200">
+                                    <tbody class="bg-white divide-y divide-gray-200">
+                                        <tr class="bg-red-50">
+                                            <td class="text-sm font-bold text-gray-900">Insurance Contract Liabilities</td>
+                                            <td class="text-sm font-bold text-gray-900 text-right">$1,567,890</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="pl-4 text-sm font-medium text-gray-900">Liability for remaining coverage</td>
+                                            <td class="text-sm text-gray-900 text-right">$892,450</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="pl-8 text-sm text-gray-600">- Premium received</td>
+                                            <td class="text-sm text-gray-600 text-right">$1,125,670</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="pl-8 text-sm text-gray-600">- Acquisition costs deferred</td>
+                                            <td class="text-sm text-gray-600 text-right">$(89,340)</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="pl-8 text-sm text-gray-600">- Risk adjustment</td>
+                                            <td class="text-sm text-gray-600 text-right">$139,740</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="pl-8 text-sm text-gray-600">- Loss component</td>
+                                            <td class="text-sm text-gray-600 text-right">$33,860</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="pl-4 text-sm font-medium text-gray-900">Liability for incurred claims</td>
+                                            <td class="text-sm text-gray-900 text-right">$675,440</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="pl-8 text-sm text-gray-600">- Present value of claims</td>
+                                            <td class="text-sm text-gray-600 text-right">$591,860</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="pl-8 text-sm text-gray-600">- Risk adjustment</td>
+                                            <td class="text-sm text-gray-600 text-right">$83,580</td>
+                                        </tr>
+                                        
+                                        <tr class="bg-yellow-50">
+                                            <td class="text-sm font-bold text-gray-900">Other Liabilities</td>
+                                            <td class="text-sm font-bold text-gray-900 text-right">$128,070</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="pl-4 text-sm font-medium text-gray-900">Trade and other payables</td>
+                                            <td class="text-sm text-gray-900 text-right">$67,340</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="pl-4 text-sm font-medium text-gray-900">Accrued expenses</td>
+                                            <td class="text-sm text-gray-900 text-right">$34,560</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="pl-4 text-sm font-medium text-gray-900">Deferred tax liabilities</td>
+                                            <td class="text-sm text-gray-900 text-right">$26,170</td>
+                                        </tr>
+                                        
+                                        <tr class="bg-green-50">
+                                            <td class="text-sm font-bold text-gray-900">Equity</td>
+                                            <td class="text-sm font-bold text-gray-900 text-right">$2,044,030</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="pl-4 text-sm font-medium text-gray-900">Share capital</td>
+                                            <td class="text-sm text-gray-900 text-right">$500,000</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="pl-4 text-sm font-medium text-gray-900">Retained earnings</td>
+                                            <td class="text-sm text-gray-900 text-right">$1,454,580</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="pl-4 text-sm font-medium text-gray-900">Other comprehensive income</td>
+                                            <td class="text-sm text-gray-900 text-right">$89,450</td>
+                                        </tr>
+                                        
+                                        <tr class="bg-gray-100 border-t-2 border-gray-300">
+                                            <td class="text-lg font-bold text-gray-900">TOTAL LIABILITIES AND EQUITY</td>
+                                            <td class="text-lg font-bold text-gray-900 text-right">$3,739,990</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="text-sm text-gray-700 px-4">
+                        <p>This statement presents the financial position under IFRS 17 Premium Allocation Approach (PAA) for general insurance contracts. Insurance contract liabilities are measured using simplified PAA methodology with risk adjustments at 75% confidence level.</p>
+                    </div>
+                </div>
+
+                <!-- Insurance Liabilities Tab -->
+                <div id="insurance-liabilities-tab" class="tab-content hidden max-h-full max-w-full overflow-hidden flex-1 flex flex-col">
+                    <h3 class="text-md font-bold text-gray-900 mb-3 px-4">Insurance Contract Liabilities Breakdown</h3>
+                    <div class="overflow-auto relative mb-4 max-h-full max-w-full flex-1">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50 sticky top-0 z-50">
+                            <tr>
+                                <th scope="col"
+                                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Component
+                                </th>
+                                <th scope="col"
+                                    class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Motor
+                                </th>
+                                <th scope="col"
+                                    class="text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Fire
+                                </th>
+                                <th scope="col"
+                                    class="text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Engineering
+                                </th>
+                                <th scope="col"
+                                    class="text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Marine
+                                </th>
+                                <th scope="col"
+                                    class="text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Aviation
+                                </th>
+                                <th scope="col"
+                                    class="text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Accident
+                                </th>
+                                <th scope="col"
+                                    class="text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Total
+                                </th>
+                            </tr>
+                            </thead>
+                            <tbody class="bg-white divide-y divide-gray-200">
+                            <tr class="bg-blue-50">
+                                <td class="text-sm font-bold text-gray-900">Liability for Remaining Coverage</td>
+                                <td class="text-sm font-bold text-gray-900 text-right">$267,735</td>
+                                <td class="text-sm font-bold text-gray-900 text-right">$178,490</td>
+                                <td class="text-sm font-bold text-gray-900 text-right">$223,113</td>
+                                <td class="text-sm font-bold text-gray-900 text-right">$134,568</td>
+                                <td class="text-sm font-bold text-gray-900 text-right">$67,284</td>
+                                <td class="text-sm font-bold text-gray-900 text-right">$21,260</td>
+                                <td class="text-sm font-bold text-gray-900 text-right">$892,450</td>
+                            </tr>
+                            <tr>
+                                <td class="pl-4 text-sm font-medium text-gray-900">Premium received</td>
+                                <td class="text-sm text-gray-900 text-right">$337,500</td>
+                                <td class="text-sm text-gray-900 text-right">$225,000</td>
+                                <td class="text-sm text-gray-900 text-right">$281,250</td>
+                                <td class="text-sm text-gray-900 text-right">$168,750</td>
+                                <td class="text-sm text-gray-900 text-right">$84,375</td>
+                                <td class="text-sm text-gray-900 text-right">$28,795</td>
+                                <td class="text-sm text-gray-900 text-right">$1,125,670</td>
+                            </tr>
+                            <tr>
+                                <td class="pl-4 text-sm font-medium text-gray-900">Acquisition costs deferred</td>
+                                <td class="text-sm text-gray-900 text-right">$(26,775)</td>
+                                <td class="text-sm text-gray-900 text-right">$(17,850)</td>
+                                <td class="text-sm text-gray-900 text-right">$(22,313)</td>
+                                <td class="text-sm text-gray-900 text-right">$(13,388)</td>
+                                <td class="text-sm text-gray-900 text-right">$(6,694)</td>
+                                <td class="text-sm text-gray-900 text-right">$(2,320)</td>
+                                <td class="text-sm text-gray-900 text-right">$(89,340)</td>
+                            </tr>
+                            <tr>
+                                <td class="pl-4 text-sm font-medium text-gray-900">Risk adjustment</td>
+                                <td class="text-sm text-gray-900 text-right">$41,922</td>
+                                <td class="text-sm text-gray-900 text-right">$27,948</td>
+                                <td class="text-sm text-gray-900 text-right">$34,935</td>
+                                <td class="text-sm text-gray-900 text-right">$20,961</td>
+                                <td class="text-sm text-gray-900 text-right">$10,481</td>
+                                <td class="text-sm text-gray-900 text-right">$3,493</td>
+                                <td class="text-sm text-gray-900 text-right">$139,740</td>
+                            </tr>
+                            <tr>
+                                <td class="pl-4 text-sm font-medium text-gray-900">Loss component</td>
+                                <td class="text-sm text-gray-900 text-right">$10,158</td>
+                                <td class="text-sm text-gray-900 text-right">$6,772</td>
+                                <td class="text-sm text-gray-900 text-right">$8,465</td>
+                                <td class="text-sm text-gray-900 text-right">$5,079</td>
+                                <td class="text-sm text-gray-900 text-right">$2,540</td>
+                                <td class="text-sm text-gray-900 text-right">$846</td>
+                                <td class="text-sm text-gray-900 text-right">$33,860</td>
+                            </tr>
+                            
+                            <tr class="bg-red-50">
+                                <td class="text-sm font-bold text-gray-900">Liability for Incurred Claims</td>
+                                <td class="text-sm font-bold text-gray-900 text-right">$202,632</td>
+                                <td class="text-sm font-bold text-gray-900 text-right">$135,088</td>
+                                <td class="text-sm font-bold text-gray-900 text-right">$168,860</td>
+                                <td class="text-sm font-bold text-gray-900 text-right">$101,316</td>
+                                <td class="text-sm font-bold text-gray-900 text-right">$50,658</td>
+                                <td class="text-sm font-bold text-gray-900 text-right">$16,886</td>
+                                <td class="text-sm font-bold text-gray-900 text-right">$675,440</td>
+                            </tr>
+                            <tr>
+                                <td class="pl-4 text-sm font-medium text-gray-900">Present value of claims</td>
+                                <td class="text-sm text-gray-900 text-right">$177,558</td>
+                                <td class="text-sm text-gray-900 text-right">$118,372</td>
+                                <td class="text-sm text-gray-900 text-right">$147,965</td>
+                                <td class="text-sm text-gray-900 text-right">$88,779</td>
+                                <td class="text-sm text-gray-900 text-right">$44,390</td>
+                                <td class="text-sm text-gray-900 text-right">$14,796</td>
+                                <td class="text-sm text-gray-900 text-right">$591,860</td>
+                            </tr>
+                            <tr>
+                                <td class="pl-4 text-sm font-medium text-gray-900">Risk adjustment</td>
+                                <td class="text-sm text-gray-900 text-right">$25,074</td>
+                                <td class="text-sm text-gray-900 text-right">$16,716</td>
+                                <td class="text-sm text-gray-900 text-right">$20,895</td>
+                                <td class="text-sm text-gray-900 text-right">$12,537</td>
+                                <td class="text-sm text-gray-900 text-right">$6,268</td>
+                                <td class="text-sm text-gray-900 text-right">$2,090</td>
+                                <td class="text-sm text-gray-900 text-right">$83,580</td>
+                            </tr>
+                            
+                            <tr class="bg-gray-100">
+                                <td class="text-sm font-bold text-gray-900">Total Insurance Contract Liabilities</td>
+                                <td class="text-sm font-bold text-gray-900 text-right">$470,367</td>
+                                <td class="text-sm font-bold text-gray-900 text-right">$313,578</td>
+                                <td class="text-sm font-bold text-gray-900 text-right">$391,973</td>
+                                <td class="text-sm font-bold text-gray-900 text-right">$235,884</td>
+                                <td class="text-sm font-bold text-gray-900 text-right">$117,942</td>
+                                <td class="text-sm font-bold text-gray-900 text-right">$38,146</td>
+                                <td class="text-sm font-bold text-gray-900 text-right">$1,567,890</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="text-sm text-gray-700 px-4">
+                        <p>Insurance contract liabilities are measured under PAA with liability for remaining coverage based on unearned premiums adjusted for acquisition costs, risk adjustment, and loss components. Claims liabilities include risk adjustment for non-financial risk.</p>
+                    </div>
+                </div>
+
+                <!-- PAA Analysis Tab -->
+                <div id="paa-analysis-tab" class="tab-content hidden max-h-full max-w-full overflow-hidden flex-1 flex flex-col">
+                    <h3 class="text-md font-bold text-gray-900 mb-3 px-4">Premium Allocation Approach Analysis</h3>
+                    <div class="overflow-auto relative mb-4 max-h-full max-w-full flex-1">
+                        <div class="px-4">
+                            <div class="space-y-6">
+                                <div class="bg-blue-50 p-4 rounded-lg">
+                                    <h4 class="text-md font-semibold text-blue-900 mb-2">PAA Eligibility Assessment</h4>
+                                    <ul class="space-y-2 text-sm text-blue-800">
+                                        <li>• All insurance contracts have coverage periods of 12 months or less</li>
+                                        <li>• PAA provides a reasonable approximation to the general model</li>
+                                        <li>• Simplified measurement approach reduces complexity and cost</li>
+                                        <li>• Regular liability adequacy testing ensures no material distortion</li>
+                                    </ul>
+                                </div>
+
+                                <div class="bg-green-50 p-4 rounded-lg">
+                                    <h4 class="text-md font-semibold text-green-900 mb-2">Key PAA Measurements</h4>
+                                    <ul class="space-y-2 text-sm text-green-800">
+                                        <li>• Liability for remaining coverage: $892,450 (based on unearned premiums)</li>
+                                        <li>• Risk adjustment for non-financial risk: $223,320 (75% confidence level)</li>
+                                        <li>• Loss component for onerous contracts: $33,860</li>
+                                        <li>• Acquisition costs deferred: $89,340 (amortized over coverage period)</li>
+                                    </ul>
+                                </div>
+
+                                <div class="bg-yellow-50 p-4 rounded-lg">
+                                    <h4 class="text-md font-semibold text-yellow-900 mb-2">Risk Management</h4>
+                                    <ul class="space-y-2 text-sm text-yellow-800">
+                                        <li>• Premium risk: Managed through actuarial pricing and underwriting controls</li>
+                                        <li>• Reserve risk: Monitored through claims development and adequacy testing</li>
+                                        <li>• Catastrophe risk: Mitigated through reinsurance and diversification</li>
+                                        <li>• Expense risk: Controlled through operational efficiency programs</li>
+                                    </ul>
+                                </div>
+
+                                <div class="bg-purple-50 p-4 rounded-lg">
+                                    <h4 class="text-md font-semibold text-purple-900 mb-2">Financial Performance Impact</h4>
+                                    <ul class="space-y-2 text-sm text-purple-800">
+                                        <li>• Insurance revenue recognized as coverage is provided</li>
+                                        <li>• Insurance service expenses include incurred claims and amortization</li>
+                                        <li>• Investment income presented separately from insurance service result</li>
+                                        <li>• Enhanced transparency of insurance vs. financial performance</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Notes Tab -->
+                <div id="notes-tab" class="tab-content hidden max-h-full max-w-full overflow-hidden flex-1 flex flex-col">
+                    <h3 class="text-md font-bold text-gray-900 mb-3 px-4">Notes to Financial Position</h3>
+                    <div class="overflow-auto relative mb-4 max-h-full max-w-full flex-1">
+                        <div class="px-4">
+                            <div class="space-y-6">
+                                <div class="bg-gray-50 p-4 rounded-lg">
+                                    <h4 class="text-md font-semibold text-gray-900 mb-2">1. Basis of Preparation</h4>
+                                    <p class="text-sm text-gray-700">
+                                        The financial statements are prepared in accordance with IFRS 17 'Insurance Contracts' using the Premium Allocation Approach (PAA) for all insurance contracts. The PAA is applied as all contracts have coverage periods of one year or less and provides a reasonable approximation to the general model.
+                                    </p>
+                                </div>
+
+                                <div class="bg-gray-50 p-4 rounded-lg">
+                                    <h4 class="text-md font-semibold text-gray-900 mb-2">2. Insurance Contract Liabilities</h4>
+                                    <p class="text-sm text-gray-700 mb-2">
+                                        Insurance contract liabilities comprise:
+                                    </p>
+                                    <ul class="text-sm text-gray-700 space-y-1">
+                                        <li>• <strong>Liability for Remaining Coverage:</strong> Measured as premiums received less acquisition costs plus risk adjustment and loss component</li>
+                                        <li>• <strong>Liability for Incurred Claims:</strong> Present value of expected claim payments plus risk adjustment</li>
+                                        <li>• <strong>Risk Adjustment:</strong> Compensation for uncertainty about amount and timing of cash flows at 75% confidence level</li>
+                                        <li>• <strong>Loss Component:</strong> Recognized for onerous contracts where expected cash outflows exceed inflows</li>
+                                    </ul>
+                                </div>
+
+                                <div class="bg-gray-50 p-4 rounded-lg">
+                                    <h4 class="text-md font-semibold text-gray-900 mb-2">3. Significant Judgments and Estimates</h4>
+                                    <ul class="text-sm text-gray-700 space-y-1">
+                                        <li>• <strong>Risk Adjustment:</strong> Calculated using cost-of-capital approach with 6% cost of capital and 75% confidence level</li>
+                                        <li>• <strong>Claims Provisions:</strong> Based on actuarial estimates using chain ladder and Bornhuetter-Ferguson methods</li>
+                                        <li>• <strong>Discount Rates:</strong> Based on risk-free yield curves adjusted for liquidity characteristics</li>
+                                        <li>• <strong>Contract Boundaries:</strong> Determined based on substantive rights and obligations</li>
+                                    </ul>
+                                </div>
+
+                                <div class="bg-gray-50 p-4 rounded-lg">
+                                    <h4 class="text-md font-semibold text-gray-900 mb-2">4. Reinsurance Contract Assets</h4>
+                                    <p class="text-sm text-gray-700">
+                                        Reinsurance contract assets of $156,420 represent the company's rights under reinsurance contracts. These are measured consistently with the underlying insurance contracts, adjusted for the risk of non-performance by the reinsurer.
+                                    </p>
+                                </div>
+
+                                <div class="bg-gray-50 p-4 rounded-lg">
+                                    <h4 class="text-md font-semibold text-gray-900 mb-2">5. Financial Assets</h4>
+                                    <p class="text-sm text-gray-700">
+                                        Financial assets at fair value through profit or loss of $1,650,000 primarily comprise government bonds and corporate securities held to back insurance liabilities. Fair values are determined using quoted market prices where available.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Tab functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const tabButtons = document.querySelectorAll('.tab-button');
+            const tabContents = document.querySelectorAll('.tab-content');
+
+            tabButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const targetTab = this.getAttribute('data-tab');
+
+                    // Remove active class from all buttons
+                    tabButtons.forEach(btn => {
+                        btn.classList.remove('text-indigo-600', 'border-indigo-600', 'active');
+                        btn.classList.add('text-gray-500');
+                    });
+
+                    // Add active class to clicked button
+                    this.classList.remove('text-gray-500');
+                    this.classList.add('text-indigo-600', 'border-indigo-600', 'active');
+
+                    // Hide all tab contents
+                    tabContents.forEach(content => {
+                        content.classList.add('hidden');
+                    });
+
+                    // Show target tab content
+                    document.getElementById(targetTab).classList.remove('hidden');
+                });
+            });
+
+            // Measurement period dropdown functionality
+            const measurementSelect = document.getElementById('measurement-period-select');
+            if (measurementSelect) {
+                measurementSelect.addEventListener('change', function() {
+                    const selectedPeriod = this.value;
+                    if (selectedPeriod) {
+                        // Here you would typically make an AJAX call to load data for the selected period
+                        console.log('Loading data for period:', selectedPeriod);
+                    }
+                });
+            }
+        });
+    </script>
+{% endblock %}

@@ -1,0 +1,74 @@
+<form id="journal-entries-form"
+      class="p-2"
+        {% if object %}
+      hx-post="{% url 'reports:journal_entries_update' pk=object.pk %}"
+        {% else %}
+      hx-post="{% url 'reports:journal_entries_create' %}"
+        {% endif %}
+      hx-target="#journal-entries-modal-content"
+      hx-indicator="#form-indicator"
+      hx-swap="innerHTML"
+      novalidate
+      hx-disabled-elt="#journal-entries-form *">
+    {% csrf_token %}
+    <div class="p-2 space-y-4">
+        {% include "components/form/form-errors.html" %}
+        
+        <!-- Basic Entry Information -->
+        <div class="border-b pb-4">
+            <h3 class="text-lg font-medium text-gray-900 mb-3">Basic Information</h3>
+            {% include "components/form/field.html" with field=form.description %}
+            
+            <div class="grid grid-cols-2 gap-4">
+                {% include "components/form/field.html" with field=form.entry_date %}
+                {% include "components/form/field.html" with field=form.reference %}
+            </div>
+            
+            <div class="grid grid-cols-2 gap-4">
+                {% include "components/form/field.html" with field=form.entry_type %}
+                {% include "components/form/field.html" with field=form.measurement_period %}
+            </div>
+        </div>
+        
+        <!-- Account Information -->
+        <div class="border-b pb-4">
+            <h3 class="text-lg font-medium text-gray-900 mb-3">Account Information</h3>
+            <div class="grid grid-cols-2 gap-4">
+                {% include "components/form/field.html" with field=form.debit_account %}
+                {% include "components/form/field.html" with field=form.credit_account %}
+            </div>
+            
+            <div class="grid grid-cols-2 gap-4">
+                {% include "components/form/field.html" with field=form.amount %}
+                {% include "components/form/field.html" with field=form.currency %}
+            </div>
+            
+            {% include "components/form/field.html" with field=form.exchange_rate %}
+        </div>
+        
+        <!-- IFRS 17 Classification -->
+        <div class="border-b pb-4">
+            <h3 class="text-lg font-medium text-gray-900 mb-3">IFRS 17 Classification</h3>
+            <div class="grid grid-cols-2 gap-4">
+                {% include "components/form/field.html" with field=form.ifrs17_component %}
+                {% include "components/form/field.html" with field=form.contract_number %}
+            </div>
+            
+            <div class="grid grid-cols-2 gap-4">
+                {% include "components/form/field.html" with field=form.cohort_group_name %}
+                {% include "components/form/field.html" with field=form.product_line %}
+            </div>
+        </div>
+        
+        <!-- Additional Information -->
+        <div>
+            <h3 class="text-lg font-medium text-gray-900 mb-3">Additional Information</h3>
+            {% include "components/form/field.html" with field=form.notes %}
+        </div>
+    </div>
+    <div class="p-2 absolute bottom-0 left-0 right-0 pt-4 border-t border-gray-300 flex items-center justify-end">
+        {% include "components/form/submit-btn.html" %}
+    </div>
+</form>
+
+{% include "components/overlay-loading-spinner.html" with overlay_id="form-indicator" %}

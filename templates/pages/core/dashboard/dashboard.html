@@ -1,0 +1,1474 @@
+{% extends "layouts/core_layout.html" %}
+{% load static %}
+
+{% block title %}Enterprise Dashboard{% endblock %}
+
+{% block sidebar_title %}Enterprise Dashboard{% endblock %}
+
+{% block sidebar %}
+    {% include "sidebars/dashboard.html" %}
+{% endblock %}
+
+{% block extra_css %}
+{% endblock %}
+
+{% block content %}
+    <div class="flex flex-col flex-1 max-h-full p-2 overflow-y-auto">
+
+        <div class="bg-gradient-to-r rounded-sm from-slate-900 via-blue-900 to-slate-900 text-white">
+            <div class="px-6 py-8">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h1 class="text-3xl font-bold tracking-tight">Main Dashboard</h1>
+                        <p class="mt-2 text-blue-100">Comprehensive portfolio analytics and risk management platform</p>
+                        <div class="mt-4 flex items-center space-x-6">
+                            <div class="flex items-center">
+                                <div class="h-2 w-2 bg-green-400 rounded-full animate-pulse mr-2"></div>
+                                <span class="text-sm text-blue-100">System Online</span>
+                            </div>
+                            <div class="text-sm text-blue-100">
+                                Last Updated: <span class="font-medium">{{ last_updated|date:"M d, Y H:i" }}</span>
+                            </div>
+                            <div class="text-sm text-blue-100">
+                                Active Users: <span class="font-medium">{{ active_users }}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-white/10 backdrop-blur-sm rounded-lg p-4 border border-white/20">
+                        <div class="text-2xl font-bold">{{ contract_count }}</div>
+                        <div class="text-sm text-blue-100">Total Contracts</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Error Message -->
+        {% if error_message %}
+            <div class="mt-6">
+                <div class="bg-red-50 border-l-4 border-red-400 p-4 rounded-r-sm shadow-sm">
+                    <div class="flex">
+                        <div class="flex-shrink-0">
+                            <svg class="h-5 w-5 text-red-400" viewBox="0 0 20 20" fill="currentColor">
+                                <path fill-rule="evenodd"
+                                      d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"
+                                      clip-rule="evenodd"></path>
+                            </svg>
+                        </div>
+                        <div class="ml-3">
+                            <h3 class="text-sm font-medium text-red-800">System Alert</h3>
+                            <div class="mt-2 text-sm text-red-700">{{ error_message }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+
+        <!-- Main Content -->
+        <div class="py-6">
+            <!-- Key Performance Indicators -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
+                <!-- Cohort Groups Card -->
+                <div class="bg-white rounded-sm shadow-sm border border-slate-200 hover:shadow-md transition-shadow duration-200">
+                    <div class="p-6">
+                        <div class="flex items-center">
+                            <div class="flex-shrink-0">
+                                <div class="w-12 h-12 bg-blue-500 rounded-lg flex items-center justify-center">
+                                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor"
+                                         viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                              d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                                    </svg>
+                                </div>
+                            </div>
+                            <div class="ml-4 flex-1">
+                                <p class="text-sm font-medium text-slate-600">Cohort Groups</p>
+                                <p class="text-2xl font-bold text-slate-900">{{ cohort_group_count }}</p>
+                            </div>
+                        </div>
+                        <div class="mt-4 pt-4 border-t border-slate-100">
+                            <a href="{% url 'data_management:cohort_groups' %}"
+                               class="text-sm font-medium text-blue-600 hover:text-blue-500">
+                                {{ cohort_group_count }} active groups →
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Contracts Card -->
+                <div class="bg-white rounded-sm shadow-sm border border-slate-200 hover:shadow-md transition-shadow duration-200">
+                    <div class="p-6">
+                        <div class="flex items-center">
+                            <div class="flex-shrink-0">
+                                <div class="w-12 h-12 bg-emerald-500 rounded-lg flex items-center justify-center">
+                                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor"
+                                         viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                              d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                                    </svg>
+                                </div>
+                            </div>
+                            <div class="ml-4 flex-1">
+                                <p class="text-sm font-medium text-slate-600">Contracts</p>
+                                <p class="text-2xl font-bold text-slate-900">{{ contract_count }}</p>
+                            </div>
+                        </div>
+                        <div class="mt-4 pt-4 border-t border-slate-100">
+                            <a href="{% url 'data_management:insurance-contracts' %}"
+                               class="text-sm font-medium text-emerald-600 hover:text-emerald-500">
+                                {{ active_contract_count }} active contracts →
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Valuations Card -->
+                <div class="bg-white rounded-sm shadow-sm border border-slate-200 hover:shadow-md transition-shadow duration-200">
+                    <div class="p-6">
+                        <div class="flex items-center">
+                            <div class="flex-shrink-0">
+                                <div class="w-12 h-12 bg-violet-500 rounded-lg flex items-center justify-center">
+                                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor"
+                                         viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                              d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
+                                    </svg>
+                                </div>
+                            </div>
+                            <div class="ml-4 flex-1">
+                                <p class="text-sm font-medium text-slate-600">Valuations</p>
+                                <p class="text-2xl font-bold text-slate-900">{{ valuation_count }}</p>
+                            </div>
+                        </div>
+                        <div class="mt-4 pt-4 border-t border-slate-100">
+                            <a href="{% url 'valuations:valuation_runs' %}"
+                               class="text-sm font-medium text-violet-600 hover:text-violet-500">
+                                {{ pending_valuations }}
+                                pending, {{ failed_valuations }} failed →
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Reports Card -->
+                <div class="bg-white rounded-sm shadow-sm border border-slate-200 hover:shadow-md transition-shadow duration-200">
+                    <div class="p-6">
+                        <div class="flex items-center">
+                            <div class="flex-shrink-0">
+                                <div class="w-12 h-12 bg-amber-500 rounded-lg flex items-center justify-center">
+                                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor"
+                                         viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                              d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                                    </svg>
+                                </div>
+                            </div>
+                            <div class="ml-4 flex-1">
+                                <p class="text-sm font-medium text-slate-600">Reports</p>
+                                <p class="text-2xl font-bold text-slate-900">{{ completed_valuations }}</p>
+                            </div>
+                        </div>
+                        <div class="mt-4 pt-4 border-t border-slate-100">
+                            <a href="{% url 'valuations:valuation_runs' %}" class="text-sm font-medium text-amber-600 hover:text-amber-500">
+                                Completed valuation runs →
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Portfolio Financial Overview -->
+
+            <div class="mb-8 grid grid-cols-4 gap-6">
+                <div class="col-span-4 xl:col-span-2 grid grid-cols-1 gap-6 order-2 xl:order-1">
+                    <div class="bg-white rounded-sm shadow-sm  border border-slate-200">
+                        <div class="px-6 py-4 border-b border-slate-200">
+                            <h3 class="text-lg font-semibold text-slate-900">Portfolio Financial Overview</h3>
+                        </div>
+                        <div class="p-4">
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                                <div class="text-center p-4 bg-blue-50 rounded-sm border border-blue-100">
+                                    <div class="text-base font-bold text-blue-600">
+                                        ${{ total_sum_assured|floatformat:"0g" }}</div>
+                                    <div class="text-sm text-slate-600 mt-1">Total Sum Assured</div>
+                                </div>
+                                <div class="text-center p-4 bg-emerald-50 rounded-sm border border-emerald-100">
+                                    <div class="text-base font-bold text-emerald-600">
+                                        ${{ total_annual_premium|floatformat:"0g" }}</div>
+                                    <div class="text-sm text-slate-600 mt-1">Annual Premiums</div>
+                                </div>
+                                <div class="text-center p-4 bg-violet-50 rounded-sm border border-violet-100">
+                                    <div class="text-base font-bold text-violet-600">{{ avg_entry_age }}</div>
+                                    <div class="text-sm text-slate-600 mt-1">Average Entry Age</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Latest Valuation Results -->
+                    <div class="bg-white rounded-sm shadow-sm border border-slate-200">
+                        <div class="px-6 py-4 border-b border-slate-200">
+                            <h3 class="text-lg font-semibold text-slate-900">
+                                Latest Valuation Results
+                                <span class="text-sm font-normal text-slate-500">({{ latest_valuation_date|date:"M d, Y" }})</span>
+                            </h3>
+                        </div>
+                        <div class="p-4">
+                            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                                <div class="text-center p-4 bg-blue-50 rounded-sm border border-blue-100">
+                                    <div class="text-base font-bold text-blue-600">
+                                        ${{ total_lrc|floatformat:"0g" }}</div>
+                                    <div class="text-sm text-slate-600 mt-1">Total LRC</div>
+                                </div>
+                                <div class="text-center p-4 bg-emerald-50 rounded-sm border border-emerald-100">
+                                    <div class="text-base font-bold text-emerald-600">
+                                        ${{ total_insurance_revenue|floatformat:"0g" }}</div>
+                                    <div class="text-sm text-slate-600 mt-1">Insurance Revenue</div>
+                                </div>
+                                <div class="text-center p-4 bg-red-50 border-red-100 rounded-sm border">
+                                    <div class="text-base font-bold text-red-600">
+                                        {{ onerous_contracts }}
+                                    </div>
+                                    <div class="text-sm text-slate-600 mt-1">Onerous Contracts</div>
+                                    <div class="text-xs text-slate-500">{{ onerous_percentage }}%</div>
+                                </div>
+                                <div class="text-center p-4 bg-purple-50 border-purple-100 rounded-lg border">
+                                    <div class="text-base font-bold text-purple-600">
+                                        ${{ total_lic|floatformat:"0g" }}
+                                    </div>
+                                    <div class="text-sm text-slate-600 mt-1">Total LIC</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Portfolio Distribution Chart -->
+                <div class="bg-white rounded-sm shadow-sm order-1 xl:order-2 border col-span-4 xl:col-span-2 border-slate-200">
+                    <div class="px-6 py-4 border-b border-slate-200">
+                        <h3 class="text-lg font-semibold text-slate-900">Portfolio Distribution</h3>
+                        <p class="text-sm text-slate-500 mt-1">Contract distribution across product lines</p>
+                    </div>
+                    <div class="p-6">
+                        <div class="h-80">
+                            <canvas id="portfolioChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+
+            <!-- Quick Actions -->
+            <div class="bg-white rounded-sm shadow-sm border border-slate-200 mb-8">
+                <div class="px-6 py-4 border-b border-slate-200">
+                    <h3 class="text-lg font-semibold text-slate-900">Quick Actions</h3>
+                </div>
+                <div class="p-4">
+                    <div class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-4 gap-4">
+                        <a href="{% url 'valuations:valuation_runs' %}?new=1"
+                           class="group relative bg-white border border-slate-200 rounded-sm p-6 hover:border-blue-300 hover:shadow-md transition-all duration-200">
+                            <div class="flex items-center space-x-3">
+                                <div class="flex-shrink-0">
+                                    <div class="w-10 h-10 bg-blue-500 rounded-lg flex items-center justify-center group-hover:bg-blue-600 transition-colors">
+                                        <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor"
+                                             viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                  d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
+                                        </svg>
+                                    </div>
+                                </div>
+                                <div class="flex-1 min-w-0">
+                                    <p class="text-sm font-medium text-slate-900">New Valuation</p>
+                                    <p class="text-sm text-slate-500">Start a new IFRS 17 calculation</p>
+                                </div>
+                            </div>
+                        </a>
+
+                        <a href="{% url 'assumptions:assumption-sets' %}"
+                           class="group relative bg-white border border-slate-200 rounded-lg p-6 hover:border-emerald-300 hover:shadow-md transition-all duration-200">
+                            <div class="flex items-center space-x-3">
+                                <div class="flex-shrink-0">
+                                    <div class="w-10 h-10 bg-emerald-500 rounded-lg flex items-center justify-center group-hover:bg-emerald-600 transition-colors">
+                                        <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor"
+                                             viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                  d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
+                                        </svg>
+                                    </div>
+                                </div>
+                                <div class="flex-1 min-w-0">
+                                    <p class="text-sm font-medium text-slate-900">Manage Assumptions</p>
+                                    <p class="text-sm text-slate-500">Update mortality, lapse & expense assumptions</p>
+                                </div>
+                            </div>
+                        </a>
+
+                        <a href="{% url 'data_management:cohort_groups' %}"
+                           class="group relative bg-white border border-slate-200 rounded-sm p-6 hover:border-amber-300 hover:shadow-md transition-all duration-200">
+                            <div class="flex items-center space-x-3">
+                                <div class="flex-shrink-0">
+                                    <div class="w-10 h-10 bg-amber-500 rounded-lg flex items-center justify-center group-hover:bg-amber-600 transition-colors">
+                                        <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor"
+                                             viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                  d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                                        </svg>
+                                    </div>
+                                </div>
+                                <div class="flex-1 min-w-0">
+                                    <p class="text-sm font-medium text-slate-900">New Cohort Group</p>
+                                    <p class="text-sm text-slate-500">Create new IFRS 17 contract cohorts</p>
+                                </div>
+                            </div>
+                        </a>
+
+                        <a href="#"
+                           class="group relative bg-white border border-slate-200 rounded-sm p-6 hover:border-violet-300 hover:shadow-md transition-all duration-200">
+                            <div class="flex items-center space-x-3">
+                                <div class="flex-shrink-0">
+                                    <div class="w-10 h-10 bg-violet-500 rounded-lg flex items-center justify-center group-hover:bg-violet-600 transition-colors">
+                                        <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor"
+                                             viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                  d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                                        </svg>
+                                    </div>
+                                </div>
+                                <div class="flex-1 min-w-0">
+                                    <p class="text-sm font-medium text-slate-900">Generate Report</p>
+                                    <p class="text-sm text-slate-500">Export IFRS 17 financial reports</p>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Analytics Dashboard -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+                <!-- Profitability Analysis -->
+                <div class="bg-white rounded-sm shadow-sm border border-slate-200">
+                    <div class="px-6 py-4 border-b border-slate-200">
+                        <h3 class="text-lg font-semibold text-slate-900">Profitability Analysis</h3>
+                        <p class="text-sm text-slate-500 mt-1">Contract profitability by quarter</p>
+                    </div>
+                    <div class="p-6">
+                        <div class="h-80">
+                            <canvas id="profitabilityChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Cash Flow Projections -->
+                <div class="bg-white rounded-sm shadow-sm border border-slate-200">
+                    <div class="px-6 py-4 border-b border-slate-200">
+                        <h3 class="text-lg font-semibold text-slate-900">Cash Flow Movement</h3>
+                        <p class="text-sm text-slate-500 mt-1">Monthly inflows vs outflows</p>
+                    </div>
+                    <div class="p-6">
+                        <div class="h-80">
+                            <canvas id="cashFlowChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Advanced Analytics Row -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+                <!-- Premium Growth Trends -->
+                <div class="bg-white rounded-sm shadow-sm border border-slate-200">
+                    <div class="px-6 py-4 border-b border-slate-200">
+                        <h3 class="text-lg font-semibold text-slate-900">Premium Growth Trends</h3>
+                        <p class="text-sm text-slate-500 mt-1">Year-over-year premium growth by product line</p>
+                    </div>
+                    <div class="p-6">
+                        <div class="h-80">
+                            <canvas id="premiumGrowthChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Claims Analysis -->
+                <div class="bg-white rounded-sm shadow-sm border border-slate-200">
+                    <div class="px-6 py-4 border-b border-slate-200">
+                        <h3 class="text-lg font-semibold text-slate-900">Claims Analysis</h3>
+                        <p class="text-sm text-slate-500 mt-1">Claims ratio and frequency trends</p>
+                    </div>
+                    <div class="p-6">
+                        <div class="h-80">
+                            <canvas id="claimsAnalysisChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Valuation Trends -->
+            <div class="bg-white rounded-sm shadow-sm border border-slate-200 mb-6">
+                <div class="px-6 py-4 border-b border-slate-200">
+                    <h3 class="text-lg font-semibold text-slate-900">Valuation Trends & Quality Metrics</h3>
+                    <p class="text-sm text-slate-500 mt-1">LRC, CSM trends and data quality scores over time</p>
+                </div>
+                <div class="p-6">
+                    <div class="h-80">
+                        <canvas id="valuationTrendsChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Real-time Performance Dashboard -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+                <!-- Performance Metrics Gauge -->
+                <div class="bg-white rounded-sm shadow-sm border border-slate-200">
+                    <div class="px-6 py-4 border-b border-slate-200">
+                        <h3 class="text-lg font-semibold text-slate-900">Performance Score</h3>
+                        <p class="text-sm text-slate-500 mt-1">Overall system performance</p>
+                    </div>
+                    <div class="p-6">
+                        <div class="h-64">
+                            <canvas id="performanceGaugeChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+
+
+                <!-- Comprehensive Compliance Report -->
+                <div class="bg-white rounded-sm shadow-sm border border-slate-200">
+                    <div class="px-6 py-4 border-b border-slate-200">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h3 class="text-lg font-semibold text-slate-900">Comprehensive Compliance Report</h3>
+                                <p class="text-sm text-slate-500 mt-1">IFRS 17 compliance metrics and risk assessment</p>
+                            </div>
+                            <div class="text-right">
+                                <div class="text-2xl font-bold {% if compliance_status.overall_score >= 90 %}text-green-600{% elif compliance_status.overall_score >= 80 %}text-yellow-600{% elif compliance_status.overall_score >= 70 %}text-orange-600{% else %}text-red-600{% endif %}">
+                                    {{ compliance_status.overall_score|default:0|floatformat:1 }}%
+                                </div>
+                                <div class="text-xs text-slate-500">Overall Score</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="p-6">
+                        <!-- Risk Assessment Summary -->
+                        <div class="mb-6 p-4 rounded-lg border-2 {% if compliance_status.risk_assessment.level == 'Low' %}bg-green-50 border-green-200{% elif compliance_status.risk_assessment.level == 'Medium' %}bg-yellow-50 border-yellow-200{% elif compliance_status.risk_assessment.level == 'High' %}bg-orange-50 border-orange-200{% else %}bg-red-50 border-red-200{% endif %}">
+                            <div class="flex items-center justify-between mb-2">
+                                <h4 class="text-sm font-semibold {% if compliance_status.risk_assessment.level == 'Low' %}text-green-900{% elif compliance_status.risk_assessment.level == 'Medium' %}text-yellow-900{% elif compliance_status.risk_assessment.level == 'High' %}text-orange-900{% else %}text-red-900{% endif %}">
+                                    Risk Level: {{ compliance_status.risk_assessment.level|default:"Unknown" }}
+                                </h4>
+                                <span class="text-sm font-medium {% if compliance_status.risk_assessment.level == 'Low' %}text-green-700{% elif compliance_status.risk_assessment.level == 'Medium' %}text-yellow-700{% elif compliance_status.risk_assessment.level == 'High' %}text-orange-700{% else %}text-red-700{% endif %}">
+                                    Risk Score: {{ compliance_status.risk_assessment.score|default:0 }}
+                                </span>
+                            </div>
+                            {% if compliance_status.risk_assessment.critical_issues %}
+                                <div class="text-xs {% if compliance_status.risk_assessment.level == 'Low' %}text-green-700{% elif compliance_status.risk_assessment.level == 'Medium' %}text-yellow-700{% elif compliance_status.risk_assessment.level == 'High' %}text-orange-700{% else %}text-red-700{% endif %}">
+                                    Critical Issues: {{ compliance_status.risk_assessment.critical_issues|length }}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Core Compliance Metrics -->
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-6">
+                            <!-- Data Quality -->
+                            <div class="p-4 rounded-lg border {% if compliance_status.assessments.data_quality.score >= 90 %}bg-green-50 border-green-200{% elif compliance_status.assessments.data_quality.score >= 75 %}bg-yellow-50 border-yellow-200{% else %}bg-red-50 border-red-200{% endif %}">
+                                <div class="flex items-center justify-between mb-2">
+                                    <div class="flex items-center">
+                                        <div class="w-3 h-3 {% if compliance_status.assessments.data_quality.score >= 90 %}bg-green-500{% elif compliance_status.assessments.data_quality.score >= 75 %}bg-yellow-500{% else %}bg-red-500{% endif %} rounded-full mr-3"></div>
+                                        <span class="text-sm font-medium {% if compliance_status.assessments.data_quality.score >= 90 %}text-green-900{% elif compliance_status.assessments.data_quality.score >= 75 %}text-yellow-900{% else %}text-red-900{% endif %}">Data Quality</span>
+                                    </div>
+                                    <span class="text-lg font-bold {% if compliance_status.assessments.data_quality.score >= 90 %}text-green-900{% elif compliance_status.assessments.data_quality.score >= 75 %}text-yellow-900{% else %}text-red-900{% endif %}">{{ compliance_status.assessments.data_quality.score|default:0|floatformat:1 }}%</span>
+                                </div>
+                                <div class="w-full bg-gray-200 rounded-full h-2 mb-2">
+                                    <div class="{% if compliance_status.assessments.data_quality.score >= 90 %}bg-green-500{% elif compliance_status.assessments.data_quality.score >= 75 %}bg-yellow-500{% else %}bg-red-500{% endif %} h-2 rounded-full" style="width: {{ compliance_status.assessments.data_quality.score|default:0 }}%"></div>
+                                </div>
+                                <div class="text-xs {% if compliance_status.assessments.data_quality.score >= 90 %}text-green-700{% elif compliance_status.assessments.data_quality.score >= 75 %}text-yellow-700{% else %}text-red-700{% endif %}">
+                                    Status: {{ compliance_status.assessments.data_quality.status|default:"Unknown" }}
+                                </div>
+                            </div>
+
+                            <!-- Calculation Accuracy -->
+                            <div class="p-4 rounded-lg border {% if compliance_status.assessments.calculation_accuracy.score >= 90 %}bg-green-50 border-green-200{% elif compliance_status.assessments.calculation_accuracy.score >= 75 %}bg-yellow-50 border-yellow-200{% else %}bg-red-50 border-red-200{% endif %}">
+                                <div class="flex items-center justify-between mb-2">
+                                    <div class="flex items-center">
+                                        <div class="w-3 h-3 {% if compliance_status.assessments.calculation_accuracy.score >= 90 %}bg-green-500{% elif compliance_status.assessments.calculation_accuracy.score >= 75 %}bg-yellow-500{% else %}bg-red-500{% endif %} rounded-full mr-3"></div>
+                                        <span class="text-sm font-medium {% if compliance_status.assessments.calculation_accuracy.score >= 90 %}text-green-900{% elif compliance_status.assessments.calculation_accuracy.score >= 75 %}text-yellow-900{% else %}text-red-900{% endif %}">Calculation Accuracy</span>
+                                    </div>
+                                    <span class="text-lg font-bold {% if compliance_status.assessments.calculation_accuracy.score >= 90 %}text-green-900{% elif compliance_status.assessments.calculation_accuracy.score >= 75 %}text-yellow-900{% else %}text-red-900{% endif %}">{{ compliance_status.assessments.calculation_accuracy.score|default:0|floatformat:1 }}%</span>
+                                </div>
+                                <div class="w-full bg-gray-200 rounded-full h-2 mb-2">
+                                    <div class="{% if compliance_status.assessments.calculation_accuracy.score >= 90 %}bg-green-500{% elif compliance_status.assessments.calculation_accuracy.score >= 75 %}bg-yellow-500{% else %}bg-red-500{% endif %} h-2 rounded-full" style="width: {{ compliance_status.assessments.calculation_accuracy.score|default:0 }}%"></div>
+                                </div>
+                                <div class="text-xs {% if compliance_status.assessments.calculation_accuracy.score >= 90 %}text-green-700{% elif compliance_status.assessments.calculation_accuracy.score >= 75 %}text-yellow-700{% else %}text-red-700{% endif %}">
+                                    Status: {{ compliance_status.assessments.calculation_accuracy.status|default:"Unknown" }}
+                                </div>
+                            </div>
+
+                            <!-- Reporting Timeliness -->
+                            <div class="p-4 rounded-lg border {% if compliance_status.assessments.reporting_timeliness.score >= 90 %}bg-green-50 border-green-200{% elif compliance_status.assessments.reporting_timeliness.score >= 75 %}bg-yellow-50 border-yellow-200{% else %}bg-red-50 border-red-200{% endif %}">
+                                <div class="flex items-center justify-between mb-2">
+                                    <div class="flex items-center">
+                                        <div class="w-3 h-3 {% if compliance_status.assessments.reporting_timeliness.score >= 90 %}bg-green-500{% elif compliance_status.assessments.reporting_timeliness.score >= 75 %}bg-yellow-500{% else %}bg-red-500{% endif %} rounded-full mr-3"></div>
+                                        <span class="text-sm font-medium {% if compliance_status.assessments.reporting_timeliness.score >= 90 %}text-green-900{% elif compliance_status.assessments.reporting_timeliness.score >= 75 %}text-yellow-900{% else %}text-red-900{% endif %}">Reporting Timeliness</span>
+                                    </div>
+                                    <span class="text-lg font-bold {% if compliance_status.assessments.reporting_timeliness.score >= 90 %}text-green-900{% elif compliance_status.assessments.reporting_timeliness.score >= 75 %}text-yellow-900{% else %}text-red-900{% endif %}">{{ compliance_status.assessments.reporting_timeliness.score|default:0|floatformat:1 }}%</span>
+                                </div>
+                                <div class="w-full bg-gray-200 rounded-full h-2 mb-2">
+                                    <div class="{% if compliance_status.assessments.reporting_timeliness.score >= 90 %}bg-green-500{% elif compliance_status.assessments.reporting_timeliness.score >= 75 %}bg-yellow-500{% else %}bg-red-500{% endif %} h-2 rounded-full" style="width: {{ compliance_status.assessments.reporting_timeliness.score|default:0 }}%"></div>
+                                </div>
+                                <div class="text-xs {% if compliance_status.assessments.reporting_timeliness.score >= 90 %}text-green-700{% elif compliance_status.assessments.reporting_timeliness.score >= 75 %}text-yellow-700{% else %}text-red-700{% endif %}">
+                                    Status: {{ compliance_status.assessments.reporting_timeliness.status|default:"Unknown" }}
+                                </div>
+                            </div>
+
+                            <!-- Audit Readiness -->
+                            <div class="p-4 rounded-lg border {% if compliance_status.assessments.audit_readiness.score >= 90 %}bg-green-50 border-green-200{% elif compliance_status.assessments.audit_readiness.score >= 75 %}bg-yellow-50 border-yellow-200{% else %}bg-red-50 border-red-200{% endif %}">
+                                <div class="flex items-center justify-between mb-2">
+                                    <div class="flex items-center">
+                                        <div class="w-3 h-3 {% if compliance_status.assessments.audit_readiness.score >= 90 %}bg-green-500{% elif compliance_status.assessments.audit_readiness.score >= 75 %}bg-yellow-500{% else %}bg-red-500{% endif %} rounded-full mr-3"></div>
+                                        <span class="text-sm font-medium {% if compliance_status.assessments.audit_readiness.score >= 90 %}text-green-900{% elif compliance_status.assessments.audit_readiness.score >= 75 %}text-yellow-900{% else %}text-red-900{% endif %}">Audit Readiness</span>
+                                    </div>
+                                    <span class="text-lg font-bold {% if compliance_status.assessments.audit_readiness.score >= 90 %}text-green-900{% elif compliance_status.assessments.audit_readiness.score >= 75 %}text-yellow-900{% else %}text-red-900{% endif %}">{{ compliance_status.assessments.audit_readiness.score|default:0|floatformat:1 }}%</span>
+                                </div>
+                                <div class="w-full bg-gray-200 rounded-full h-2 mb-2">
+                                    <div class="{% if compliance_status.assessments.audit_readiness.score >= 90 %}bg-green-500{% elif compliance_status.assessments.audit_readiness.score >= 75 %}bg-yellow-500{% else %}bg-red-500{% endif %} h-2 rounded-full" style="width: {{ compliance_status.assessments.audit_readiness.score|default:0 }}%"></div>
+                                </div>
+                                <div class="text-xs {% if compliance_status.assessments.audit_readiness.score >= 90 %}text-green-700{% elif compliance_status.assessments.audit_readiness.score >= 75 %}text-yellow-700{% else %}text-red-700{% endif %}">
+                                    Status: {{ compliance_status.assessments.audit_readiness.status|default:"Unknown" }}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Extended Compliance Dimensions -->
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-6">
+                            <!-- Regulatory Compliance -->
+                            <div class="p-3 rounded-lg border {% if compliance_status.assessments.regulatory_compliance.score >= 90 %}bg-green-50 border-green-200{% elif compliance_status.assessments.regulatory_compliance.score >= 75 %}bg-yellow-50 border-yellow-200{% else %}bg-red-50 border-red-200{% endif %}">
+                                <div class="flex items-center justify-between mb-1">
+                                    <span class="text-xs font-medium {% if compliance_status.assessments.regulatory_compliance.score >= 90 %}text-green-900{% elif compliance_status.assessments.regulatory_compliance.score >= 75 %}text-yellow-900{% else %}text-red-900{% endif %}">Regulatory Compliance</span>
+                                    <span class="text-sm font-bold {% if compliance_status.assessments.regulatory_compliance.score >= 90 %}text-green-900{% elif compliance_status.assessments.regulatory_compliance.score >= 75 %}text-yellow-900{% else %}text-red-900{% endif %}">{{ compliance_status.assessments.regulatory_compliance.score|default:0|floatformat:1 }}%</span>
+                                </div>
+                                <div class="w-full bg-gray-200 rounded-full h-1.5">
+                                    <div class="{% if compliance_status.assessments.regulatory_compliance.score >= 90 %}bg-green-500{% elif compliance_status.assessments.regulatory_compliance.score >= 75 %}bg-yellow-500{% else %}bg-red-500{% endif %} h-1.5 rounded-full" style="width: {{ compliance_status.assessments.regulatory_compliance.score|default:0 }}%"></div>
+                                </div>
+                            </div>
+
+                            <!-- Data Governance -->
+                            <div class="p-3 rounded-lg border {% if compliance_status.assessments.data_governance.score >= 90 %}bg-green-50 border-green-200{% elif compliance_status.assessments.data_governance.score >= 75 %}bg-yellow-50 border-yellow-200{% else %}bg-red-50 border-red-200{% endif %}">
+                                <div class="flex items-center justify-between mb-1">
+                                    <span class="text-xs font-medium {% if compliance_status.assessments.data_governance.score >= 90 %}text-green-900{% elif compliance_status.assessments.data_governance.score >= 75 %}text-yellow-900{% else %}text-red-900{% endif %}">Data Governance</span>
+                                    <span class="text-sm font-bold {% if compliance_status.assessments.data_governance.score >= 90 %}text-green-900{% elif compliance_status.assessments.data_governance.score >= 75 %}text-yellow-900{% else %}text-red-900{% endif %}">{{ compliance_status.assessments.data_governance.score|default:0|floatformat:1 }}%</span>
+                                </div>
+                                <div class="w-full bg-gray-200 rounded-full h-1.5">
+                                    <div class="{% if compliance_status.assessments.data_governance.score >= 90 %}bg-green-500{% elif compliance_status.assessments.data_governance.score >= 75 %}bg-yellow-500{% else %}bg-red-500{% endif %} h-1.5 rounded-full" style="width: {{ compliance_status.assessments.data_governance.score|default:0 }}%"></div>
+                                </div>
+                            </div>
+
+                            <!-- Process Compliance -->
+                            <div class="p-3 rounded-lg border {% if compliance_status.assessments.process_compliance.score >= 90 %}bg-green-50 border-green-200{% elif compliance_status.assessments.process_compliance.score >= 75 %}bg-yellow-50 border-yellow-200{% else %}bg-red-50 border-red-200{% endif %}">
+                                <div class="flex items-center justify-between mb-1">
+                                    <span class="text-xs font-medium {% if compliance_status.assessments.process_compliance.score >= 90 %}text-green-900{% elif compliance_status.assessments.process_compliance.score >= 75 %}text-yellow-900{% else %}text-red-900{% endif %}">Process Compliance</span>
+                                    <span class="text-sm font-bold {% if compliance_status.assessments.process_compliance.score >= 90 %}text-green-900{% elif compliance_status.assessments.process_compliance.score >= 75 %}text-yellow-900{% else %}text-red-900{% endif %}">{{ compliance_status.assessments.process_compliance.score|default:0|floatformat:1 }}%</span>
+                                </div>
+                                <div class="w-full bg-gray-200 rounded-full h-1.5">
+                                    <div class="{% if compliance_status.assessments.process_compliance.score >= 90 %}bg-green-500{% elif compliance_status.assessments.process_compliance.score >= 75 %}bg-yellow-500{% else %}bg-red-500{% endif %} h-1.5 rounded-full" style="width: {{ compliance_status.assessments.process_compliance.score|default:0 }}%"></div>
+                                </div>
+                            </div>
+
+                            <!-- System Reliability -->
+                            <div class="p-3 rounded-lg border {% if compliance_status.assessments.system_reliability.score >= 90 %}bg-green-50 border-green-200{% elif compliance_status.assessments.system_reliability.score >= 75 %}bg-yellow-50 border-yellow-200{% else %}bg-red-50 border-red-200{% endif %}">
+                                <div class="flex items-center justify-between mb-1">
+                                    <span class="text-xs font-medium {% if compliance_status.assessments.system_reliability.score >= 90 %}text-green-900{% elif compliance_status.assessments.system_reliability.score >= 75 %}text-yellow-900{% else %}text-red-900{% endif %}">System Reliability</span>
+                                    <span class="text-sm font-bold {% if compliance_status.assessments.system_reliability.score >= 90 %}text-green-900{% elif compliance_status.assessments.system_reliability.score >= 75 %}text-yellow-900{% else %}text-red-900{% endif %}">{{ compliance_status.assessments.system_reliability.score|default:0|floatformat:1 }}%</span>
+                                </div>
+                                <div class="w-full bg-gray-200 rounded-full h-1.5">
+                                    <div class="{% if compliance_status.assessments.system_reliability.score >= 90 %}bg-green-500{% elif compliance_status.assessments.system_reliability.score >= 75 %}bg-yellow-500{% else %}bg-red-500{% endif %} h-1.5 rounded-full" style="width: {{ compliance_status.assessments.system_reliability.score|default:0 }}%"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Compliance Trends -->
+                        {% if compliance_status.trends %}
+                        <div class="mb-6 p-4 bg-slate-50 rounded-lg border border-slate-200">
+                            <h4 class="text-sm font-semibold text-slate-900 mb-3">Compliance Trends ({{ compliance_status.trends.period|default:"30 days" }})</h4>
+                            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+                                {% for trend_name, trend_data in compliance_status.trends.trends.items %}
+                                <div class="flex items-center justify-between">
+                                    <span class="text-slate-600">{{ trend_name|title }}</span>
+                                    <span class="font-medium {% if trend_data.direction == 'improving' %}text-green-600{% elif trend_data.direction == 'stable' %}text-blue-600{% else %}text-red-600{% endif %}">
+                                        {{ trend_data.change|default:"0%" }}
+                                        {% if trend_data.direction == 'improving' %}↗{% elif trend_data.direction == 'stable' %}→{% else %}↘{% endif %}
+                                    </span>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        <!-- Recommendations -->
+                        {% if compliance_status.recommendations %}
+                        <div class="mb-4">
+                            <h4 class="text-sm font-semibold text-slate-900 mb-3">Priority Recommendations</h4>
+                            <div class="space-y-2">
+                                {% for rec in compliance_status.recommendations|slice:":3" %}
+                                <div class="flex items-start p-3 rounded-lg border {% if rec.priority == 'Critical' %}bg-red-50 border-red-200{% elif rec.priority == 'High' %}bg-orange-50 border-orange-200{% else %}bg-yellow-50 border-yellow-200{% endif %}">
+                                    <div class="flex-shrink-0 w-2 h-2 {% if rec.priority == 'Critical' %}bg-red-500{% elif rec.priority == 'High' %}bg-orange-500{% else %}bg-yellow-500{% endif %} rounded-full mt-1.5 mr-3"></div>
+                                    <div class="flex-1">
+                                        <div class="text-xs font-medium {% if rec.priority == 'Critical' %}text-red-900{% elif rec.priority == 'High' %}text-orange-900{% else %}text-yellow-900{% endif %}">
+                                            {{ rec.area|default:"General" }} - {{ rec.priority|default:"Medium" }} Priority
+                                        </div>
+                                        <div class="text-xs {% if rec.priority == 'Critical' %}text-red-700{% elif rec.priority == 'High' %}text-orange-700{% else %}text-yellow-700{% endif %} mt-1">
+                                            {{ rec.action|default:"Review compliance framework" }}
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        <!-- Summary -->
+                        <div class="text-xs text-slate-500 border-t border-slate-200 pt-4">
+                            <div class="flex justify-between items-center">
+                                <span>Last Updated: {{ compliance_status.last_updated|default:"Just now" }}</span>
+                                <span>Report Generated: {{ compliance_status.report_timestamp|default:"Now" }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- System Performance Metrics -->
+            <div class="lg:col-span-1">
+                <div class="bg-white rounded-sm shadow-lg p-6 border border-gray-200">
+                    <div class="flex items-center justify-between mb-4">
+                        <h4 class="text-lg font-semibold text-gray-900">System Performance</h4>
+                        <div class="w-3 h-3 bg-green-500 rounded-full animate-pulse"></div>
+                    </div>
+                    <div class="space-y-4">
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm text-gray-600">CPU Usage</span>
+                            <span class="text-sm font-medium text-green-600">{{ system_performance.cpu_usage_percent|default:0 }}%</span>
+                        </div>
+                        <div class="w-full bg-gray-200 rounded-full h-2">
+                            <div class="bg-green-500 h-2 rounded-full"
+                                 style="width: {{ system_performance.cpu_usage_percent|default:0 }}%"></div>
+                        </div>
+
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm text-gray-600">Memory Usage</span>
+                            <span class="text-sm font-medium text-blue-600">{{ system_performance.memory_usage_percent|default:0 }}%</span>
+                        </div>
+                        <div class="w-full bg-gray-200 rounded-full h-2">
+                            <div class="bg-blue-500 h-2 rounded-full"
+                                 style="width: {{ system_performance.memory_usage_percent|default:0 }}%"></div>
+                        </div>
+
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm text-gray-600">Storage Usage</span>
+                            <span class="text-sm font-medium text-yellow-600">{{ system_performance.storage_usage_percent|default:0 }}%</span>
+                        </div>
+                        <div class="w-full bg-gray-200 rounded-full h-2">
+                            <div class="bg-yellow-500 h-2 rounded-full"
+                                 style="width: {{ system_performance.storage_usage_percent|default:0 }}%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Row: Activity and KPIs -->
+        <div class="grid grid-cols-1  gap-6 mt-6">
+            <div class="bg-white rounded-sm shadow-lg p-6 border border-gray-200">
+                <div class="flex items-center justify-between mb-4">
+                    <h4 class="text-lg font-semibold text-gray-900">Recent Activity</h4>
+                    <a href="{% url 'dashboard:recent-activity' %}" class="text-sm text-blue-600 hover:text-blue-800">View All</a>
+                </div>
+                <div class="space-y-3">
+                    {% if recent_activities %}
+                        <ul class="divide-y divide-gray-200">
+                            {% for activity in recent_activities|slice:":5" %}
+                                <li class="py-3">
+                                    <div class="flex items-center space-x-3">
+                                        <div class="flex-shrink-0">
+                                            {% if activity.icon == 'check-circle' %}
+                                                <svg class="h-5 w-5 text-green-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                                </svg>
+                                            {% elif activity.icon == 'x-circle' %}
+                                                <svg class="h-5 w-5 text-red-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                                </svg>
+                                            {% elif activity.icon == 'clock' %}
+                                                <svg class="h-5 w-5 text-yellow-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                                </svg>
+                                            {% elif activity.icon == 'exclamation-triangle' %}
+                                                <svg class="h-5 w-5 text-orange-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16c-.77.833.192 2.5 1.732 2.5z"></path>
+                                                </svg>
+                                            {% elif activity.icon == 'refresh' %}
+                                                <svg class="h-5 w-5 text-blue-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                                                </svg>
+                                            {% else %}
+                                                <svg class="h-5 w-5 text-gray-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                                </svg>
+                                            {% endif %}
+                                        </div>
+                                        <div class="flex-1 min-w-0">
+                                            <div class="flex items-center justify-between">
+                                                <p class="text-sm font-medium text-gray-900 truncate">
+                                                    {% if activity.url %}
+                                                        <a href="{{ activity.url }}" class="hover:text-indigo-600">{{ activity.description }}</a>
+                                                    {% else %}
+                                                        {{ activity.description }}
+                                                    {% endif %}
+                                                </p>
+                                                <span class="ml-2 px-2 inline-flex text-xs leading-5 font-semibold rounded-full 
+                                                    {% if activity.status == 'COMPLETED' %}bg-green-100 text-green-800
+                                                    {% elif activity.status == 'FAILED' %}bg-red-100 text-red-800
+                                                    {% elif activity.status == 'RUNNING' or activity.status == 'PENDING' %}bg-yellow-100 text-yellow-800
+                                                    {% elif activity.status == 'PASSED' %}bg-green-100 text-green-800
+                                                    {% elif activity.status == 'UPDATED' %}bg-blue-100 text-blue-800
+                                                    {% else %}bg-gray-100 text-gray-800{% endif %}">
+                                                    {{ activity.status }}
+                                                </span>
+                                            </div>
+                                            <div class="mt-1 flex items-center text-xs text-gray-500">
+                                                <span class="truncate">{{ activity.details }}</span>
+                                                <span class="mx-2">•</span>
+                                                {% if activity.user %}
+                                                    <span class="flex-shrink-0">by {{ activity.user.get_full_name|default:activity.user.username }}</span>
+                                                    <span class="mx-2">•</span>
+                                                {% endif %}
+                                                <span class="flex-shrink-0">{{ activity.timestamp|timesince }} ago</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    {% else %}
+                        <div class="text-center py-6">
+                            <svg class="mx-auto h-10 w-10 text-gray-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                            <h3 class="mt-2 text-sm font-medium text-gray-900">No recent activity</h3>
+                            <p class="mt-1 text-xs text-gray-500">Activity will appear here as events occur.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+        {% comment %}lg:grid-cols-2
+        	 <!-- Key Performance Indicators -->
+            <div class="bg-white rounded-sm shadow-lg p-6 border border-gray-200">
+                <div class="flex items-center justify-between mb-4">
+                    <h4 class="text-lg font-semibold text-gray-900">Key Performance Indicators</h4>
+                    <div class="text-sm text-green-600 font-medium">All Systems Operational</div>
+                </div>
+                <div class="space-y-4">
+                    <div class="flex justify-between items-center p-3 bg-green-50 rounded-lg">
+                        <div>
+                            <div class="text-sm font-medium text-green-900">Processing Speed</div>
+                            <div class="text-xs text-green-700">Valuation calculations</div>
+                        </div>
+                        <div class="text-lg font-bold text-green-900">1.2s</div>
+                    </div>
+
+                    <div class="flex justify-between items-center p-3 bg-blue-50 rounded-lg">
+                        <div>
+                            <div class="text-sm font-medium text-blue-900">Data Quality</div>
+                            <div class="text-xs text-blue-700">Overall data integrity</div>
+                        </div>
+                        <div class="text-lg font-bold text-blue-900">95%</div>
+                    </div>
+
+                    <div class="flex justify-between items-center p-3 bg-purple-50 rounded-lg">
+                        <div>
+                            <div class="text-sm font-medium text-purple-900">Uptime</div>
+                            <div class="text-xs text-purple-700">System availability</div>
+                        </div>
+                        <div class="text-lg font-bold text-purple-900">99.9%</div>
+                    </div>
+
+                    <div class="flex justify-between items-center p-3 bg-yellow-50 rounded-lg">
+                        <div>
+                            <div class="text-sm font-medium text-yellow-900">Active Users</div>
+                            <div class="text-xs text-yellow-700">Current sessions</div>
+                        </div>
+                        <div class="text-lg font-bold text-yellow-900">{{ active_users }}</div>
+                    </div>
+                </div>
+            </div>
+        {% endcomment %}
+
+        </div>
+    </div>
+{% endblock %}
+
+{% block scripts %}
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // Debug: Check if Chart.js is loaded
+            console.log('Chart.js loaded:', typeof Chart !== 'undefined');
+            console.log('Portfolio canvas element:', document.getElementById('portfolioChart'));
+            // Common chart options for enterprise styling
+            const commonOptions = {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            usePointStyle: true,
+                            padding: 20,
+                            font: {
+                                size: 12,
+                                family: "'Inter', sans-serif"
+                            }
+                        }
+                    },
+                    tooltip: {
+                        backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                        titleColor: '#fff',
+                        bodyColor: '#fff',
+                        borderColor: 'rgba(255, 255, 255, 0.1)',
+                        borderWidth: 1,
+                        cornerRadius: 8,
+                        displayColors: true
+                    }
+                }
+            };
+
+            // Portfolio Distribution Chart (Enhanced Doughnut)
+            const portfolioCtx = document.getElementById('portfolioChart');
+            if (portfolioCtx) {
+                try {
+                    console.log('Initializing Portfolio Distribution chart...');
+                    
+                    // Get dynamic data from Django context
+                    const portfolioData = JSON.parse('{{ portfolio_distribution_json|escapejs }}');
+                    console.log('Portfolio data:', portfolioData);
+                    
+                    const portfolioChart = new Chart(portfolioCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: portfolioData.labels,
+                        datasets: [{
+                            data: portfolioData.data,
+                            backgroundColor: portfolioData.colors,
+                            borderColor: portfolioData.colors.map(color => color.replace('0.8', '1')),
+                            borderWidth: 2,
+                            hoverOffset: 4
+                        }]
+                    },
+                    options: {
+                        ...commonOptions,
+                        cutout: '60%',
+                        plugins: {
+                            ...commonOptions.plugins,
+                            tooltip: {
+                                ...commonOptions.plugins.tooltip,
+                                callbacks: {
+                                    label: function (context) {
+                                        const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                        const percentage = ((context.parsed * 100) / total).toFixed(1);
+                                        return context.label + ': ' + context.parsed + ' (' + percentage + '%)';
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    });
+                    console.log('Portfolio Distribution chart initialized successfully');
+                } catch (error) {
+                    console.error('Error initializing Portfolio Distribution chart:', error);
+                }
+            } else {
+                console.error('Portfolio chart canvas element not found');
+            }
+
+            // Profitability Analysis Chart (Enhanced Bar)
+            const profitabilityCtx = document.getElementById('profitabilityChart');
+            if (profitabilityCtx) {
+                const profitabilityData = JSON.parse('{{ profitability_chart_json|escapejs }}');
+                new Chart(profitabilityCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: profitabilityData.labels,
+                        datasets: [{
+                            label: 'Profitable',
+                            data: profitabilityData.profitable,
+                            backgroundColor: 'rgba(16, 185, 129, 0.8)',
+                            borderColor: 'rgba(16, 185, 129, 1)',
+                            borderWidth: 1,
+                            borderRadius: 4
+                        }, {
+                            label: 'Marginal',
+                            data: profitabilityData.marginal,
+                            backgroundColor: 'rgba(245, 158, 11, 0.8)',
+                            borderColor: 'rgba(245, 158, 11, 1)',
+                            borderWidth: 1,
+                            borderRadius: 4
+                        }, {
+                            label: 'Loss Making',
+                            data: profitabilityData.loss_making,
+                            backgroundColor: 'rgba(239, 68, 68, 0.8)',
+                            borderColor: 'rgba(239, 68, 68, 1)',
+                            borderWidth: 1,
+                            borderRadius: 4
+                        }]
+                    },
+                    options: {
+                        ...commonOptions,
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                grid: {
+                                    color: 'rgba(0, 0, 0, 0.05)',
+                                    drawBorder: false
+                                },
+                                ticks: {
+                                    font: {
+                                        size: 11,
+                                        family: "'Inter', sans-serif"
+                                    },
+                                    color: '#6B7280'
+                                },
+                                title: {
+                                    display: true,
+                                    text: 'Number of Cohorts',
+                                    font: {
+                                        size: 12,
+                                        family: "'Inter', sans-serif"
+                                    },
+                                    color: '#6B7280'
+                                }
+                            },
+                            x: {
+                                grid: {
+                                    display: false
+                                },
+                                ticks: {
+                                    font: {
+                                        size: 11,
+                                        family: "'Inter', sans-serif"
+                                    },
+                                    color: '#6B7280'
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            // Cash Flow Chart (Enhanced Line)
+            const cashFlowCtx = document.getElementById('cashFlowChart');
+            if (cashFlowCtx) {
+                const cashFlowData = JSON.parse('{{ cash_flow_chart_json|escapejs }}');
+                new Chart(cashFlowCtx, {
+                    type: 'line',
+                    data: {
+                        labels: cashFlowData.labels,
+                        datasets: [{
+                            label: 'Cash Inflows',
+                            data: cashFlowData.inflows,
+                            borderColor: 'rgba(59, 130, 246, 1)',
+                            backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                            borderWidth: 3,
+                            fill: true,
+                            tension: 0.4,
+                            pointBackgroundColor: 'rgba(59, 130, 246, 1)',
+                            pointBorderColor: '#fff',
+                            pointBorderWidth: 2,
+                            pointRadius: 4
+                        }, {
+                            label: 'Cash Outflows',
+                            data: cashFlowData.outflows,
+                            borderColor: 'rgba(239, 68, 68, 1)',
+                            backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                            borderWidth: 3,
+                            fill: true,
+                            tension: 0.4,
+                            pointBackgroundColor: 'rgba(239, 68, 68, 1)',
+                            pointBorderColor: '#fff',
+                            pointBorderWidth: 2,
+                            pointRadius: 4
+                        }]
+                    },
+                    options: {
+                        ...commonOptions,
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                grid: {
+                                    color: 'rgba(0, 0, 0, 0.05)',
+                                    drawBorder: false
+                                },
+                                ticks: {
+                                    font: {
+                                        size: 11,
+                                        family: "'Inter', sans-serif"
+                                    },
+                                    color: '#6B7280',
+                                    callback: function (value) {
+                                        return '$' + (value / 1000000).toFixed(1) + 'M';
+                                    }
+                                },
+                                title: {
+                                    display: true,
+                                    text: 'Amount ($)',
+                                    font: {
+                                        size: 12,
+                                        family: "'Inter', sans-serif"
+                                    },
+                                    color: '#6B7280'
+                                }
+                            },
+                            x: {
+                                grid: {
+                                    display: false
+                                },
+                                ticks: {
+                                    font: {
+                                        size: 11,
+                                        family: "'Inter', sans-serif"
+                                    },
+                                    color: '#6B7280'
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            // Valuation Trends Chart (Enhanced Mixed)
+            const valuationTrendsCtx = document.getElementById('valuationTrendsChart');
+            if (valuationTrendsCtx) {
+                const valuationTrendsData = JSON.parse('{{ valuation_trends_chart_json|escapejs }}');
+                new Chart(valuationTrendsCtx, {
+                    type: 'line',
+                    data: {
+                        labels: valuationTrendsData.labels,
+                        datasets: valuationTrendsData.datasets
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: {
+                                    usePointStyle: true,
+                                    padding: 20,
+                                    font: {
+                                        size: 12,
+                                        family: "'Inter', sans-serif"
+                                    }
+                                }
+                            },
+                            tooltip: {
+                                backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                                titleColor: '#fff',
+                                bodyColor: '#fff',
+                                borderColor: 'rgba(255, 255, 255, 0.1)',
+                                borderWidth: 1,
+                                cornerRadius: 8,
+                                callbacks: {
+                                    label: function (context) {
+                                        if (context.datasetIndex === 2) {
+                                            return context.dataset.label + ': ' + context.parsed.y + '%';
+                                        } else {
+                                            return context.dataset.label + ': $' + (context.parsed.y / 1000000).toFixed(1) + 'M';
+                                        }
+                                    }
+                                }
+                            }
+                        },
+                        scales: {
+                            x: {
+                                grid: {
+                                    display: false
+                                },
+                                ticks: {
+                                    font: {
+                                        size: 11,
+                                        family: "'Inter', sans-serif"
+                                    },
+                                    color: '#6B7280'
+                                }
+                            },
+                            y: {
+                                type: 'linear',
+                                display: true,
+                                position: 'left',
+                                grid: {
+                                    color: 'rgba(0, 0, 0, 0.05)',
+                                    drawBorder: false
+                                },
+                                ticks: {
+                                    font: {
+                                        size: 11,
+                                        family: "'Inter', sans-serif"
+                                    },
+                                    color: '#6B7280',
+                                    callback: function (value) {
+                                        return '$' + (value / 1000000).toFixed(0) + 'M';
+                                    }
+                                },
+                                title: {
+                                    display: true,
+                                    text: 'Amount ($M)',
+                                    font: {
+                                        size: 12,
+                                        family: "'Inter', sans-serif"
+                                    },
+                                    color: '#6B7280'
+                                }
+                            },
+                            y1: {
+                                type: 'linear',
+                                display: true,
+                                position: 'right',
+                                min: 90,
+                                max: 100,
+                                grid: {
+                                    drawOnChartArea: false,
+                                },
+                                ticks: {
+                                    font: {
+                                        size: 11,
+                                        family: "'Inter', sans-serif"
+                                    },
+                                    color: '#6B7280',
+                                    callback: function (value) {
+                                        return value + '%';
+                                    }
+                                },
+                                title: {
+                                    display: true,
+                                    text: 'Quality Score (%)',
+                                    font: {
+                                        size: 12,
+                                        family: "'Inter', sans-serif"
+                                    },
+                                    color: '#6B7280'
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            // Premium Growth Chart (Multi-line)
+            const premiumGrowthCtx = document.getElementById('premiumGrowthChart');
+            if (premiumGrowthCtx) {
+                const premiumGrowthData = JSON.parse('{{ premium_growth_chart_json|escapejs }}');
+                new Chart(premiumGrowthCtx, {
+                    type: 'line',
+                    data: {
+                        labels: premiumGrowthData.labels,
+                        datasets: premiumGrowthData.datasets
+                    },
+                    options: {
+                        ...commonOptions,
+                        scales: {
+                            y: {
+                                beginAtZero: false,
+                                min: 90,
+                                grid: {
+                                    color: 'rgba(0, 0, 0, 0.05)',
+                                    drawBorder: false
+                                },
+                                ticks: {
+                                    font: {
+                                        size: 11,
+                                        family: "'Inter', sans-serif"
+                                    },
+                                    color: '#6B7280',
+                                    callback: function(value) {
+                                        return value + '%';
+                                    }
+                                },
+                                title: {
+                                    display: true,
+                                    text: 'Growth Index (%)',
+                                    font: {
+                                        size: 12,
+                                        family: "'Inter', sans-serif"
+                                    },
+                                    color: '#6B7280'
+                                }
+                            },
+                            x: {
+                                grid: {
+                                    display: false
+                                },
+                                ticks: {
+                                    font: {
+                                        size: 11,
+                                        family: "'Inter', sans-serif"
+                                    },
+                                    color: '#6B7280'
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            // Claims Analysis Chart (Combined Bar and Line)
+            const claimsAnalysisCtx = document.getElementById('claimsAnalysisChart');
+            if (claimsAnalysisCtx) {
+                const claimsAnalysisData = JSON.parse('{{ claims_analysis_chart_json|escapejs }}');
+                new Chart(claimsAnalysisCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: claimsAnalysisData.labels,
+                        datasets: claimsAnalysisData.datasets
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: {
+                                    usePointStyle: true,
+                                    padding: 20,
+                                    font: {
+                                        size: 12,
+                                        family: "'Inter', sans-serif"
+                                    }
+                                }
+                            },
+                            tooltip: {
+                                backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                                titleColor: '#fff',
+                                bodyColor: '#fff',
+                                borderColor: 'rgba(255, 255, 255, 0.1)',
+                                borderWidth: 1,
+                                cornerRadius: 8,
+                                callbacks: {
+                                    label: function(context) {
+                                        if (context.datasetIndex === 0) {
+                                            return context.dataset.label + ': $' + context.parsed.y + 'M';
+                                        } else {
+                                            return context.dataset.label + ': ' + context.parsed.y + '%';
+                                        }
+                                    }
+                                }
+                            }
+                        },
+                        scales: {
+                            x: {
+                                grid: {
+                                    display: false
+                                },
+                                ticks: {
+                                    font: {
+                                        size: 11,
+                                        family: "'Inter', sans-serif"
+                                    },
+                                    color: '#6B7280'
+                                }
+                            },
+                            y: {
+                                type: 'linear',
+                                display: true,
+                                position: 'left',
+                                beginAtZero: true,
+                                grid: {
+                                    color: 'rgba(0, 0, 0, 0.05)',
+                                    drawBorder: false
+                                },
+                                ticks: {
+                                    font: {
+                                        size: 11,
+                                        family: "'Inter', sans-serif"
+                                    },
+                                    color: '#6B7280',
+                                    callback: function(value) {
+                                        return '$' + value + 'M';
+                                    }
+                                },
+                                title: {
+                                    display: true,
+                                    text: 'Claims Paid ($M)',
+                                    font: {
+                                        size: 12,
+                                        family: "'Inter', sans-serif"
+                                    },
+                                    color: '#6B7280'
+                                }
+                            },
+                            y1: {
+                                type: 'linear',
+                                display: true,
+                                position: 'right',
+                                min: 60,
+                                max: 80,
+                                grid: {
+                                    drawOnChartArea: false
+                                },
+                                ticks: {
+                                    font: {
+                                        size: 11,
+                                        family: "'Inter', sans-serif"
+                                    },
+                                    color: '#6B7280',
+                                    callback: function(value) {
+                                        return value + '%';
+                                    }
+                                },
+                                title: {
+                                    display: true,
+                                    text: 'Claims Ratio (%)',
+                                    font: {
+                                        size: 12,
+                                        family: "'Inter', sans-serif"
+                                    },
+                                    color: '#6B7280'
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            // Performance Gauge Chart (Doughnut with center text)
+            const performanceGaugeCtx = document.getElementById('performanceGaugeChart');
+            if (performanceGaugeCtx) {
+                const performanceGaugeData = JSON.parse('{{ performance_gauge_json|escapejs }}');
+                const performanceScore = performanceGaugeData.score ?? 0;
+                new Chart(performanceGaugeCtx, {
+                    type: 'doughnut',
+                    data: {
+                        datasets: [{
+                            data: [performanceScore, 100 - performanceScore],
+                            backgroundColor: [
+                                performanceScore >= 90 ? 'rgba(16, 185, 129, 0.8)' : 
+                                performanceScore >= 70 ? 'rgba(245, 158, 11, 0.8)' : 'rgba(239, 68, 68, 0.8)',
+                                'rgba(229, 231, 235, 0.3)'
+                            ],
+                            borderColor: [
+                                performanceScore >= 90 ? 'rgba(16, 185, 129, 1)' : 
+                                performanceScore >= 70 ? 'rgba(245, 158, 11, 1)' : 'rgba(239, 68, 68, 1)',
+                                'rgba(229, 231, 235, 0.5)'
+                            ],
+                            borderWidth: 2,
+                            cutout: '75%'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                display: false
+                            },
+                            tooltip: {
+                                enabled: false
+                            }
+                        },
+                        elements: {
+                            arc: {
+                                borderWidth: 0
+                            }
+                        }
+                    },
+                    plugins: [{
+                        beforeDraw: function(chart) {
+                            const width = chart.width,
+                                  height = chart.height,
+                                  ctx = chart.ctx;
+                            
+                            ctx.restore();
+                            const fontSize = (height / 114).toFixed(2);
+                            ctx.font = fontSize + "em Inter, sans-serif";
+                            ctx.textBaseline = "middle";
+                            
+                            const text = performanceScore + "%",
+                                  textX = Math.round((width - ctx.measureText(text).width) / 2),
+                                  textY = height / 2;
+                            
+                            ctx.fillStyle = '#1F2937';
+                            ctx.fillText(text, textX, textY);
+                            
+                            // Add label
+                            ctx.font = (fontSize * 0.4) + "em Inter, sans-serif";
+                            const labelText = "Performance Score";
+                            const labelX = Math.round((width - ctx.measureText(labelText).width) / 2);
+                            const labelY = height / 2 + 20;
+                            ctx.fillStyle = '#6B7280';
+                            ctx.fillText(labelText, labelX, labelY);
+                            
+                            ctx.save();
+                        }
+                    }]
+                });
+            }
+
+
+
+            // Add smooth animations and interactions
+            Chart.defaults.animation.duration = 1000;
+            Chart.defaults.animation.easing = 'easeInOutQuart';
+
+            // Add real-time data update simulation
+            setInterval(function () {
+                // Update status indicators with pulse animation
+                const indicators = document.querySelectorAll('.status-indicator.online');
+                indicators.forEach(indicator => {
+                    indicator.style.animation = 'pulse 2s infinite';
+                });
+            }, 5000);
+
+            // Add hover effects for metric cards
+            const metricCards = document.querySelectorAll('.metric-card');
+            metricCards.forEach(card => {
+                card.addEventListener('mouseenter', function () {
+                    this.style.transform = 'translateY(-2px)';
+                    this.style.boxShadow = '0 10px 25px rgba(0, 0, 0, 0.1)';
+                });
+
+                card.addEventListener('mouseleave', function () {
+                    this.style.transform = 'translateY(0)';
+                    this.style.boxShadow = '';
+                });
+            });
+        });
+
+        // Add CSS animations
+        const style = document.createElement('style');
+        style.textContent = `
+    @keyframes pulse {
+        0% { opacity: 1; }
+        50% { opacity: 0.5; }
+        100% { opacity: 1; }
+    }
+    
+    .chart-container {
+        position: relative;
+        height: 320px;
+        width: 100%;
+    }
+    
+    .chart-container canvas {
+        border-radius: 8px;
+    }
+    
+    .metric-card {
+        transition: all 0.3s ease;
+    }
+    
+    .enterprise-button:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+`;
+        document.head.appendChild(style);
+    </script>
+{% endblock %}

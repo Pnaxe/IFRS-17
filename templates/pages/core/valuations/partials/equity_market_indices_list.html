@@ -1,0 +1,215 @@
+{% load mathfilters %}
+{% if equity_market_indices %}
+    <div class="overflow-x-auto relative flex-grow">
+        <table class="min-w-full divide-y divide-gray-200">
+            <thead class="bg-gray-50 sticky top-0">
+            <tr>
+                <th>
+                    Actions
+                </th>
+                <th>
+                    Code
+                </th>
+                <th>
+                    Name
+                </th>
+                <th>
+                    Exchange
+                </th>
+                <th>
+                    Currency
+                </th>
+                <th>
+                    Index Type
+                </th>
+                <th>
+                    Current Value
+                </th>
+            </tr>
+            </thead>
+            <tbody class="bg-white divide-y divide-gray-200">
+            {% for equity_index in equity_market_indices %}
+                <tr>
+                    <td>
+                        <button class="text-indigo-600 cursor-pointer inline-flex font-bold items-center gap-2  hover:text-indigo-900 mr-3"
+                                hx-get="{% url 'enterprise_valuations:equity-market-index-update' equity_index.id %}"
+                                hx-target="#equity-market-index-modal-content"
+                                hx-indicator="#form-indicator"
+                                hx-swap="innerHTML"
+                                onclick="modal.show()">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                                 class="bi bi-pencil-square" viewBox="0 0 16 16">
+                                <path d="M15.502 1.94a.5.5 0 0 1 0 .706L14.459 3.69l-2-2L13.502.646a.5.5 0 0 1 .707 0l1.293 1.293zm-1.75 2.456-2-2L4.939 9.21a.5.5 0 0 0-.121.196l-.805 2.414a.25.25 0 0 0 .316.316l2.414-.805a.5.5 0 0 0 .196-.12l6.813-6.814z"></path>
+                                <path fill-rule="evenodd"
+                                      d="M1 13.5A1.5 1.5 0 0 0 2.5 15h11a1.5 1.5 0 0 0 1.5-1.5v-6a.5.5 0 0 0-1 0v6a.5.5 0 0 1-.5.5h-11a.5.5 0 0 1-.5-.5v-11a.5.5 0 0 1 .5-.5H9a.5.5 0 0 0 0-1H2.5A1.5 1.5 0 0 0 1 2.5z"></path>
+                            </svg>
+                            Edit
+                        </button>
+                        <a href="{% url 'enterprise_valuations:equity-market-index-detail' equity_index.id %}"
+                           class="text-indigo-600 cursor-pointer inline-flex font-bold items-center gap-2  hover:text-indigo-900">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                                 class="bi bi-box-arrow-up-right" viewBox="0 0 16 16">
+                                <path fill-rule="evenodd"
+                                      d="M8.636 3.5a.5.5 0 0 0-.5-.5H1.5A1.5 1.5 0 0 0 0 4.5v10A1.5 1.5 0 0 0 1.5 16h10a1.5 1.5 0 0 0 1.5-1.5V7.864a.5.5 0 0 0-1 0V14.5a.5.5 0 0 1-.5.5h-10a.5.5 0 0 1-.5-.5v-10a.5.5 0 0 1 .5-.5h6.636a.5.5 0 0 0 .5-.5"></path>
+                                <path fill-rule="evenodd"
+                                      d="M16 .5a.5.5 0 0 0-.5-.5h-5a.5.5 0 0 0 0 1h3.793L6.146 9.146a.5.5 0 1 0 .708.708L15 1.707V5.5a.5.5 0 0 0 1 0z"></path>
+                            </svg>
+                            View
+                        </a>
+                    </td>
+
+                    <td>
+                        <div class="flex items-center">
+                            <div class="text-sm font-medium text-gray-900">
+                                <a href="{% url 'enterprise_valuations:equity-market-index-detail' equity_index.id %}"
+                                   class="text-indigo-600 hover:text-indigo-700 font-semibold hover:font-bold">
+                                    {{ equity_index.code | upper }}
+                                </a>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="text-sm text-gray-900">
+                            {{ equity_index.name | upper }}
+                        </div>
+                    </td>
+                    <td>
+                        <div class="text-sm text-gray-900">
+                            {{ equity_index.exchange }}
+                        </div>
+                    </td>
+                    <td>
+                        <div class="text-sm text-gray-900">
+                            {{ equity_index.currency }}
+                        </div>
+                    </td>
+                    <td>
+                        {{ equity_index.get_index_type_display | upper }}
+                    </td>
+                    <td>
+                        <div class="text-sm text-gray-900">
+                            {% if equity_index.current_value %}
+                                {{ equity_index.current_value|floatformat:2 }}
+                            {% else %}
+                                <span class="text-gray-400">-</span>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+            {% endfor %}
+            {% with empty_rows=equity_market_indices.count|sub:40 %}
+                {% if empty_rows > 0 %}
+                    {% for i in "x"|rjust:empty_rows %}
+                        <tr>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">&nbsp;</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">&nbsp;</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">&nbsp;</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">&nbsp;</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">&nbsp;</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">&nbsp;</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">&nbsp;</td>
+                        </tr>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+            </tbody>
+        </table>
+    </div>
+    <div class="bg-white px-4 py-3 flex items-center justify-between border-t border-gray-200 sm:px-6">
+        <div class="flex-1 flex justify-between sm:hidden">
+            {% if equity_market_indices.has_previous %}
+                <a href="?page={{ equity_market_indices.previous_page_number }}"
+                   class="relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50">
+                    Previous
+                </a>
+            {% endif %}
+            {% if equity_market_indices.has_next %}
+                <a href="?page={{ equity_market_indices.next_page_number }}"
+                   class="ml-3 relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50">
+                    Next
+                </a>
+            {% endif %}
+        </div>
+        <div class="hidden sm:flex-1 sm:flex sm:items-center sm:justify-between">
+            <div>
+                <p class="text-sm text-gray-700">
+                    Showing
+                    <span class="font-medium">{{ equity_market_indices.start_index }}</span>
+                    to
+                    <span class="font-medium">{{ equity_market_indices.end_index }}</span>
+                    of
+                    <span class="font-medium">{{ equity_market_indices.paginator.count }}</span>
+                    results
+                </p>
+            </div>
+            <div>
+                <nav class="relative z-0 inline-flex rounded-md shadow-sm -space-x-px" aria-label="Pagination"
+                     hx-target="this"
+                     hx-swap="outerHTML"
+                     hx-get="{% url 'enterprise_valuations:equity-market-indices-list' %}">
+                    {% if equity_market_indices.has_previous %}
+                        <a href="?page={{ equity_market_indices.previous_page_number }}"
+                           class="relative inline-flex items-center px-2 py-2 rounded-l-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50">
+                            <span class="sr-only">Previous</span>
+                            <svg class="h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                                <path fill-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" clip-rule="evenodd" />
+                            </svg>
+                        </a>
+                    {% endif %}
+                    {% for num in equity_market_indices.paginator.page_range %}
+                        {% if equity_market_indices.number == num %}
+                            <span class="relative inline-flex items-center px-4 py-2 border border-gray-300 bg-indigo-50 text-sm font-medium text-indigo-600">
+                                {{ num }}
+                            </span>
+                        {% else %}
+                            <a href="?page={{ num }}"
+                               class="relative inline-flex items-center px-4 py-2 border border-gray-300 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50">
+                                {{ num }}
+                            </a>
+                        {% endif %}
+                    {% endfor %}
+                    {% if equity_market_indices.has_next %}
+                        <a href="?page={{ equity_market_indices.next_page_number }}"
+                           class="relative inline-flex items-center px-2 py-2 rounded-r-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50">
+                            <span class="sr-only">Next</span>
+                            <svg class="h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                                <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd" />
+                            </svg>
+                        </a>
+                    {% endif %}
+                </nav>
+            </div>
+        </div>
+    </div>
+{% else %}
+    <div class="text-center py-12">
+        <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+             aria-hidden="true">
+            <path vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M9 13h6m-3-3v6m-9 1V7a2 2 0 012-2h6l2 2h6a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>
+        </svg>
+        <h3 class="mt-2 text-sm font-medium text-gray-900">No equity market indices</h3>
+        <p class="mt-1 text-sm text-gray-500">Get started by creating a new equity market index.</p>
+        <div class="mt-6">
+            <button type="button"
+                    class="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                    hx-get="{% url 'enterprise_valuations:equity-market-index-create' %}"
+                    hx-target="#equity-market-index-modal-content"
+                    hx-indicator="#form-indicator"
+                    hx-swap="innerHTML"
+                    onclick="modal.show()">
+                <svg class="-ml-1 mr-2 h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"
+                     fill="currentColor" aria-hidden="true">
+                    <path fill-rule="evenodd"
+                          d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z"
+                          clip-rule="evenodd"/>
+                </svg>
+                New Equity Market Index
+            </button>
+        </div>
+    </div>
+{% endif %}
+
+<script>
+   initFlowbite()
+</script>

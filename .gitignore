@@ -1,0 +1,24 @@
+.env
+**/**.sqlite3
+.venv/
+media
+**/node_modules
+staticfiles
+**/**.log
+.idea/
+
+**/**.py~
+**/**.html~
+**/__pycache__/
+data_import/
+ifrs17.log
+sample_data/
+
+.mediafiles/
+docs/
+
+scripts/
+
+# Django migrations
+**/migrations/**
+!**/migrations/__init__.py

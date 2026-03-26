@@ -1,0 +1,162 @@
+{% load mathfilters %}
+{% if cohort_groups %}
+    <div class="overflow-x-auto relative flex-grow">
+        <table class="min-w-full divide-y divide-gray-200">
+            <thead class="bg-gray-50 sticky top-0">
+            <tr>
+                <th scope="col">
+                    Actions
+                </th>
+                <th scope="col">
+                    Code
+                </th>
+                <th scope="col">
+                    Name
+                </th>
+                <th scope="col">
+                    Portfolio
+                </th>
+                <th scope="col">
+                    Issue Year
+                </th>
+                <th scope="col">
+                    Profitability Group
+                </th>
+                <th scope="col">
+                    Valuation Status
+                </th>
+                <th scope="col">
+                    Created Date
+                </th>
+                <th scope="col">
+                    Contracts Count
+                </th>
+            </tr>
+            </thead>
+            <tbody class="bg-white divide-y divide-gray-200">
+            {% for cohort_group in cohort_groups %}
+                <tr>
+                    <td>
+                        <button class="text-indigo-600 cursor-pointer inline-flex font-semibold items-center gap-2  hover:text-indigo-900 mr-3"
+                                hx-get="{% url 'data_management:cohort_groups_update' cohort_group.id %}"
+                                hx-target="#cohort-group-modal-content"
+                                hx-indicator="#form-indicator"
+                                hx-swap="innerHTML"
+                                onclick="modal.show()">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                                 class="bi bi-pencil-square" viewBox="0 0 16 16">
+                                <path d="M15.502 1.94a.5.5 0 0 1 0 .706L14.459 3.69l-2-2L13.502.646a.5.5 0 0 1 .707 0l1.293 1.293zm-1.75 2.456-2-2L4.939 9.21a.5.5 0 0 0-.121.196l-.805 2.414a.25.25 0 0 0 .316.316l2.414-.805a.5.5 0 0 0 .196-.12l6.813-6.814z"></path>
+                                <path fill-rule="evenodd"
+                                      d="M1 13.5A1.5 1.5 0 0 0 2.5 15h11a1.5 1.5 0 0 0 1.5-1.5v-6a.5.5 0 0 0-1 0v6a.5.5 0 0 1-.5.5h-11a.5.5 0 0 1-.5-.5v-11a.5.5 0 0 1 .5-.5H9a.5.5 0 0 0 0-1H2.5A1.5 1.5 0 0 0 1 2.5z"></path>
+                            </svg>
+                            Edit
+                        </button>
+                        <a href="{% url 'data_management:cohort_groups_detail' cohort_group.id %}"
+                           class="text-indigo-600 cursor-pointer inline-flex font-semibold items-center gap-2  hover:text-indigo-900">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                                 class="bi bi-box-arrow-up-right" viewBox="0 0 16 16">
+                                <path fill-rule="evenodd"
+                                      d="M8.636 3.5a.5.5 0 0 0-.5-.5H1.5A1.5 1.5 0 0 0 0 4.5v10A1.5 1.5 0 0 0 1.5 16h10a1.5 1.5 0 0 0 1.5-1.5V7.864a.5.5 0 0 0-1 0V14.5a.5.5 0 0 1-.5.5h-10a.5.5 0 0 1-.5-.5v-10a.5.5 0 0 1 .5-.5h6.636a.5.5 0 0 0 .5-.5"></path>
+                                <path fill-rule="evenodd"
+                                      d="M16 .5a.5.5 0 0 0-.5-.5h-5a.5.5 0 0 0 0 1h3.793L6.146 9.146a.5.5 0 1 0 .708.708L15 1.707V5.5a.5.5 0 0 0 1 0z"></path>
+                            </svg>
+                            View
+                        </a>
+                    </td>
+                    <td>
+                        <div class="flex items-center">
+                            <div class="text-sm font-medium text-gray-900">
+                                <a href="{% url 'data_management:cohort_groups_detail' cohort_group.id %}"
+                                   class="text-indigo-600 cursor-pointer inline-flex font-semibold items-center gap-2  hover:text-indigo-900">
+                                    {{ cohort_group.code | upper }}
+                                </a>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="text-sm text-gray-900">
+                            {{ cohort_group.name | upper }}
+                        </div>
+                    </td>
+                    <td>
+                        <div class="text-sm font-medium text-gray-900">
+                            <a href="{% url 'data_management:portfolios_detail' cohort_group.portfolio.id %}"
+                               class="text-indigo-600 cursor-pointer inline-flex font-semibold items-center gap-2  hover:text-indigo-900">
+                                {{ cohort_group.portfolio.name|default:"N/A" | upper }}
+                            </a>
+                        </div>
+                    </td>
+                    <td>
+                        {{ cohort_group.issue_year }}
+                    </td>
+                    <td>
+                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full 
+                            {% if cohort_group.profitability_group == 'PROFITABLE' %}
+                                bg-green-100 text-green-800
+                            {% elif cohort_group.profitability_group == 'ONEROUS' %}
+                                bg-red-100 text-red-800
+                            {% elif cohort_group.profitability_group == 'PAA_ELIGIBLE' %}
+                                bg-blue-100 text-blue-800
+                            {% else %}
+                                bg-gray-100 text-gray-800
+                            {% endif %}">
+                            {{ cohort_group.get_profitability_group_display|default:"N/A" }}
+                        </span>
+                    </td>
+                    <td>
+                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full 
+                            {% if cohort_group.valuation_status == 'COMPLETED' %}
+                                bg-green-100 text-green-800
+                            {% elif cohort_group.valuation_status == 'IN_PROGRESS' %}
+                                bg-yellow-100 text-yellow-800
+                            {% elif cohort_group.valuation_status == 'PENDING' %}
+                                bg-gray-100 text-gray-800
+                            {% elif cohort_group.valuation_status == 'FAILED' %}
+                                bg-red-100 text-red-800
+                            {% else %}
+                                bg-gray-100 text-gray-800
+                            {% endif %}">
+                            {{ cohort_group.get_valuation_status_display|default:"N/A" }}
+                        </span>
+                    </td>
+                    <td class="text-end">
+                        {{ cohort_group.created_at|date:"d M, Y" }}
+                    </td>
+                    <td class="text-end">
+                        {{ cohort_group.total_contracts | default:0 }}
+                    </td>
+                </tr>
+            {% endfor %}
+            {% if object_list.count < 40 %}
+                {% include 'components/empty_rows.html' with empty_cols=9 empty_rows=30|sub:object_list.count %}
+            {% endif %}
+            </tbody>
+        </table>
+    </div>
+{% else %}
+    <div class="py-12 text-center text-gray-500">
+        <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+             aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
+        </svg>
+        <h3 class="mt-2 text-sm font-medium text-gray-900">No cohort groups found.</h3>
+        <p class="mt-1 text-sm text-gray-500">Get started by creating a new cohort group.</p>
+        <div class="mt-6">
+            <button type="button" onclick="handleShow()"
+                    class="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                <svg class="-ml-1 mr-2 h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"
+                     fill="currentColor" aria-hidden="true">
+                    <path fill-rule="evenodd"
+                          d="M10 3a1 1 0 00-1 1v5H4a1 1 0 100 2h5v5a1 1 0 102 0v-5h5a1 1 0 100-2h-5V4a1 1 0 00-1-1z"
+                          clip-rule="evenodd"></path>
+                </svg>
+                New Cohort Group
+            </button>
+        </div>
+    </div>
+{% endif %}
+
+<!-- Pagination -->
+{% include "components/pagination.html" with overlay_loading_spinner="#overlay-loading-spinner" page_obj=page_obj paginator=paginator htmx_target="#cohort-groups-list-container" htmx_url="data_management:cohort_groups_list" %}
+{% include "components/overlay-loading-spinner.html" %}

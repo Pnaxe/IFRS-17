@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IFRS 17 Compliance Enhancement Plan</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+            background-color: #f5f7fa;
+            color: #333;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding-bottom: 20px;
+            border-bottom: 3px solid #2c5aa0;
+        }
+        .header h1 {
+            color: #2c5aa0;
+            margin: 0;
+            font-size: 2.5em;
+        }
+        .header .subtitle {
+            color: #666;
+            font-size: 1.2em;
+            margin-top: 10px;
+        }
+        .compliance-status {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+        .status-card {
+            padding: 25px;
+            border-radius: 8px;
+            border-left: 5px solid;
+        }
+        .current-status {
+            background: #fff3cd;
+            border-left-color: #ffc107;
+        }
+        .target-status {
+            background: #d1edff;
+            border-left-color: #0066cc;
+        }
+        .status-percentage {
+            font-size: 3em;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+        .current-status .status-percentage {
+            color: #856404;
+        }
+        .target-status .status-percentage {
+            color: #0066cc;
+        }
+        .section {
+            margin-bottom: 40px;
+        }
+        .section h2 {
+            color: #2c5aa0;
+            border-bottom: 2px solid #e9ecef;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+        .gap-analysis {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .gap-item {
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid #dee2e6;
+        }
+        .gap-critical {
+            background: #f8d7da;
+            border-color: #dc3545;
+        }
+        .gap-high {
+            background: #fff3cd;
+            border-color: #ffc107;
+        }
+        .gap-medium {
+            background: #d1ecf1;
+            border-color: #17a2b8;
+        }
+        .gap-title {
+            font-weight: bold;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+        .gap-critical .gap-title {
+            color: #721c24;
+        }
+        .gap-high .gap-title {
+            color: #856404;
+        }
+        .gap-medium .gap-title {
+            color: #0c5460;
+        }
+        .implementation-roadmap {
+            margin-bottom: 40px;
+        }
+        .phase {
+            margin-bottom: 30px;
+            padding: 25px;
+            border-radius: 8px;
+            border-left: 5px solid;
+        }
+        .phase-1 {
+            background: #e7f3ff;
+            border-left-color: #0066cc;
+        }
+        .phase-2 {
+            background: #f0f9ff;
+            border-left-color: #0891b2;
+        }
+        .phase-3 {
+            background: #ecfdf5;
+            border-left-color: #059669;
+        }
+        .phase-4 {
+            background: #fef3c7;
+            border-left-color: #d97706;
+        }
+        .phase h3 {
+            margin-top: 0;
+            color: #1f2937;
+        }
+        .deliverables {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+        .deliverable {
+            padding: 15px;
+            background: rgba(255,255,255,0.7);
+            border-radius: 6px;
+            border: 1px solid rgba(0,0,0,0.1);
+        }
+        .code-enhancement {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border-left: 4px solid #28a745;
+        }
+        .code-enhancement h4 {
+            color: #155724;
+            margin-top: 0;
+        }
+        .file-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+        .file-item {
+            padding: 15px;
+            background: white;
+            border-radius: 6px;
+            border: 1px solid #dee2e6;
+        }
+        .file-name {
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+            color: #0066cc;
+            margin-bottom: 8px;
+        }
+        .file-description {
+            font-size: 0.9em;
+            color: #666;
+        }
+        .priority-high {
+            background: #dc3545;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.8em;
+            font-weight: bold;
+        }
+        .priority-medium {
+            background: #ffc107;
+            color: #212529;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.8em;
+            font-weight: bold;
+        }
+        .priority-low {
+            background: #28a745;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.8em;
+            font-weight: bold;
+        }
+        .timeline {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        .timeline h4 {
+            color: #495057;
+            margin-top: 0;
+        }
+        .milestone {
+            display: flex;
+            align-items: center;
+            margin: 10px 0;
+            padding: 10px;
+            background: white;
+            border-radius: 6px;
+            border-left: 4px solid #007bff;
+        }
+        .milestone-date {
+            font-weight: bold;
+            color: #007bff;
+            margin-right: 15px;
+            min-width: 100px;
+        }
+        .compliance-checklist {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        .checklist-item {
+            display: flex;
+            align-items: center;
+            margin: 10px 0;
+            padding: 10px;
+            background: white;
+            border-radius: 6px;
+        }
+        .checklist-status {
+            margin-right: 15px;
+            font-size: 1.2em;
+        }
+        .status-complete {
+            color: #28a745;
+        }
+        .status-pending {
+            color: #dc3545;
+        }
+        .next-steps {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 10px;
+            margin-top: 40px;
+        }
+        .next-steps h3 {
+            margin-top: 0;
+            color: white;
+        }
+        .action-item {
+            background: rgba(255,255,255,0.1);
+            padding: 15px;
+            border-radius: 6px;
+            margin: 10px 0;
+            border-left: 4px solid rgba(255,255,255,0.5);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>IFRS 17 Compliance Enhancement Plan</h1>
+            <div class="subtitle">Comprehensive Roadmap to Full IFRS 17 Compliance</div>
+            <div class="subtitle">Based on Analysis of Current Calculation Engine</div>
+        </div>
+
+        <div class="compliance-status">
+            <div class="status-card current-status">
+                <h3>Current Compliance Level</h3>
+                <div class="status-percentage">40%</div>
+                <p>Basic IFRS 17 framework implemented with significant gaps in critical areas</p>
+            </div>
+            <div class="status-card target-status">
+                <h3>Target Compliance Level</h3>
+                <div class="status-percentage">100%</div>
+                <p>Full IFRS 17 compliance with all requirements implemented and validated</p>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>🔍 Current Implementation Analysis</h2>
+            <div class="code-enhancement">
+                <h4>Existing Calculation Engine Strengths</h4>
+                <p>Analysis of <code>/enterprise_valuations/calculation_engine/engine.py</code> reveals:</p>
+                <ul>
+                    <li>✅ Solid foundation with cash flow projection framework</li>
+                    <li>✅ Present value calculations implemented</li>
+                    <li>✅ Basic CSM structure for GMM, PAA, and VFA</li>
+                    <li>✅ Risk adjustment concept framework</li>
+                    <li>✅ Onerous contract identification logic</li>
+                    <li>✅ Parallel processing capabilities</li>
+                    <li>✅ Error handling and audit trail</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>⚠️ Critical Compliance Gaps Analysis</h2>
+            <div class="gap-analysis">
+                <div class="gap-item gap-critical">
+                    <div class="gap-title">Cash Flow Boundary Determination</div>
+                    <p><strong>IFRS 17.34 Non-Compliance:</strong> Current engine lacks proper boundary assessment logic. Missing substantive rights evaluation and premium payment obligations analysis.</p>
+                    <p><strong>Impact:</strong> Incorrect cash flow inclusion leading to misstated liabilities</p>
+                </div>
+
+                <div class="gap-item gap-critical">
+                    <div class="gap-title">Measurement Model Eligibility</div>
+                    <p><strong>IFRS 17.53 & 17.71 Non-Compliance:</strong> No automated PAA/VFA eligibility assessment. Models assigned without proper criteria validation.</p>
+                    <p><strong>Impact:</strong> Inappropriate measurement model usage</p>
+                </div>
+
+                <div class="gap-item gap-critical">
+                    <div class="gap-title">Discount Rate Methodology</div>
+                    <p><strong>IFRS 17.36 Non-Compliance:</strong> Simple interpolation used instead of bottom-up approach. Missing liquidity premium and currency-specific adjustments.</p>
+                    <p><strong>Impact:</strong> Incorrect present value calculations</p>
+                </div>
+
+                <div class="gap-item gap-high">
+                    <div class="gap-title">Risk Adjustment Calculation</div>
+                    <p><strong>IFRS 17.37 Non-Compliance:</strong> Basic factor-based approach instead of confidence level or cost of capital methods.</p>
+                    <p><strong>Impact:</strong> Inaccurate risk adjustment amounts</p>
+                </div>
+
+                <div class="gap-item gap-high">
+                    <div class="gap-title">Contract Modifications</div>
+                    <p><strong>IFRS 17.72-77 Missing:</strong> No contract modification handling. Missing derecognition assessment and CSM adjustment logic.</p>
+                    <p><strong>Impact:</strong> Cannot handle contract changes</p>
+                </div>
+
+                <div class="gap-item gap-high">
+                    <div class="gap-title">Estimate Changes Processing</div>
+                    <p><strong>IFRS 17.40-52 Missing:</strong> No systematic estimate change attribution between CSM and P&L.</p>
+                    <p><strong>Impact:</strong> Incorrect financial statement impact</p>
+                </div>
+
+                <div class="gap-item gap-medium">
+                    <div class="gap-title">Annual Cohort Grouping</div>
+                    <p><strong>IFRS 17.22 Partial:</strong> Basic cohort structure exists but lacks annual cohort enforcement and onerous/non-onerous separation.</p>
+                    <p><strong>Impact:</strong> Potential cohort mixing violations</p>
+                </div>
+
+                <div class="gap-item gap-medium">
+                    <div class="gap-title">Transition Requirements</div>
+                    <p><strong>IFRS 17.C1-C33 Missing:</strong> No transition method implementation for first-time adoption.</p>
+                    <p><strong>Impact:</strong> Cannot support IFRS 17 transition</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>🚀 Implementation Roadmap</h2>
+            <div class="implementation-roadmap">
+                <div class="phase phase-1">
+                    <h3>Phase 1: Foundation Enhancement (Weeks 1-4) <span class="priority-high">CRITICAL</span></h3>
+                    <p><strong>Objective:</strong> Implement core IFRS 17 compliance components</p>
+                    <div class="deliverables">
+                        <div class="deliverable">
+                            <strong>Cash Flow Boundary Engine</strong>
+                            <p>IFRS 17.34 compliant boundary determination with substantive rights assessment</p>
+                        </div>
+                        <div class="deliverable">
+                            <strong>Measurement Model Classifier</strong>
+                            <p>Automated PAA/VFA eligibility assessment per IFRS 17.53 & 17.71</p>
+                        </div>
+                        <div class="deliverable">
+                            <strong>Enhanced Engine Integration</strong>
+                            <p>Integrate new components into existing calculation engine</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="phase phase-2">
+                    <h3>Phase 2: Core Calculations (Weeks 5-8) <span class="priority-high">CRITICAL</span></h3>
+                    <p><strong>Objective:</strong> Enhance discount rate and risk adjustment methodologies</p>
+                    <div class="deliverables">
+                        <div class="deliverable">
+                            <strong>Discount Rate Engine</strong>
+                            <p>IFRS 17.36 compliant bottom-up approach with liquidity adjustments</p>
+                        </div>
+                        <div class="deliverable">
+                            <strong>Risk Adjustment Engine</strong>
+                            <p>IFRS 17.37 compliant confidence level and cost of capital methods</p>
+                        </div>
+                        <div class="deliverable">
+                            <strong>Calculation Engine Refactor</strong>
+                            <p>Update existing engine to use new methodologies</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="phase phase-3">
+                    <h3>Phase 3: Advanced Features (Weeks 9-12) <span class="priority-medium">HIGH</span></h3>
+                    <p><strong>Objective:</strong> Implement contract modifications and estimate changes</p>
+                    <div class="deliverables">
+                        <div class="deliverable">
+                            <strong>Contract Modifications Engine</strong>
+                            <p>IFRS 17.72-77 compliant modification handling and derecognition</p>
+                        </div>
+                        <div class="deliverable">
+                            <strong>Estimate Changes Processor</strong>
+                            <p>IFRS 17.40-52 compliant change attribution and accounting</p>
+                        </div>
+                        <div class="deliverable">
+                            <strong>Enhanced CSM Calculations</strong>
+                            <p>Updated CSM logic for modifications and estimate changes</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="phase phase-4">
+                    <h3>Phase 4: Compliance & Transition (Weeks 13-16) <span class="priority-medium">MEDIUM</span></h3>
+                    <p><strong>Objective:</strong> Complete compliance framework and transition support</p>
+                    <div class="deliverables">
+                        <div class="deliverable">
+                            <strong>Annual Cohort Enforcer</strong>
+                            <p>IFRS 17.22 compliant cohort grouping and validation</p>
+                        </div>
+                        <div class="deliverable">
+                            <strong>Transition Engine</strong>
+                            <p>IFRS 17.C1-C33 transition methods implementation</p>
+                        </div>
+                        <div class="deliverable">
+                            <strong>Compliance Validation</strong>
+                            <p>Comprehensive testing and validation framework</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>💻 Required Code Enhancements</h2>
+            <div class="code-enhancement">
+                <h4>New Modules to Create</h4>
+                <div class="file-list">
+                    <div class="file-item">
+                        <div class="file-name">cash_flow_boundary_engine.py</div>
+                        <div class="file-description">✅ COMPLETED - IFRS 17.34 compliant boundary determination with substantive rights assessment</div>
+                    </div>
+                    <div class="file-item">
+                        <div class="file-name">measurement_model_classifier.py</div>
+                        <div class="file-description">✅ COMPLETED - Automated PAA/VFA eligibility assessment per IFRS 17.53 & 17.71</div>
+                    </div>
+                    <div class="file-item">
+                        <div class="file-name">discount_rate_engine.py</div>
+                        <div class="file-description">✅ COMPLETED - IFRS 17.36 compliant bottom-up discount rate methodology</div>
+                    </div>
+                    <div class="file-item">
+                        <div class="file-name">risk_adjustment_engine.py</div>
+                        <div class="file-description">✅ COMPLETED - IFRS 17.37 compliant confidence level and cost of capital methods</div>
+                    </div>
+                    <div class="file-item">
+                        <div class="file-name">contract_modifications_engine.py</div>
+                        <div class="file-description">✅ COMPLETED - IFRS 17.72-77 compliant contract modification handling</div>
+                    </div>
+                    <div class="file-item">
+                        <div class="file-name">estimate_changes_processor.py</div>
+                        <div class="file-description">🔄 NEXT - IFRS 17.40-52 compliant estimate change attribution and processing</div>
+                    </div>
+                    <div class="file-item">
+                        <div class="file-name">annual_cohort_enforcer.py</div>
+                        <div class="file-description">🔄 PENDING - IFRS 17.22 compliant annual cohort grouping and validation</div>
+                    </div>
+                    <div class="file-item">
+                        <div class="file-name">transition_engine.py</div>
+                        <div class="file-description">🔄 PENDING - IFRS 17.C1-C33 transition methods implementation</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="code-enhancement">
+                <h4>Existing Files to Enhance</h4>
+                <div class="file-list">
+                    <div class="file-item">
+                        <div class="file-name">calculation_engine/engine.py</div>
+                        <div class="file-description">Major refactoring required to integrate new compliance engines and methodologies</div>
+                    </div>
+                    <div class="file-item">
+                        <div class="file-name">models.py</div>
+                        <div class="file-description">Add fields for boundary tracking, model assessments, and estimate change logs</div>
+                    </div>
+                    <div class="file-item">
+                        <div class="file-name">insurance_contracts/models.py</div>
+                        <div class="file-description">Enhance contract model with boundary dates and modification tracking</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>📋 IFRS 17 Compliance Checklist</h2>
+            <div class="compliance-checklist">
+                <h4>Recognition & Measurement</h4>
+                <div class="checklist-item">
+                    <span class="checklist-status status-complete">✅</span>
+                    <span>Contract identification and grouping (IFRS 17.14-24)</span>
+                </div>
+                <div class="checklist-item">
+                    <span class="checklist-status status-pending">❌</span>
+                    <span>Contract boundaries determination (IFRS 17.34)</span>
+                </div>
+                <div class="checklist-item">
+                    <span class="checklist-status status-complete">✅</span>
+                    <span>Initial recognition (IFRS 17.25)</span>
+                </div>
+                <div class="checklist-item">
+                    <span class="checklist-status status-pending">❌</span>
+                    <span>Contract modifications (IFRS 17.72-77)</span>
+                </div>
+
+                <h4>Measurement Models</h4>
+                <div class="checklist-item">
+                    <span class="checklist-status status-complete">✅</span>
+                    <span>General Measurement Model (GMM) implementation</span>
+                </div>
+                <div class="checklist-item">
+                    <span class="checklist-status status-pending">❌</span>
+                    <span>Premium Allocation Approach (PAA) eligibility (IFRS 17.53)</span>
+                </div>
+                <div class="checklist-item">
+                    <span class="checklist-status status-pending">❌</span>
+                    <span>Variable Fee Approach (VFA) eligibility (IFRS 17.71)</span>
+                </div>
+
+                <h4>Components & Calculations</h4>
+                <div class="checklist-item">
+                    <span class="checklist-status status-complete">✅</span>
+                    <span>Fulfillment cash flows projection</span>
+                </div>
+                <div class="checklist-item">
+                    <span class="checklist-status status-pending">❌</span>
+                    <span>Discount rates methodology (IFRS 17.36)</span>
+                </div>
+                <div class="checklist-item">
+                    <span class="checklist-status status-pending">❌</span>
+                    <span>Risk adjustment calculation (IFRS 17.37)</span>
+                </div>
+                <div class="checklist-item">
+                    <span class="checklist-status status-complete">✅</span>
+                    <span>Contractual Service Margin (CSM) framework</span>
+                </div>
+                <div class="checklist-item">
+                    <span class="checklist-status status-pending">❌</span>
+                    <span>Estimate changes processing (IFRS 17.40-52)</span>
+                </div>
+                <div class="checklist-item">
+                    <span class="checklist-status status-complete">✅</span>
+                    <span>Onerous contracts identification</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>📅 Implementation Timeline</h2>
+            <div class="timeline">
+                <h4>Key Milestones</h4>
+                <div class="milestone">
+                    <div class="milestone-date">Week 2</div>
+                    <div>Cash Flow Boundary Engine integration complete</div>
+                </div>
+                <div class="milestone">
+                    <div class="milestone-date">Week 4</div>
+                    <div>Measurement Model Classification automated</div>
+                </div>
+                <div class="milestone">
+                    <div class="milestone-date">Week 6</div>
+                    <div>Enhanced Discount Rate methodology deployed</div>
+                </div>
+                <div class="milestone">
+                    <div class="milestone-date">Week 8</div>
+                    <div>Risk Adjustment calculation upgraded</div>
+                </div>
+                <div class="milestone">
+                    <div class="milestone-date">Week 10</div>
+                    <div>Contract Modifications engine operational</div>
+                </div>
+                <div class="milestone">
+                    <div class="milestone-date">Week 12</div>
+                    <div>Estimate Changes processing implemented</div>
+                </div>
+                <div class="milestone">
+                    <div class="milestone-date">Week 14</div>
+                    <div>Annual Cohort enforcement active</div>
+                </div>
+                <div class="milestone">
+                    <div class="milestone-date">Week 16</div>
+                    <div>Full IFRS 17 compliance achieved</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="next-steps">
+            <h3>🎯 Immediate Next Steps</h3>
+            <div class="action-item">
+                <strong>1. Integrate Completed Engines</strong>
+                <p>Integrate the already completed cash flow boundary, measurement model classifier, discount rate, risk adjustment, and contract modifications engines into the main calculation engine.</p>
+            </div>
+            <div class="action-item">
+                <strong>2. Create Estimate Changes Processor</strong>
+                <p>Develop the estimate changes processing engine to handle IFRS 17.40-52 requirements for change attribution between CSM and P&L.</p>
+            </div>
+            <div class="action-item">
+                <strong>3. Refactor Main Calculation Engine</strong>
+                <p>Update the existing calculation engine to utilize the new compliance engines and methodologies.</p>
+            </div>
+            <div class="action-item">
+                <strong>4. Implement Annual Cohort Enforcer</strong>
+                <p>Create the annual cohort grouping validation to ensure IFRS 17.22 compliance.</p>
+            </div>
+            <div class="action-item">
+                <strong>5. Develop Transition Engine</strong>
+                <p>Implement IFRS 17 transition methods for first-time adoption support.</p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

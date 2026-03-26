@@ -1,0 +1,114 @@
+{% load active_link_tags %}
+{% comment %}
+    Assumptions sidebar navigation
+{% endcomment %}
+<nav class="mb-5 px-2 space-y-1">
+    <!-- Dashboard -->
+    <a href="{% url 'assumptions:dashboard' %}" class="{% active_link 'assumptions:dashboard' 'bg-indigo-600' strict=True %} group flex items-center px-2 py-2 text-sm font-medium rounded-sm text-gray-50 hover:bg-gray-50/20 text-white">
+        <svg class="mr-3 h-6 w-6 text-white group-hover:text-white/50" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+        </svg>
+       Dashboard
+    </a>
+</nav>
+<div class="px-4 text-sm font-medium text-gray-500 uppercase tracking-wider">
+    Assumptions Management
+</div>
+<nav class="mt-5 px-2 space-y-1">
+
+    <!-- All Assumptions -->
+    <a href="{% url 'assumptions:assumption-sets' %}" class="{% active_link 'assumptions:assumption-sets' 'bg-indigo-600'  %} group flex items-center px-2 py-2 text-sm font-medium rounded-sm text-gray-50 hover:bg-gray-50/20 text-white">
+        <svg class="mr-3 h-6 w-6 text-gray-200 group-hover:text-gray-50" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path>
+        </svg>
+        Assumption Set
+    </a>
+
+    <!-- Mortality Tables -->
+    <a href="{% url 'assumptions:mortality-tables' %}" class="{% active_link 'assumptions:mortality-tables' 'bg-indigo-600' %} group flex items-center px-2 py-2 text-sm font-medium rounded-sm text-gray-50 hover:bg-gray-50/20 text-white">
+        <svg class="mr-3 h-6 w-6 text-gray-200 group-hover:text-gray-50" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+        </svg>
+        Mortality Tables
+    </a>
+
+    <!-- Discount Curves -->
+    <a href="{% url 'assumptions:discount-curves' %}" class="{% active_link 'assumptions:discount-curves' 'bg-indigo-600' %} group flex items-center px-2 py-2 text-sm font-medium rounded-sm text-gray-50 hover:bg-gray-50/20 text-white">
+        <svg class="mr-3 h-6 w-6 text-gray-200 group-hover:text-gray-50" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
+        </svg>
+        Discount Curves
+    </a>
+
+    <!-- Lapse Assumptions -->
+    <a href="{% url 'assumptions:lapse-tables' %}" class="{% active_link 'assumptions:lapse-tables' 'bg-indigo-600' %} group flex items-center px-2 py-2 text-sm font-medium rounded-sm text-gray-50 hover:bg-gray-50/20 text-white">
+        <svg class="mr-3 h-6 w-6 text-gray-200 group-hover:text-gray-50" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+        </svg>
+        Lapse Assumptions
+    </a>
+
+    <!-- Expense Assumptions -->
+    <a href="{% url 'assumptions:expense-assumptions' %}" class="{% active_link 'assumptions:expense-assumptions' 'bg-indigo-600' %} group flex items-center px-2 py-2 text-sm font-medium rounded-sm text-gray-50 hover:bg-gray-50/20 text-white">
+        <svg class="mr-3 h-6 w-6 text-gray-200 group-hover:text-gray-50" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+        </svg>
+        Expense Assumptions
+    </a>
+
+    <!-- Yield Curves -->
+    <a href="{% url 'assumptions:yield-curves' %}" class="{% active_link 'assumptions:yield-curves' 'bg-indigo-600' strict=True %} group flex items-center px-2 py-2 text-sm font-medium rounded-sm text-gray-50 hover:bg-gray-50/20 text-white">
+        <svg class="mr-3 h-6 w-6 text-gray-200 group-hover:text-gray-50" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z"></path>
+        </svg>
+        Yield Curves
+    </a>
+
+    <!-- Risk Adjustments -->
+    <a href="{% url 'assumptions:risk-adjustments' %}" class="{% active_link 'assumptions:risk-adjustments' 'bg-indigo-600' strict=True %} group flex items-center px-2 py-2 text-sm font-medium rounded-sm text-gray-50 hover:bg-gray-50/20 text-white">
+        <svg class="mr-3 h-6 w-6 text-gray-200 group-hover:text-gray-50" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
+        </svg>
+        Risk Adjustments
+    </a>
+</nav>
+
+
+<div class="mt-8">
+    <div class="px-4 text-sm font-medium text-gray-500 uppercase tracking-wider">
+        Market Data
+    </div>
+    <nav class="mt-3 px-2 space-y-1">
+        <!-- Credit Spreads -->
+        <a href="{% url 'assumptions:credit-spreads' %}" class="{% active_link 'assumptions:credit-spreads' 'bg-indigo-600' strict=True %} group flex items-center px-2 py-2 text-sm font-medium rounded-sm text-gray-50 hover:bg-gray-50/20 text-white">
+            <svg class="mr-3 h-6 w-6 text-gray-200 group-hover:text-gray-50" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
+            </svg>
+            Credit Spreads
+        </a>
+
+        <!-- Equity Market Indices -->
+        <a href="{% url 'assumptions:equity-indices' %}" class="{% active_link 'assumptions:equity-indices' 'bg-indigo-600' strict=True %} group flex items-center px-2 py-2 text-sm font-medium rounded-sm text-gray-50 hover:bg-gray-50/20 text-white">
+            <svg class="mr-3 h-6 w-6 text-gray-200 group-hover:text-gray-50" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z"></path>
+            </svg>
+            Equity Market Indices
+        </a>
+
+        <!-- Volatility Surfaces -->
+        <a href="{% url 'assumptions:volatility-surfaces' %}" class="{% active_link 'assumptions:volatility-surfaces' 'bg-indigo-600' strict=True %} group flex items-center px-2 py-2 text-sm font-medium rounded-sm text-gray-50 hover:bg-gray-50/20 text-white">
+            <svg class="mr-3 h-6 w-6 text-gray-200 group-hover:text-gray-50" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+            </svg>
+            Volatility Surfaces
+        </a>
+
+        <!-- Exchange Rates -->
+        <a href="{% url 'assumptions:exchange-rates' %}" class="{% active_link 'assumptions:exchange-rates' 'bg-indigo-600' strict=True %} group flex items-center px-2 py-2 text-sm font-medium rounded-sm text-gray-50 hover:bg-gray-50/20 text-white">
+            <svg class="mr-3 h-6 w-6 text-gray-200 group-hover:text-gray-50" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+            </svg>
+            Exchange Rates
+        </a>
+    </nav>
+</div>

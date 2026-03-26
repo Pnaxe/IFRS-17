@@ -1,0 +1,460 @@
+{% extends "layouts/core_layout.html" %}
+
+{% block title %}{{ curve.name }} - Interest Rate Curve Details{% endblock %}
+
+{% block sidebar %}
+    {% include "sidebars/enterprise_valuations.html" %}
+{% endblock %}
+
+{% block content %}
+    <div class="flex justify-between items-center mb-6">
+        <div>
+            <h1 class="text-2xl font-semibold text-gray-800">{{ curve.name }}</h1>
+            <p class="text-gray-600">Interest Rate Curve Details</p>
+        </div>
+
+        <!-- action buttons -->
+        <div class="flex items-center">
+            <a href="{% url 'enterprise_valuations:interest_rate_curves' %}" 
+               class="bg-gray-200 hover:bg-gray-300 text-gray-700 font-medium py-1.5 px-4 rounded-md shadow-sm flex items-center mr-4">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd" d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l4.293 4.293a1 1 0 010 1.414z" clip-rule="evenodd"></path>
+                </svg>
+                Back to List
+            </a>
+
+            <button id="edit-curve-btn" data-id="{{ curve.id }}"
+                    class="bg-indigo-600 hover:bg-indigo-700 w-30 text-white font-medium py-1.5 px-4 rounded-md shadow-sm flex items-center mr-2">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor">
+                    <path d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zM11.379 5.793L3 14.172V17h2.828l8.38-8.379-2.83-2.828z"></path>
+                </svg>
+                Edit
+            </button>
+
+            <button id="export-curve-btn"
+                    class="bg-indigo-600 hover:bg-indigo-700 w-30 text-white font-medium py-1.5 px-4 rounded-md shadow-sm flex items-center">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="h-5 w-5 mr-2"
+                     viewBox="0 0 16 16">
+                    <path fill-rule="evenodd"
+                          d="M7.646 10.854a.5.5 0 0 0 .708 0l2-2a.5.5 0 0 0-.708-.708L8.5 9.293V5.5a.5.5 0 0 0-1 0v3.793L6.354 8.146a.5.5 0 1 0-.708.708z"></path>
+                    <path d="M4.406 3.342A5.53 5.53 0 0 1 8 2c2.69 0 4.923 2 5.166 4.579C14.758 6.804 16 8.137 16 9.773 16 11.569 14.502 13 12.687 13H3.781C1.708 13 0 11.366 0 9.318c0-1.763 1.266-3.223 2.942-3.593.143-.863.698-1.723 1.464-2.383m.653.757c-.757.653-1.153 1.44-1.153 2.056v.448l-.445.049C2.064 6.805 1 7.952 1 9.318 1 10.785 2.23 12 3.781 12h8.906C13.98 12 15 10.988 15 9.773c0-1.216-1.02-2.228-2.313-2.228h-.5v-.5C12.188 4.825 10.328 3 8 3a4.53 4.53 0 0 0-2.941 1.1z"></path>
+                </svg>
+                Export
+            </button>
+        </div>
+    </div>
+
+    <!-- Interest Rate Curve Details -->
+    <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+                <h2 class="text-lg font-medium text-gray-900 mb-4">Curve Information</h2>
+                <dl class="grid grid-cols-2 gap-x-4 gap-y-6">
+                    <div>
+                        <dt class="text-sm font-medium text-gray-500">Name</dt>
+                        <dd class="mt-1 text-sm text-gray-900">{{ curve.name }}</dd>
+                    </div>
+                    <div>
+                        <dt class="text-sm font-medium text-gray-500">Valuation Date</dt>
+                        <dd class="mt-1 text-sm text-gray-900">{{ curve.valuation_date|date:"Y-m-d" }}</dd>
+                    </div>
+                    <div>
+                        <dt class="text-sm font-medium text-gray-500">Currency</dt>
+                        <dd class="mt-1 text-sm text-gray-900">{{ curve.currency }}</dd>
+                    </div>
+                    <div>
+                        <dt class="text-sm font-medium text-gray-500">Curve Type</dt>
+                        <dd class="mt-1 text-sm text-gray-900">{{ curve.get_curve_type_display }}</dd>
+                    </div>
+                    <div>
+                        <dt class="text-sm font-medium text-gray-500">Status</dt>
+                        <dd class="mt-1">
+                            <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full 
+                                  {% if curve.is_approved %}bg-green-100 text-green-800{% else %}bg-yellow-100 text-yellow-800{% endif %}">
+                                {{ curve.is_approved|yesno:"Approved,Pending" }}
+                            </span>
+                        </dd>
+                    </div>
+                </dl>
+            </div>
+            <div>
+                <h2 class="text-lg font-medium text-gray-900 mb-4">Extrapolation Settings</h2>
+                <dl class="grid grid-cols-2 gap-x-4 gap-y-6">
+                    <div>
+                        <dt class="text-sm font-medium text-gray-500">Method</dt>
+                        <dd class="mt-1 text-sm text-gray-900">{{ curve.get_extrapolation_method_display }}</dd>
+                    </div>
+                    <div>
+                        <dt class="text-sm font-medium text-gray-500">Ultimate Forward Rate</dt>
+                        <dd class="mt-1 text-sm text-gray-900">{{ curve.ultimate_forward_rate|default:"-" }}%</dd>
+                    </div>
+                    <div>
+                        <dt class="text-sm font-medium text-gray-500">Convergence Period</dt>
+                        <dd class="mt-1 text-sm text-gray-900">{{ curve.convergence_period|default:"-" }} years</dd>
+                    </div>
+                    <div>
+                        <dt class="text-sm font-medium text-gray-500">Last Liquid Point</dt>
+                        <dd class="mt-1 text-sm text-gray-900">{{ curve.last_liquid_point|default:"-" }} years</dd>
+                    </div>
+                </dl>
+            </div>
+        </div>
+    </div>
+
+    <!-- Interest Rate Points -->
+    <div class="bg-white rounded-lg shadow-md overflow-hidden mb-6">
+        <div class="px-6 py-4 border-b border-gray-200">
+            <div class="flex justify-between items-center">
+                <div>
+                    <h2 class="text-lg font-medium text-gray-900">Interest Rate Points</h2>
+                    <p class="mt-1 text-sm text-gray-500">View and manage interest rate points for this curve</p>
+                </div>
+                <button id="add-point-btn"
+                        class="bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium py-2 px-4 rounded-md shadow-sm flex items-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd" d="M10 3a1 1 0 00-1 1v5H4a1 1 0 100 2h5v5a1 1 0 102 0v-5h5a1 1 0 100-2h-5V4a1 1 0 00-1-1z" clip-rule="evenodd"></path>
+                    </svg>
+                    Add Point
+                </button>
+            </div>
+        </div>
+        
+        <!-- Chart or Data Visualization Placeholder -->
+        <div class="p-6">
+            <div class="bg-gray-100 rounded-md p-8 flex items-center justify-center">
+                <div class="text-center">
+                    <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                    </svg>
+                    <h3 class="mt-2 text-sm font-medium text-gray-900">Interest Rate Curve Visualization</h3>
+                    <p class="mt-1 text-sm text-gray-500">
+                        Data visualization for interest rates would be displayed here.
+                    </p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Data Table -->
+        <div class="px-6 py-4 border-t border-gray-200">
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                Tenor (months)
+                            </th>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                Rate (%)
+                            </th>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                Extrapolated
+                            </th>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                Actions
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody class="bg-white divide-y divide-gray-200">
+                        {% for point in points %}
+                            <tr>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ point.tenor }}</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ point.rate }}</td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full {% if point.is_extrapolated %}bg-blue-100 text-blue-800{% else %}bg-gray-100 text-gray-800{% endif %}">
+                                        {{ point.is_extrapolated|yesno:"Yes,No" }}
+                                    </span>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                                    <div class="flex items-center space-x-3">
+                                        <button class="text-indigo-600 hover:text-indigo-900" onclick="openPointModal('{{ point.id }}')">
+                                            <span class="sr-only">Edit</span>
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                                                <path d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zM11.379 5.793L3 14.172V17h2.828l8.38-8.379-2.83-2.828z" />
+                                            </svg>
+                                        </button>
+                                        <button class="text-red-600 hover:text-red-900" onclick="deletePoint('{{ point.id }}')">
+                                            <span class="sr-only">Delete</span>
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                                                <path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd" />
+                                            </svg>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="4" class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 text-center">
+                                    No interest rate points defined yet.
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Usage Information -->
+    <div class="bg-white rounded-lg shadow-md overflow-hidden mb-6">
+        <div class="px-6 py-4 border-b border-gray-200">
+            <h2 class="text-lg font-medium text-gray-900">Usage Information</h2>
+            <p class="mt-1 text-sm text-gray-500">Models and calculations using this interest rate curve</p>
+        </div>
+        <div class="px-6 py-4">
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                Model
+                            </th>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                Last Used
+                            </th>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                Usage Count
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody class="bg-white divide-y divide-gray-200">
+                        <!-- Example usage data - would be populated dynamically -->
+                        <tr>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="flex items-center">
+                                    <div class="text-sm font-medium text-gray-900">CSM Calculation Model</div>
+                                </div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                2025-05-15
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                15
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Interest Rate Curve form modal for editing -->
+    <div id="interest-rate-curve-modal" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-lg shadow-xl w-full max-w-md p-6">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-xl font-semibold text-gray-800" id="modal-title">Edit Interest Rate Curve</h2>
+                <button type="button" class="text-gray-400 hover:text-gray-500" onclick="closeModal()">
+                    <svg class="h-6 w-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                         stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                              d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+            <form id="interest-rate-curve-form" method="post">
+                {% csrf_token %}
+                <input type="hidden" name="id" value="{{ curve.id }}">
+                <div class="mb-4">
+                    <label for="curve-name" class="block text-sm font-medium text-gray-700">Curve Name</label>
+                    <input type="text" id="curve-name" name="name" value="{{ curve.name }}" required
+                           class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="mb-4">
+                        <label for="valuation-date" class="block text-sm font-medium text-gray-700">Valuation Date</label>
+                        <input type="date" id="valuation-date" name="valuation_date" value="{{ curve.valuation_date|date:'Y-m-d' }}" required
+                               class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+                    </div>
+                    <div class="mb-4">
+                        <label for="currency" class="block text-sm font-medium text-gray-700">Currency</label>
+                        <input type="text" id="currency" name="currency" value="{{ curve.currency }}" required
+                               class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+                    </div>
+                </div>
+                <div class="mb-4">
+                    <label for="curve-type" class="block text-sm font-medium text-gray-700">Curve Type</label>
+                    <select id="curve-type" name="curve_type" required
+                            class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+                        <option value="SPOT" {% if curve.curve_type == 'SPOT' %}selected{% endif %}>Spot Rate Curve</option>
+                        <option value="FORWARD" {% if curve.curve_type == 'FORWARD' %}selected{% endif %}>Forward Rate Curve</option>
+                        <option value="PAR" {% if curve.curve_type == 'PAR' %}selected{% endif %}>Par Rate Curve</option>
+                    </select>
+                </div>
+                <div class="mb-4">
+                    <label for="extrapolation-method" class="block text-sm font-medium text-gray-700">Extrapolation Method</label>
+                    <select id="extrapolation-method" name="extrapolation_method" required
+                            class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+                        <option value="SMITH_WILSON" {% if curve.extrapolation_method == 'SMITH_WILSON' %}selected{% endif %}>Smith-Wilson</option>
+                        <option value="LINEAR" {% if curve.extrapolation_method == 'LINEAR' %}selected{% endif %}>Linear</option>
+                    </select>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="mb-4">
+                        <label for="ultimate-forward-rate" class="block text-sm font-medium text-gray-700">Ultimate Forward Rate (%)</label>
+                        <input type="number" id="ultimate-forward-rate" name="ultimate_forward_rate" value="{{ curve.ultimate_forward_rate }}" step="0.01"
+                               class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+                    </div>
+                    <div class="mb-4">
+                        <label for="convergence-period" class="block text-sm font-medium text-gray-700">Convergence Period (years)</label>
+                        <input type="number" id="convergence-period" name="convergence_period" value="{{ curve.convergence_period }}"
+                               class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+                    </div>
+                </div>
+                <div class="mb-4">
+                    <label for="last-liquid-point" class="block text-sm font-medium text-gray-700">Last Liquid Point (years)</label>
+                    <input type="number" id="last-liquid-point" name="last_liquid_point" value="{{ curve.last_liquid_point }}"
+                           class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+                </div>
+                <div class="mb-4">
+                    <div class="flex items-center">
+                        <input type="checkbox" id="is-approved" name="is_approved" {% if curve.is_approved %}checked{% endif %}
+                               class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded">
+                        <label for="is-approved" class="ml-2 block text-sm text-gray-700">Approved</label>
+                    </div>
+                </div>
+
+                <div class="flex justify-end space-x-3">
+                    <button type="button"
+                            class="bg-white py-2 px-4 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                            onclick="closeModal()">
+                        Cancel
+                    </button>
+                    <button type="submit"
+                            class="bg-indigo-600 py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                        Save Changes
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Point Modal -->
+    <div id="point-modal" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-lg shadow-xl w-full max-w-md p-6">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-xl font-semibold text-gray-800" id="point-modal-title">Add Interest Rate Point</h2>
+                <button type="button" class="text-gray-400 hover:text-gray-500" onclick="closePointModal()">
+                    <svg class="h-6 w-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                         stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                              d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+            <form id="point-form" method="post">
+                {% csrf_token %}
+                <input type="hidden" name="point_id" id="point-id">
+                <div class="mb-4">
+                    <label for="tenor" class="block text-sm font-medium text-gray-700">Tenor (months)</label>
+                    <input type="number" id="tenor" name="tenor" required
+                           class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+                </div>
+                <div class="mb-4">
+                    <label for="rate" class="block text-sm font-medium text-gray-700">Rate (%)</label>
+                    <input type="number" id="rate" name="rate" step="0.000001" required
+                           class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+                </div>
+                <div class="mb-4">
+                    <div class="flex items-center">
+                        <input type="checkbox" id="is-extrapolated" name="is_extrapolated"
+                               class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded">
+                        <label for="is-extrapolated" class="ml-2 block text-sm text-gray-700">Extrapolated Point</label>
+                    </div>
+                </div>
+
+                <div class="flex justify-end space-x-3">
+                    <button type="button"
+                            class="bg-white py-2 px-4 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                            onclick="closePointModal()">
+                        Cancel
+                    </button>
+                    <button type="submit"
+                            class="bg-indigo-600 py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                        <span id="point-submit-text">Add Point</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+{% endblock %}
+
+{% block scripts %}
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // Edit curve button
+            document.getElementById('edit-curve-btn').addEventListener('click', function () {
+                openModal();
+            });
+
+            // Add point button
+            document.getElementById('add-point-btn').addEventListener('click', function () {
+                openPointModal();
+            });
+        });
+
+        function openModal() {
+            const modal = document.getElementById('interest-rate-curve-modal');
+            modal.classList.remove('hidden');
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('interest-rate-curve-modal');
+            modal.classList.add('hidden');
+        }
+
+        function openPointModal(pointId = null) {
+            const modal = document.getElementById('point-modal');
+            const form = document.getElementById('point-form');
+            const title = document.getElementById('point-modal-title');
+            const submitText = document.getElementById('point-submit-text');
+            
+            // Reset form
+            form.reset();
+            
+            if (pointId) {
+                title.textContent = 'Edit Interest Rate Point';
+                submitText.textContent = 'Update Point';
+                document.getElementById('point-id').value = pointId;
+                // TODO: Load point data
+            } else {
+                title.textContent = 'Add Interest Rate Point';
+                submitText.textContent = 'Add Point';
+                document.getElementById('point-id').value = '';
+            }
+            
+            modal.classList.remove('hidden');
+        }
+
+        function closePointModal() {
+            const modal = document.getElementById('point-modal');
+            modal.classList.add('hidden');
+        }
+
+        function deletePoint(pointId) {
+            if (confirm('Are you sure you want to delete this point?')) {
+                // TODO: Handle point deletion
+            }
+        }
+
+        // Close modals when clicking outside
+        document.getElementById('interest-rate-curve-modal').addEventListener('click', function (e) {
+            if (e.target === this) {
+                closeModal();
+            }
+        });
+
+        document.getElementById('point-modal').addEventListener('click', function (e) {
+            if (e.target === this) {
+                closePointModal();
+            }
+        });
+
+        // Prevent event propagation from modal content
+        document.querySelector('#interest-rate-curve-modal > div').addEventListener('click', function (e) {
+            e.stopPropagation();
+        });
+
+        document.querySelector('#point-modal > div').addEventListener('click', function (e) {
+            e.stopPropagation();
+        });
+    </script>
+{% endblock %}

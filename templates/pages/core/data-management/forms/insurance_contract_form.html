@@ -1,0 +1,110 @@
+<form id="insurance-contract-form"
+      class="p-2"
+        {% if object %}
+      hx-post="{% url 'data_management:insurance_contracts_update' pk=object.pk %}"
+        {% else %}
+      hx-post="{% url 'data_management:insurance_contracts_create' %}"
+        {% endif %}
+      hx-target="#insurance-contract-modal-content"
+      hx-indicator="#form-indicator"
+      hx-swap="innerHTML"
+      novalidate
+      hx-disabled-elt="#insurance-contract-form *">
+    {% csrf_token %}
+    <div class="p-2">
+        {% include "components/form/form-errors.html" %}
+        
+        <!-- Basic Contract Information -->
+        <div class="grid grid-cols-2 gap-4">
+            {% include "components/form/field.html" with field=form.contract_number field_css="col-span-2" %}
+            {% include "components/form/field.html" with field=form.product_type %}
+            {% include "components/form/field.html" with field=form.cohort_group %}
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+            {% include "components/form/field.html" with field=form.contract_type %}
+            {% include "components/form/field.html" with field=form.contract_status %}
+        </div>
+
+        <!-- Contract Dates -->
+        <div class="grid grid-cols-2 gap-4">
+            {% include "components/form/field.html" with field=form.inception_date %}
+            {% include "components/form/field.html" with field=form.issue_date %}
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+            {% include "components/form/field.html" with field=form.maturity_date %}
+            {% include "components/form/field.html" with field=form.date_of_birth %}
+        </div>
+
+        <!-- Financial Details -->
+        <div class="grid grid-cols-2 gap-4">
+            {% include "components/form/field.html" with field=form.sum_assured %}
+            {% include "components/form/field.html" with field=form.modal_premium %}
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+            {% include "components/form/field.html" with field=form.premium_frequency %}
+            {% include "components/form/field.html" with field=form.contract_currency %}
+        </div>
+
+        <!-- Insured Details -->
+        <div class="grid grid-cols-2 gap-4">
+            {% include "components/form/field.html" with field=form.insured_gender %}
+            {% include "components/form/field.html" with field=form.insured_smoking_status %}
+        </div>
+
+        <!-- Reinsurance Details -->
+        <div class="grid grid-cols-2 gap-4">
+            {% include "components/form/field.html" with field=form.reinsurance_type %}
+            {% include "components/form/field.html" with field=form.reinsurer_name %}
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+            {% include "components/form/field.html" with field=form.reinsurer_rating %}
+            {% include "components/form/field.html" with field=form.coverage_percentage %}
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+            {% include "components/form/field.html" with field=form.retention_amount %}
+            {% include "components/form/field.html" with field=form.limit_amount %}
+        </div>
+
+        <!-- Reinsurance Financials -->
+        <div class="grid grid-cols-2 gap-4">
+            {% include "components/form/field.html" with field=form.reinsurance_premium_amount %}
+            {% include "components/form/field.html" with field=form.commission_amount %}
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+            {% include "components/form/field.html" with field=form.reinsurance_commission_amount %}
+            {% include "components/form/field.html" with field=form.profit_commission_amount %}
+        </div>
+
+        <!-- Reinsurance Relationships -->
+        <div class="grid grid-cols-2 gap-4">
+            {% include "components/form/field.html" with field=form.cedent field_css="col-span-2"%}
+            {% include "components/form/field.html" with field=form.reinsurance_share %}
+            {% include "components/form/field.html" with field=form.reinsurance_contract %}
+        </div>
+
+        <!-- Additional Contract Features -->
+        <div class="grid grid-cols-1 gap-4">
+            {% include "components/form/field.html" with field=form.riders %}
+        </div>
+
+        <div class="grid grid-cols-1 gap-4">
+            {% include "components/form/field.html" with field=form.bonus_options %}
+        </div>
+
+        <div class="grid grid-cols-1 gap-4">
+            {% include "components/form/field.html" with field=form.surrender_charge_schedule %}
+        </div>
+    </div>
+
+    <div class="p-2 pt-4 border-t border-gray-300 flex items-center justify-end absolute bottom-0 left-0 right-0">
+        {% include "components/form/submit-btn.html" %}
+    </div>
+</form>
+
+{% include "components/overlay-loading-spinner.html" with overlay_id="form-indicator" %}

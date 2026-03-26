@@ -1,0 +1,33 @@
+{% extends "layouts/base.html" %}
+
+{% block layout %}
+<div class="min-h-screen flex flex-col justify-center items-center bg-gradient-to-br from-blue-50 to-indigo-100 py-12 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-md w-full">
+        <!-- Logo/branding area -->
+        <div class="text-center mb-8">
+
+        {% if request.tenant.logo %}
+            <img class="mx-auto h-12 w-auto mb-6" src="{{ request.tenant.logo.url }}" alt="{{ request.tenant.name }}"/>
+        {% else %}
+
+        {% endif %}
+            <h2 class="text-3xl font-extrabold text-gray-900">
+                {% block auth_title %}IFRS 17 Reporting Suite{% endblock %}
+            </h2>
+            <p class="mt-2 text-sm text-gray-600">
+                {% block auth_subtitle %}Actuarial and Financial Reporting Solution{% endblock %}
+            </p>
+        </div>
+
+        <!-- Main content area -->
+        <div class="bg-white py-8 px-4 shadow-lg sm:rounded-lg sm:px-10">
+            {% block auth_content %}{% endblock %}
+        </div>
+
+        <!-- Footer links -->
+        <div class="mt-6 text-center text-sm text-gray-600">
+            {% block auth_footer %}{% endblock %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,90 @@
+<form id="calculation-run-form"
+      class="p-2"
+      {% if object %}
+      hx-post="{% url 'enterprise_valuations:calculation_run_update' pk=object.pk %}"
+      {% else %}
+      hx-post="{% url 'enterprise_valuations:calculation_runs_new' %}"
+      {% endif %}
+      hx-target="#calculation-run-modal-content"
+      hx-indicator="#form-indicator"
+      hx-swap="innerHTML"
+      novalidate
+      hx-disabled-elt="#calculation-run-form *">
+    {% csrf_token %}
+    <div class="p-2">
+        {% include "components/form/field.html" with field=form.run_id %}
+        
+        <div class="grid grid-cols-2 gap-4">
+            {% include "components/form/field.html" with field=form.run_type %}
+            {% include "components/form/field.html" with field=form.valuation_date %}
+        </div>
+        
+        <div class="grid grid-cols-1 gap-4">
+            {% include "components/form/field.html" with field=form.reporting_period %}
+        </div>
+        
+        <div class="grid grid-cols-2 gap-4">
+            {% include "components/form/field.html" with field=form.assumption_set %}
+            {% include "components/form/field.html" with field=form.interest_rate_curve %}
+        </div>
+        
+        <div class="grid grid-cols-2 gap-4">
+            {% include "components/form/field.html" with field=form.products_included %}
+            {% include "components/form/field.html" with field=form.groups_included %}
+        </div>
+        
+        {% if object %}
+        <div class="grid grid-cols-1 gap-4">
+            {% include "components/form/field.html" with field=form.status %}
+        </div>
+        {% endif %}
+        
+        {% include "components/form/field.html" with field=form.run_parameters %}
+    </div>
+
+    <div class="mt-5 sm:mt-6 sm:grid sm:grid-cols-2 sm:gap-3 sm:grid-flow-row-dense px-2">
+        <button type="submit"
+                class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-indigo-600 text-base font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:col-start-2 sm:text-sm">
+            {% if object %}Update{% else %}Create{% endif %}
+        </button>
+        <button type="button"
+                class="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:mt-0 sm:col-start-1 sm:text-sm"
+                onclick="modal.hide()">
+            Cancel
+        </button>
+    </div>
+</form>
+
+<script>
+    // Function to initialize Selectize
+    function initSelectize() {
+        // Initialize all select elements with Selectize
+        jQuery('select').each(function() {
+            const $select = jQuery(this);
+            const isMultiple = $select.prop('multiple');
+            
+            const config = {
+                sortField: 'text',
+                plugins: isMultiple ? ['remove_button'] : [],
+                delimiter: ',',
+                persist: false,
+                create: false
+            };
+            
+            $select.selectize(config);
+        });
+    }
+
+    // Check if jQuery is loaded
+    function checkJQuery() {
+        if (window.jQuery) {
+            initSelectize();
+        } else {
+            // If jQuery is not loaded yet, wait 100ms and try again
+            setTimeout(checkJQuery, 100);
+        }
+    }
+
+    // Start checking for jQuery
+    checkJQuery();
+</script>

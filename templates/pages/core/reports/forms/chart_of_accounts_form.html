@@ -1,0 +1,91 @@
+<form id="chart-of-accounts-form"
+      class="p-2"
+        {% if object %}
+      hx-post="{% url 'reports:chart_of_accounts_update' pk=object.pk %}{% querystring %}"
+        {% else %}
+      hx-post="{% url 'reports:chart_of_accounts_create' %}"
+        {% endif %}
+      hx-target="#chart-of-accounts-modal-content"
+      hx-indicator="#form-indicator"
+      hx-swap="innerHTML"
+      novalidate
+      hx-disabled-elt="#chart-of-accounts-form *">
+    {% csrf_token %}
+    <div class="p-2 space-y-4">
+        {% include "components/form/form-errors.html" %}
+        
+        <!-- Basic Account Information -->
+        <div class="border-b pb-4 border-gray-200">
+            <h3 class="text-lg font-medium text-gray-900 mb-3">Basic Information</h3>
+            {% include "components/form/field.html" with field=form.account_name %}
+            
+            <div class="grid grid-cols-2 gap-4">
+                {% include "components/form/field.html" with field=form.account_code %}
+                {% include "components/form/field.html" with field=form.currency %}
+            </div>
+            
+            <div class="grid grid-cols-2 gap-4">
+                {% include "components/form/field.html" with field=form.account_type %}
+                {% include "components/form/field.html" with field=form.parent_account %}
+            </div>
+            
+            {% include "components/form/field.html" with field=form.description %}
+        </div>
+        
+        <!-- Financial Statement Classification -->
+        <div class="border-b pb-4 border-gray-200">
+            <h3 class="text-lg font-medium text-gray-900 mb-3">Financial Statement Classification</h3>
+            <div class="grid grid-cols-2 gap-4">
+                {% include "components/form/field.html" with field=form.ifrs4_component %}
+                {% include "components/form/field.html" with field=form.ifrs17_component %}
+            </div>
+        </div>
+        
+        <!-- Insurance Contract Settings -->
+        <div class="border-b pb-4 border-gray-200">
+            <h3 class="text-lg font-medium text-gray-900 mb-3">Insurance Contract Settings</h3>
+            <div class="grid grid-cols-2 gap-4">
+                {% include "components/form/field.html" with field=form.insurance_contract_type %}
+                {% include "components/form/field.html" with field=form.measurement_model %}
+            </div>
+        </div>
+        
+        <!-- Account Properties -->
+        <div class="border-b pb-4 border-gray-200">
+            <h3 class="text-lg font-medium text-gray-900 mb-3">Account Properties</h3>
+            <div class="grid grid-cols-3 gap-4">
+                {% include "components/form/field.html" with field=form.is_group_header %}
+                {% include "components/form/field.html" with field=form.allow_posting %}
+                {% include "components/form/field.html" with field=form.appears_in_cash_flow %}
+            </div>
+            
+            <div class="grid grid-cols-1 gap-4">
+                {% include "components/form/field.html" with field=form.is_active %}
+                {% include "components/form/field.html" with field=form.is_tax_affected %}
+                {% include "components/form/field.html" with field=form.is_consolidation_account %}
+            </div>
+        </div>
+        
+        <!-- Tax and Business Classification -->
+        <div class="border-b pb-4 border-gray-200">
+            <h3 class="text-lg font-medium text-gray-900 mb-3">Tax & Business Classification</h3>
+            <div class="grid grid-cols-2 gap-4">
+                {% include "components/form/field.html" with field=form.tax_classification %}
+                {% include "components/form/field.html" with field=form.business_unit %}
+            </div>
+            
+            {% include "components/form/field.html" with field=form.product_line %}
+        </div>
+        
+        <!-- Validation Settings -->
+        <div>
+            <h3 class="text-lg font-medium text-gray-900 mb-3">Validation Settings</h3>
+            {% include "components/form/field.html" with field=form.balance_validation_percentage %}
+        </div>
+    </div>
+    <div class="p-2 absolute bottom-0 left-0 right-0 pt-4 border-t border-gray-300 flex items-center justify-end">
+        {% include "components/form/submit-btn.html" %}
+    </div>
+</form>
+
+{% include "components/overlay-loading-spinner.html" with overlay_id="form-indicator" %}

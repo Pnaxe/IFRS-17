@@ -1,0 +1,434 @@
+{% extends 'layouts/core_layout.html' %}
+{% load static %}
+{% load mathfilters %}
+
+{% block title %}Journal Entries - IFRS 17{% endblock %}
+
+{% block sidebar %}
+    {% include 'sidebars/enterprise_valuations.html' %}
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .journal-section {
+        background: white;
+        border-radius: 8px;
+        padding: 1.5rem;
+        box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+        margin-bottom: 1.5rem;
+    }
+    .section-header {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: #1f2937;
+        margin-bottom: 1rem;
+        padding-bottom: 0.5rem;
+        border-bottom: 2px solid #e5e7eb;
+    }
+    .journal-entry {
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+        margin-bottom: 1rem;
+        overflow: hidden;
+    }
+    .journal-header {
+        background: #f9fafb;
+        padding: 1rem;
+        border-bottom: 1px solid #e5e7eb;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    .journal-details {
+        padding: 1rem;
+    }
+    .journal-lines-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    .journal-lines-table th,
+    .journal-lines-table td {
+        padding: 0.75rem;
+        text-align: left;
+        border-bottom: 1px solid #f3f4f6;
+    }
+    .journal-lines-table th {
+        background-color: #f9fafb;
+        font-weight: 600;
+        color: #374151;
+        font-size: 0.875rem;
+    }
+    .journal-lines-table td {
+        font-size: 0.875rem;
+    }
+    .journal-lines-table .amount {
+        text-align: right;
+        font-family: monospace;
+    }
+    .status-badge {
+        padding: 0.25rem 0.75rem;
+        border-radius: 9999px;
+        font-size: 0.75rem;
+        font-weight: 500;
+    }
+    .status-draft {
+        background-color: #fef3c7;
+        color: #92400e;
+    }
+    .status-posted {
+        background-color: #d1fae5;
+        color: #065f46;
+    }
+    .status-reversed {
+        background-color: #fee2e2;
+        color: #991b1b;
+    }
+    .debit {
+        color: #059669;
+        font-weight: 500;
+    }
+    .credit {
+        color: #dc2626;
+        font-weight: 500;
+    }
+    .filter-section {
+        background: #f9fafb;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+        padding: 1rem;
+        margin-bottom: 1.5rem;
+    }
+    .summary-stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+    }
+    .stat-card {
+        background: white;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+        padding: 1rem;
+        text-align: center;
+    }
+    .stat-value {
+        font-size: 1.5rem;
+        font-weight: 600;
+        margin-bottom: 0.25rem;
+    }
+    .stat-label {
+        font-size: 0.875rem;
+        color: #6b7280;
+    }
+    .pagination {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        margin-top: 2rem;
+        gap: 0.5rem;
+    }
+    .pagination a,
+    .pagination span {
+        padding: 0.5rem 0.75rem;
+        border: 1px solid #d1d5db;
+        border-radius: 0.375rem;
+        text-decoration: none;
+        color: #374151;
+    }
+    .pagination .current {
+        background-color: #3b82f6;
+        color: white;
+        border-color: #3b82f6;
+    }
+    .pagination a:hover {
+        background-color: #f3f4f6;
+    }
+    @media print {
+        .filter-section, .no-print {
+            display: none;
+        }
+        .journal-section {
+            box-shadow: none;
+            border: 1px solid #000;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-6">
+    <!-- Header -->
+    <div class="mb-6">
+        <div class="flex justify-between items-center">
+            <div>
+                <h1 class="text-3xl font-bold text-gray-900">Journal Entries</h1>
+                <p class="text-gray-600 mt-1">IFRS 17 Automated Journal Entries</p>
+            </div>
+            <div class="flex space-x-2 no-print">
+                <button onclick="window.print()" class="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50">
+                    <svg class="-ml-1 mr-2 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path>
+                    </svg>
+                    Print
+                </button>
+                <a href="{% url 'financial_statements:api_generate_journal_entries' %}" class="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-green-600 hover:bg-green-700">
+                    <svg class="-ml-1 mr-2 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+                    </svg>
+                    Generate Entries
+                </a>
+                <a href="{% url 'financial_statements:api_post_journal_entries' %}" class="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700">
+                    <svg class="-ml-1 mr-2 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    Post Entries
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Summary Statistics -->
+    <div class="summary-stats">
+        <div class="stat-card">
+            <div class="stat-value">{{ summary.total_entries|default:"0" }}</div>
+            <div class="stat-label">Total Entries</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value">${{ summary.total_debits|floatformat:0|default:"0" }}</div>
+            <div class="stat-label">Total Debits</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value">${{ summary.total_credits|floatformat:0|default:"0" }}</div>
+            <div class="stat-label">Total Credits</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value">{{ summary.posted_entries|default:"0" }}</div>
+            <div class="stat-label">Posted Entries</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value">{{ summary.draft_entries|default:"0" }}</div>
+            <div class="stat-label">Draft Entries</div>
+        </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="filter-section no-print">
+        <form method="get" class="grid grid-cols-1 md:grid-cols-5 gap-4">
+            <div>
+                <label for="date_from" class="block text-sm font-medium text-gray-700 mb-1">From Date</label>
+                <input type="date" id="date_from" name="date_from" value="{{ request.GET.date_from }}" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+            </div>
+            <div>
+                <label for="date_to" class="block text-sm font-medium text-gray-700 mb-1">To Date</label>
+                <input type="date" id="date_to" name="date_to" value="{{ request.GET.date_to }}" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+            </div>
+            <div>
+                <label for="status" class="block text-sm font-medium text-gray-700 mb-1">Status</label>
+                <select id="status" name="status" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                    <option value="">All Statuses</option>
+                    <option value="draft" {% if request.GET.status == 'draft' %}selected{% endif %}>Draft</option>
+                    <option value="posted" {% if request.GET.status == 'posted' %}selected{% endif %}>Posted</option>
+                    <option value="reversed" {% if request.GET.status == 'reversed' %}selected{% endif %}>Reversed</option>
+                </select>
+            </div>
+            <div>
+                <label for="entry_type" class="block text-sm font-medium text-gray-700 mb-1">Entry Type</label>
+                <select id="entry_type" name="entry_type" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                    <option value="">All Types</option>
+                    <option value="CSM_MOVEMENT" {% if request.GET.entry_type == 'CSM_MOVEMENT' %}selected{% endif %}>CSM Movement</option>
+                    <option value="LRC_MOVEMENT" {% if request.GET.entry_type == 'LRC_MOVEMENT' %}selected{% endif %}>LRC Movement</option>
+                    <option value="LIC_MOVEMENT" {% if request.GET.entry_type == 'LIC_MOVEMENT' %}selected{% endif %}>LIC Movement</option>
+                    <option value="CASH_FLOW" {% if request.GET.entry_type == 'CASH_FLOW' %}selected{% endif %}>Cash Flow</option>
+                    <option value="ADJUSTMENT" {% if request.GET.entry_type == 'ADJUSTMENT' %}selected{% endif %}>Adjustment</option>
+                </select>
+            </div>
+            <div class="flex items-end">
+                <button type="submit" class="w-full px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
+                    Apply Filters
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Journal Entries -->
+    {% if journal_entries %}
+    <div class="journal-section">
+        <h2 class="section-header">Journal Entries</h2>
+        
+        {% for entry in journal_entries %}
+        <div class="journal-entry">
+            <div class="journal-header">
+                <div class="flex items-center space-x-4">
+                    <div>
+                        <h3 class="font-semibold text-gray-900">{{ entry.reference_number }}</h3>
+                        <p class="text-sm text-gray-600">{{ entry.entry_date|date:"M d, Y" }}</p>
+                    </div>
+                    <div>
+                        <span class="status-badge status-{{ entry.status|lower }}">
+                            {{ entry.get_status_display }}
+                        </span>
+                    </div>
+                    <div class="text-sm text-gray-600">
+                        <div>Type: {{ entry.get_entry_type_display }}</div>
+                        <div>Source: {{ entry.source_reference|default:"Manual" }}</div>
+                    </div>
+                </div>
+                <div class="text-right">
+                    <div class="text-lg font-semibold">${{ entry.total_amount|floatformat:2 }}</div>
+                    <div class="text-sm text-gray-600">{{ entry.lines.count }} line{{ entry.lines.count|pluralize }}</div>
+                </div>
+            </div>
+            
+            <div class="journal-details">
+                {% if entry.description %}
+                <p class="text-sm text-gray-700 mb-3">{{ entry.description }}</p>
+                {% endif %}
+                
+                <div class="overflow-x-auto">
+                    <table class="journal-lines-table">
+                        <thead>
+                            <tr>
+                                <th>Account</th>
+                                <th>Description</th>
+                                <th class="amount">Debit</th>
+                                <th class="amount">Credit</th>
+                                <th>Product Line</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for line in entry.lines.all %}
+                            <tr>
+                                <td>
+                                    <div class="font-medium">{{ line.account.account_code }}</div>
+                                    <div class="text-xs text-gray-500">{{ line.account.account_name }}</div>
+                                </td>
+                                <td class="text-sm">{{ line.description|default:"-" }}</td>
+                                <td class="amount">
+                                    {% if line.debit_amount %}
+                                        <span class="debit">${{ line.debit_amount|floatformat:2 }}</span>
+                                    {% else %}
+                                        -
+                                    {% endif %}
+                                </td>
+                                <td class="amount">
+                                    {% if line.credit_amount %}
+                                        <span class="credit">${{ line.credit_amount|floatformat:2 }}</span>
+                                    {% else %}
+                                        -
+                                    {% endif %}
+                                </td>
+                                <td class="text-sm">{{ line.product_line.name|default:"-" }}</td>
+                            </tr>
+                            {% endfor %}
+                            
+                            <!-- Totals Row -->
+                            <tr class="border-t-2 border-gray-300 font-semibold">
+                                <td colspan="2" class="text-right">Totals:</td>
+                                <td class="amount debit">${{ entry.total_debits|floatformat:2 }}</td>
+                                <td class="amount credit">${{ entry.total_credits|floatformat:2 }}</td>
+                                <td></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                
+                {% if entry.created_by or entry.posted_by %}
+                <div class="mt-3 pt-3 border-t border-gray-200 text-xs text-gray-500">
+                    <div class="flex justify-between">
+                        <div>
+                            {% if entry.created_by %}
+                                Created by {{ entry.created_by.get_full_name|default:entry.created_by.username }} on {{ entry.created_at|date:"M d, Y g:i A" }}
+                            {% endif %}
+                        </div>
+                        <div>
+                            {% if entry.posted_by %}
+                                Posted by {{ entry.posted_by.get_full_name|default:entry.posted_by.username }} on {{ entry.posted_at|date:"M d, Y g:i A" }}
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    
+    <!-- Pagination -->
+    {% if is_paginated %}
+    <div class="pagination">
+        {% if page_obj.has_previous %}
+            <a href="?page=1{% if request.GET.date_from %}&date_from={{ request.GET.date_from }}{% endif %}{% if request.GET.date_to %}&date_to={{ request.GET.date_to }}{% endif %}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}{% if request.GET.entry_type %}&entry_type={{ request.GET.entry_type }}{% endif %}">&laquo; First</a>
+            <a href="?page={{ page_obj.previous_page_number }}{% if request.GET.date_from %}&date_from={{ request.GET.date_from }}{% endif %}{% if request.GET.date_to %}&date_to={{ request.GET.date_to }}{% endif %}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}{% if request.GET.entry_type %}&entry_type={{ request.GET.entry_type }}{% endif %}">&lsaquo; Previous</a>
+        {% endif %}
+        
+        <span class="current">
+            Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+        </span>
+        
+        {% if page_obj.has_next %}
+            <a href="?page={{ page_obj.next_page_number }}{% if request.GET.date_from %}&date_from={{ request.GET.date_from }}{% endif %}{% if request.GET.date_to %}&date_to={{ request.GET.date_to }}{% endif %}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}{% if request.GET.entry_type %}&entry_type={{ request.GET.entry_type }}{% endif %}">Next &rsaquo;</a>
+            <a href="?page={{ page_obj.paginator.num_pages }}{% if request.GET.date_from %}&date_from={{ request.GET.date_from }}{% endif %}{% if request.GET.date_to %}&date_to={{ request.GET.date_to }}{% endif %}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}{% if request.GET.entry_type %}&entry_type={{ request.GET.entry_type }}{% endif %}">Last &raquo;</a>
+        {% endif %}
+    </div>
+    {% endif %}
+    
+    {% else %}
+    <div class="journal-section">
+        <div class="text-center py-12">
+            <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            <h3 class="mt-2 text-sm font-medium text-gray-900">No journal entries found</h3>
+            <p class="mt-1 text-sm text-gray-500">Generate journal entries from your valuation runs.</p>
+            <div class="mt-6">
+                <a href="{% url 'financial_statements:api_generate_journal_entries' %}" class="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-green-600 hover:bg-green-700">
+                    <svg class="-ml-1 mr-2 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+                    </svg>
+                    Generate Journal Entries
+                </a>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Notes -->
+    <div class="journal-section">
+        <h2 class="section-header">Notes</h2>
+        <div class="text-sm text-gray-600 space-y-2">
+            <p>• Journal entries are automatically generated based on IFRS 17 valuation calculations</p>
+            <p>• All entries must balance (total debits = total credits) before posting</p>
+            <p>• Posted entries cannot be modified - create reversing entries for corrections</p>
+            <p>• CSM movements are recorded as changes in the Contractual Service Margin</p>
+            <p>• LRC movements represent changes in Liability for Remaining Coverage</p>
+            <p>• LIC movements represent changes in Liability for Incurred Claims</p>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Add interactive features
+    document.addEventListener('DOMContentLoaded', function() {
+        // Highlight journal entries on hover
+        const journalEntries = document.querySelectorAll('.journal-entry');
+        journalEntries.forEach(entry => {
+            entry.addEventListener('mouseenter', function() {
+                this.style.boxShadow = '0 4px 6px -1px rgba(0, 0, 0, 0.1)';
+            });
+            entry.addEventListener('mouseleave', function() {
+                this.style.boxShadow = 'none';
+            });
+        });
+        
+        // Auto-submit form on filter change
+        const filterSelects = document.querySelectorAll('#status, #entry_type');
+        filterSelects.forEach(select => {
+            select.addEventListener('change', function() {
+                this.form.submit();
+            });
+        });
+    });
+</script>
+{% endblock %}

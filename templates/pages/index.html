@@ -1,0 +1,210 @@
+{% extends "layouts/base.html" %}
+{% load static %}
+
+{% block title %}Welcome{% endblock %}
+
+{% block layout %}
+<div class="min-h-screen flex flex-col bg-white">
+    <!-- Top Navigation Bar -->
+    <nav class="bg-white border-b border-gray-200">
+        <div class="max-w-[1920px] mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <!-- Logo -->
+                <div class="flex items-center">
+                    {% if request.tenant and request.tenant.logo %}
+                        <img class="h-8 w-auto" src="{{ request.tenant.logo.url }}" alt="{{ request.tenant.name }}"/>
+                    {% else %}
+                        <div class="flex items-center">
+                            <span class="text-2xl font-bold text-gray-900 tracking-tight">IFRS 17</span>
+                        </div>
+                    {% endif %}
+                </div>
+                
+                {% comment %} <!-- Primary Navigation Links -->
+                <div class="hidden md:flex items-center space-x-6">
+                    <a href="#" class="text-sm font-medium text-gray-700 hover:text-gray-900">Discover</a>
+                    <a href="#" class="text-sm font-medium text-gray-700 hover:text-gray-900">Products</a>
+                    <a href="#" class="text-sm font-medium text-gray-700 hover:text-gray-900">Solutions</a>
+                    <a href="#" class="text-sm font-medium text-gray-700 hover:text-gray-900">Pricing</a>
+                    <a href="#" class="text-sm font-medium text-gray-700 hover:text-gray-900">Resources</a>
+                </div> {% endcomment %}
+                
+                <!-- Right Side Navigation -->
+                <div class="flex items-center space-x-4">
+                    <!-- Language Selector -->
+                    <div class="hidden lg:flex items-center">
+                        <select class="text-sm text-gray-700 bg-transparent border-none cursor-pointer focus:outline-none">
+                            <option>English</option>
+                        </select>
+                    </div>
+                    
+                    <!-- Contact & Support -->
+                    {% comment %} <div class="hidden lg:flex items-center space-x-4">
+                        <a href="#" class="text-sm text-gray-700 hover:text-gray-900">Contact us</a>
+                        <div class="relative">
+                            <button class="text-sm text-gray-700 hover:text-gray-900 flex items-center">
+                                Support
+                                <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                                </svg>
+                            </button>
+                        </div>
+                    </div> {% endcomment %}
+{% comment %}                     
+                    <!-- Search Icon -->
+                    <button class="hidden lg:flex items-center text-gray-700 hover:text-gray-900">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                        </svg>
+                        <span class="ml-2 text-sm">Search</span>
+                    </button>
+                     {% endcomment %}
+                    <!-- Sign In Button -->
+                    {% comment %} <a href="{% url 'accounts:login' %}" 
+                       class="hidden lg:inline-flex items-center px-4 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 transition-colors">
+                        Sign in to console
+                    </a> {% endcomment %}
+                    
+                    <!-- Create Account Button -->
+                    <a href="{% url 'accounts:login' %}" 
+                       class="inline-flex items-center px-4 py-2 border border-transparent rounded-md text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 transition-colors">
+                       Sign in 
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <div class="relative overflow-hidden">
+        <!-- Background Gradient with Abstract Shapes -->
+        <div class="absolute inset-0 bg-gradient-to-br from-indigo-50 via-indigo-100 to-indigo-200">
+            <!-- Abstract geometric shapes overlay -->
+            <div class="absolute inset-0 opacity-30">
+                <!-- Large circular shape -->
+                <div class="absolute top-20 right-20 w-96 h-96 bg-gradient-to-br from-indigo-300 to-indigo-400 rounded-full blur-3xl"></div>
+                <!-- Rectangular panes -->
+                <div class="absolute top-40 left-20 w-64 h-64 bg-gradient-to-br from-indigo-300 to-indigo-500 rounded-3xl blur-2xl transform rotate-12"></div>
+                <div class="absolute bottom-20 right-40 w-80 h-80 bg-gradient-to-br from-indigo-400 to-indigo-600 rounded-3xl blur-2xl transform -rotate-12"></div>
+                <!-- Indigo circle -->
+                <div class="absolute bottom-40 left-40 w-72 h-72 bg-gradient-to-br from-indigo-300 to-indigo-500 rounded-full blur-3xl"></div>
+            </div>
+        </div>
+        
+        <!-- Hero Content -->
+        <div class="relative max-w-[1920px] mx-auto px-4 sm:px-6 lg:px-8 py-24 lg:py-32">
+            <div class="max-w-4xl">
+                <h1 class="text-5xl lg:text-6xl font-bold text-white mb-6 leading-tight">
+                    IFRS 17 Reporting Platform
+                </h1>
+                <p class="text-xl lg:text-2xl text-white mb-8 leading-relaxed max-w-3xl">
+                    Reporting and Valuation Engine for IFRS 17 Compliance
+                </p>
+                <a href="{% url 'accounts:login' %}" 
+                   class="inline-flex items-center px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-medium rounded-md transition-colors text-base">
+                    Sign in to your account
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Benefits Section -->
+    <div class="bg-white py-16">
+        <div class="max-w-[1920px] mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="max-w-7xl mx-auto">
+                <h2 class="text-3xl font-bold text-gray-900 mb-4">Why Choose Our IFRS 17 Solution</h2>
+                <p class="text-lg text-gray-600 mb-12 max-w-3xl">
+                    Transform your insurance operations and achieve full IFRS 17 compliance with a platform designed to deliver measurable business value and strategic advantages.
+                </p>
+                
+                <!-- Benefits Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <!-- Benefit Card 1 -->
+                    <div class="bg-white border border-gray-200 rounded-lg overflow-hidden hover:shadow-lg transition-shadow">
+                        <div class="h-48 bg-gradient-to-br from-indigo-100 to-indigo-200 flex items-center justify-center">
+                            <svg class="w-20 h-20 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                        </div>
+                        <div class="p-6">
+                            <h3 class="text-xl font-semibold text-gray-900 mb-2">Achieve Regulatory Compliance Faster</h3>
+                            <p class="text-gray-600">Reduce implementation time by up to 60% with our pre-built IFRS 17 framework. Eliminate costly compliance risks and ensure your financial statements meet all regulatory requirements from day one.</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Benefit Card 2 -->
+                    <div class="bg-white border border-gray-200 rounded-lg overflow-hidden hover:shadow-lg transition-shadow">
+                        <div class="h-48 bg-gradient-to-br from-indigo-100 to-indigo-200 flex items-center justify-center">
+                            <svg class="w-20 h-20 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                            </svg>
+                        </div>
+                        <div class="p-6">
+                            <h3 class="text-xl font-semibold text-gray-900 mb-2">Accelerate Financial Reporting</h3>
+                            <p class="text-gray-600">Generate compliant balance sheets and income statements in minutes, not days. Real-time data integration means your reports are always current, enabling faster decision-making and reducing month-end closing cycles.</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Benefit Card 3 -->
+                    <div class="bg-white border border-gray-200 rounded-lg overflow-hidden hover:shadow-lg transition-shadow">
+                        <div class="h-48 bg-gradient-to-br from-indigo-100 to-indigo-200 flex items-center justify-center">
+                            <svg class="w-20 h-20 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path>
+                            </svg>
+                        </div>
+                        <div class="p-6">
+                            <h3 class="text-xl font-semibold text-gray-900 mb-2">Scale Across Your Organization</h3>
+                            <p class="text-gray-600">Manage multiple insurance entities, subsidiaries, or business units from a single platform. Our multi-tenant architecture ensures data isolation and security while reducing infrastructure costs and IT overhead.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-gray-50 border-t border-gray-200 py-12">
+        <div class="max-w-[1920px] mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="max-w-7xl mx-auto">
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-8 mb-8">
+                    <div>
+                        <h4 class="font-semibold text-gray-900 mb-4">Products</h4>
+                        <ul class="space-y-2 text-sm text-gray-600">
+                            <li><a href="#" class="hover:text-gray-900">Valuations</a></li>
+                            <li><a href="#" class="hover:text-gray-900">Reporting</a></li>
+                            <li><a href="#" class="hover:text-gray-900">Analytics</a></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4 class="font-semibold text-gray-900 mb-4">Solutions</h4>
+                        <ul class="space-y-2 text-sm text-gray-600">
+                            <li><a href="#" class="hover:text-gray-900">IFRS 17 Compliance</a></li>
+                            <li><a href="#" class="hover:text-gray-900">Actuarial Modeling</a></li>
+                            <li><a href="#" class="hover:text-gray-900">Financial Reporting</a></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4 class="font-semibold text-gray-900 mb-4">Resources</h4>
+                        <ul class="space-y-2 text-sm text-gray-600">
+                            <li><a href="#" class="hover:text-gray-900">Documentation</a></li>
+                            <li><a href="#" class="hover:text-gray-900">Support</a></li>
+                            <li><a href="#" class="hover:text-gray-900">Training</a></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4 class="font-semibold text-gray-900 mb-4">Company</h4>
+                        <ul class="space-y-2 text-sm text-gray-600">
+                            <li><a href="#" class="hover:text-gray-900">About</a></li>
+                            <li><a href="#" class="hover:text-gray-900">Contact</a></li>
+                            <li><a href="#" class="hover:text-gray-900">Careers</a></li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="border-t border-gray-200 pt-8 text-sm text-gray-600 text-center">
+                    <p>&copy; {% now "Y" %} IFRS 17 Reporting. All rights reserved.</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+</div>
+{% endblock %}

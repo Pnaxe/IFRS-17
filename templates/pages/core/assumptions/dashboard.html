@@ -1,0 +1,491 @@
+{% extends "layouts/core_layout.html" %}
+{% load static %}
+
+{% block title %}Assumptions Dashboard{% endblock %}
+
+{% block sidebar %}
+    {% include "sidebars/assumptions.html" %}
+{% endblock %}
+
+{% block content %}
+<div class="flex flex-col flex-1 max-h-full p-2 overflow-y-auto">
+    <!-- Header Section -->
+    <div class="bg-gradient-to-r rounded-sm from-indigo-900 via-blue-900 to-indigo-900 text-white mb-6">
+        <div class="px-6 py-8">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h1 class="text-3xl font-bold tracking-tight">Assumptions Dashboard</h1>
+                    <p class="mt-2 text-blue-100">Comprehensive actuarial assumptions and market data management</p>
+                    <div class="mt-4 flex items-center space-x-6">
+                        <div class="flex items-center">
+                            <div class="h-2 w-2 bg-green-400 rounded-full animate-pulse mr-2"></div>
+                            <span class="text-sm text-blue-100">System Online</span>
+                        </div>
+                        {% if last_updated %}
+                        <div class="text-sm text-blue-100">
+                            Last Updated: <span class="font-medium">{{ last_updated|date:"M d, Y H:i" }}</span>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="bg-white/10 backdrop-blur-sm rounded-lg p-4 border border-white/20">
+                    <div class="text-2xl font-bold">{{ total_assumptions|default:"0" }}</div>
+                    <div class="text-sm text-blue-100">Total Assumptions</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Key Statistics Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
+        <!-- Total Assumptions Card -->
+        <div class="bg-white rounded-sm shadow-sm border border-slate-200 hover:shadow-md transition-shadow duration-200">
+            <div class="p-6">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0">
+                        <div class="w-12 h-12 bg-indigo-500 rounded-lg flex items-center justify-center">
+                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="ml-4 flex-1">
+                        <p class="text-sm font-medium text-slate-600">Total Assumptions</p>
+                        <p class="text-2xl font-bold text-slate-900">{{ total_assumptions|default:"0" }}</p>
+                    </div>
+                </div>
+                <div class="mt-4 pt-4 border-t border-slate-100">
+                    <a href="{% url 'assumptions:assumption-sets' %}" class="text-sm font-medium text-indigo-600 hover:text-indigo-500">
+                        View all assumptions →
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Approved Assumption Sets Card -->
+        <div class="bg-white rounded-sm shadow-sm border border-slate-200 hover:shadow-md transition-shadow duration-200">
+            <div class="p-6">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0">
+                        <div class="w-12 h-12 bg-green-500 rounded-lg flex items-center justify-center">
+                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="ml-4 flex-1">
+                        <p class="text-sm font-medium text-slate-600">Approved Sets</p>
+                        <p class="text-2xl font-bold text-slate-900">{{ approved_assumption_sets|default:"0" }}</p>
+                    </div>
+                </div>
+                <div class="mt-4 pt-4 border-t border-slate-100">
+                    <a href="{% url 'assumptions:assumption-sets' %}" class="text-sm font-medium text-indigo-600 hover:text-indigo-500">
+                        View assumption sets →
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Market Data Card -->
+        <div class="bg-white rounded-sm shadow-sm border border-slate-200 hover:shadow-md transition-shadow duration-200">
+            <div class="p-6">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0">
+                        <div class="w-12 h-12 bg-blue-500 rounded-lg flex items-center justify-center">
+                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="ml-4 flex-1">
+                        <p class="text-sm font-medium text-slate-600">Market Data</p>
+                        <p class="text-2xl font-bold text-slate-900">{{ total_market_data|default:"0" }}</p>
+                    </div>
+                </div>
+                <div class="mt-4 pt-4 border-t border-slate-100">
+                    <a href="{% url 'assumptions:exchange-rates' %}" class="text-sm font-medium text-indigo-600 hover:text-indigo-500">
+                        View market data →
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Activity Card -->
+        <div class="bg-white rounded-sm shadow-sm border border-slate-200 hover:shadow-md transition-shadow duration-200">
+            <div class="p-6">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0">
+                        <div class="w-12 h-12 bg-purple-500 rounded-lg flex items-center justify-center">
+                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="ml-4 flex-1">
+                        <p class="text-sm font-medium text-slate-600">Last 30 Days</p>
+                        <p class="text-2xl font-bold text-slate-900">{{ performance_metrics.total_assumptions_last_30_days|default:"0" }}</p>
+                    </div>
+                </div>
+                <div class="mt-4 pt-4 border-t border-slate-100">
+                    <p class="text-xs text-slate-500">
+                        Avg: {{ performance_metrics.avg_assumptions_per_day|default:"0" }}/day
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Detailed Statistics Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+        <!-- Assumption Types Overview -->
+        <div class="bg-white rounded-sm shadow-sm border border-slate-200">
+            <div class="px-6 py-4 border-b border-slate-200">
+                <h3 class="text-lg font-semibold text-slate-900">Assumption Types</h3>
+            </div>
+            <div class="p-6">
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between p-4 bg-indigo-50 rounded-sm border border-indigo-100">
+                        <div class="flex items-center">
+                            <div class="w-10 h-10 bg-indigo-500 rounded-lg flex items-center justify-center mr-3">
+                                <span class="text-white font-semibold text-sm">MT</span>
+                            </div>
+                            <div>
+                                <p class="text-sm font-medium text-slate-900">Mortality Tables</p>
+                                <p class="text-xs text-slate-500">Life expectancy assumptions</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-lg font-bold text-slate-900">{{ stats.total_mortality_tables }}</p>
+                            <a href="{% url 'assumptions:mortality-tables' %}" class="text-xs text-indigo-600 hover:text-indigo-500">View →</a>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between p-4 bg-green-50 rounded-sm border border-green-100">
+                        <div class="flex items-center">
+                            <div class="w-10 h-10 bg-green-500 rounded-lg flex items-center justify-center mr-3">
+                                <span class="text-white font-semibold text-sm">DC</span>
+                            </div>
+                            <div>
+                                <p class="text-sm font-medium text-slate-900">Discount Curves</p>
+                                <p class="text-xs text-slate-500">Interest rate assumptions</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-lg font-bold text-slate-900">{{ stats.total_discount_curves }}</p>
+                            <a href="{% url 'assumptions:discount-curves' %}" class="text-xs text-indigo-600 hover:text-indigo-500">View →</a>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between p-4 bg-yellow-50 rounded-sm border border-yellow-100">
+                        <div class="flex items-center">
+                            <div class="w-10 h-10 bg-yellow-500 rounded-lg flex items-center justify-center mr-3">
+                                <span class="text-white font-semibold text-sm">LA</span>
+                            </div>
+                            <div>
+                                <p class="text-sm font-medium text-slate-900">Lapse Assumptions</p>
+                                <p class="text-xs text-slate-500">Policy surrender rates</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-lg font-bold text-slate-900">{{ stats.total_lapse_assumptions }}</p>
+                            <a href="{% url 'assumptions:lapse-tables' %}" class="text-xs text-indigo-600 hover:text-indigo-500">View →</a>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between p-4 bg-blue-50 rounded-sm border border-blue-100">
+                        <div class="flex items-center">
+                            <div class="w-10 h-10 bg-blue-500 rounded-lg flex items-center justify-center mr-3">
+                                <span class="text-white font-semibold text-sm">EA</span>
+                            </div>
+                            <div>
+                                <p class="text-sm font-medium text-slate-900">Expense Assumptions</p>
+                                <p class="text-xs text-slate-500">Operating cost projections</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-lg font-bold text-slate-900">{{ stats.total_expense_assumptions }}</p>
+                            <a href="{% url 'assumptions:expense-assumptions' %}" class="text-xs text-indigo-600 hover:text-indigo-500">View →</a>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between p-4 bg-red-50 rounded-sm border border-red-100">
+                        <div class="flex items-center">
+                            <div class="w-10 h-10 bg-red-500 rounded-lg flex items-center justify-center mr-3">
+                                <span class="text-white font-semibold text-sm">RA</span>
+                            </div>
+                            <div>
+                                <p class="text-sm font-medium text-slate-900">Risk Adjustments</p>
+                                <p class="text-xs text-slate-500">Risk margin calculations</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-lg font-bold text-slate-900">{{ stats.total_risk_adjustments }}</p>
+                            <a href="{% url 'assumptions:risk-adjustments' %}" class="text-xs text-indigo-600 hover:text-indigo-500">View →</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Market Data Overview -->
+        <div class="bg-white rounded-sm shadow-sm border border-slate-200">
+            <div class="px-6 py-4 border-b border-slate-200">
+                <h3 class="text-lg font-semibold text-slate-900">Market Data</h3>
+            </div>
+            <div class="p-6">
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between p-4 bg-purple-50 rounded-sm border border-purple-100">
+                        <div class="flex items-center">
+                            <div class="w-10 h-10 bg-purple-500 rounded-lg flex items-center justify-center mr-3">
+                                <span class="text-white font-semibold text-sm">YC</span>
+                            </div>
+                            <div>
+                                <p class="text-sm font-medium text-slate-900">Yield Curves</p>
+                                <p class="text-xs text-slate-500">Investment return rates</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-lg font-bold text-slate-900">{{ stats.total_yield_curves }}</p>
+                            <a href="{% url 'assumptions:yield-curves' %}" class="text-xs text-indigo-600 hover:text-indigo-500">View →</a>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between p-4 bg-teal-50 rounded-sm border border-teal-100">
+                        <div class="flex items-center">
+                            <div class="w-10 h-10 bg-teal-500 rounded-lg flex items-center justify-center mr-3">
+                                <span class="text-white font-semibold text-sm">CS</span>
+                            </div>
+                            <div>
+                                <p class="text-sm font-medium text-slate-900">Credit Spreads</p>
+                                <p class="text-xs text-slate-500">Credit risk premiums</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-lg font-bold text-slate-900">{{ stats.total_credit_spreads }}</p>
+                            <a href="{% url 'assumptions:credit-spreads' %}" class="text-xs text-indigo-600 hover:text-indigo-500">View →</a>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between p-4 bg-pink-50 rounded-sm border border-pink-100">
+                        <div class="flex items-center">
+                            <div class="w-10 h-10 bg-pink-500 rounded-lg flex items-center justify-center mr-3">
+                                <span class="text-white font-semibold text-sm">EI</span>
+                            </div>
+                            <div>
+                                <p class="text-sm font-medium text-slate-900">Equity Indices</p>
+                                <p class="text-xs text-slate-500">Stock market indices</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-lg font-bold text-slate-900">{{ stats.total_equity_indices }}</p>
+                            <a href="{% url 'assumptions:equity-indices' %}" class="text-xs text-indigo-600 hover:text-indigo-500">View →</a>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between p-4 bg-orange-50 rounded-sm border border-orange-100">
+                        <div class="flex items-center">
+                            <div class="w-10 h-10 bg-orange-500 rounded-lg flex items-center justify-center mr-3">
+                                <span class="text-white font-semibold text-sm">VS</span>
+                            </div>
+                            <div>
+                                <p class="text-sm font-medium text-slate-900">Volatility Surfaces</p>
+                                <p class="text-xs text-slate-500">Market volatility data</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-lg font-bold text-slate-900">{{ stats.total_volatility_surfaces }}</p>
+                            <a href="{% url 'assumptions:volatility-surfaces' %}" class="text-xs text-indigo-600 hover:text-indigo-500">View →</a>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between p-4 bg-cyan-50 rounded-sm border border-cyan-100">
+                        <div class="flex items-center">
+                            <div class="w-10 h-10 bg-cyan-500 rounded-lg flex items-center justify-center mr-3">
+                                <span class="text-white font-semibold text-sm">ER</span>
+                            </div>
+                            <div>
+                                <p class="text-sm font-medium text-slate-900">Exchange Rates</p>
+                                <p class="text-xs text-slate-500">Currency conversion rates</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-lg font-bold text-slate-900">{{ stats.total_exchange_rates }}</p>
+                            <a href="{% url 'assumptions:exchange-rates' %}" class="text-xs text-indigo-600 hover:text-indigo-500">View →</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Activity Section -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+        <!-- Recent Assumption Sets -->
+        <div class="bg-white rounded-sm shadow-sm border border-slate-200">
+            <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+                <h3 class="text-lg font-semibold text-slate-900">Recent Assumption Sets</h3>
+                <a href="{% url 'assumptions:assumption-sets' %}" class="text-sm text-indigo-600 hover:text-indigo-500">View all →</a>
+            </div>
+            <div class="overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="min-w-full divide-y divide-slate-200">
+                        <thead class="bg-slate-50">
+                            <tr>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Name</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Status</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Updated</th>
+                            </tr>
+                        </thead>
+                        <tbody class="bg-white divide-y divide-slate-200">
+                            {% for assumption_set in recent_assumption_sets %}
+                            <tr class="hover:bg-slate-50">
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <a href="{% url 'assumptions:assumption-set-detail' pk=assumption_set.pk %}" class="text-sm font-medium text-indigo-600 hover:text-indigo-900">
+                                        {{ assumption_set.name|truncatechars:40 }}
+                                    </a>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full 
+                                        {% if assumption_set.status == 'APPROVED' %}bg-green-100 text-green-800
+                                        {% elif assumption_set.status == 'REVIEW' %}bg-yellow-100 text-yellow-800
+                                        {% elif assumption_set.status == 'DRAFT' %}bg-gray-100 text-gray-800
+                                        {% else %}bg-red-100 text-red-800{% endif %}">
+                                        {{ assumption_set.get_status_display }}
+                                    </span>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-500">
+                                    {{ assumption_set.updated_at|date:"M d, Y" }}
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="3" class="px-6 py-4 text-center text-sm text-slate-500">No assumption sets found</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Exchange Rates -->
+        <div class="bg-white rounded-sm shadow-sm border border-slate-200">
+            <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+                <h3 class="text-lg font-semibold text-slate-900">Latest Exchange Rates</h3>
+                <a href="{% url 'assumptions:exchange-rates' %}" class="text-sm text-indigo-600 hover:text-indigo-500">View all →</a>
+            </div>
+            <div class="overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="min-w-full divide-y divide-slate-200">
+                        <thead class="bg-slate-50">
+                            <tr>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Currency Pair</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Rate</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Date</th>
+                            </tr>
+                        </thead>
+                        <tbody class="bg-white divide-y divide-slate-200">
+                            {% for exchange_data in latest_exchange_data %}
+                            <tr class="hover:bg-slate-50">
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <a href="{% url 'assumptions:exchange-rate-detail' pk=exchange_data.exchange_rate.pk %}" class="text-sm font-medium text-indigo-600 hover:text-indigo-900">
+                                        {{ exchange_data.exchange_rate.base_currency.code }}/{{ exchange_data.exchange_rate.quote_currency.code }}
+                                    </a>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-900">
+                                    {{ exchange_data.rate|floatformat:4 }}
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-500">
+                                    {{ exchange_data.observation_date|date:"M d, Y" }}
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="3" class="px-6 py-4 text-center text-sm text-slate-500">No exchange rate data found</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Assumptions by Type -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Recent Mortality Tables -->
+        <div class="bg-white rounded-sm shadow-sm border border-slate-200">
+            <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+                <h3 class="text-lg font-semibold text-slate-900">Recent Mortality Tables</h3>
+                <a href="{% url 'assumptions:mortality-tables' %}" class="text-sm text-indigo-600 hover:text-indigo-500">View all →</a>
+            </div>
+            <div class="p-6">
+                <div class="space-y-3">
+                    {% for table in recent_mortality_tables %}
+                    <div class="flex items-center justify-between p-3 bg-slate-50 rounded-sm hover:bg-slate-100 transition-colors">
+                        <div class="flex-1 min-w-0">
+                            <a href="{% url 'assumptions:mortality-table-detail' pk=table.pk %}" class="text-sm font-medium text-indigo-600 hover:text-indigo-900 truncate block">
+                                {{ table.name|truncatechars:30 }}
+                            </a>
+                            <p class="text-xs text-slate-500 mt-1">{{ table.get_gender_display }} • {{ table.country.name }}</p>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <p class="text-sm text-slate-500 text-center py-4">No mortality tables found</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Discount Curves -->
+        <div class="bg-white rounded-sm shadow-sm border border-slate-200">
+            <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+                <h3 class="text-lg font-semibold text-slate-900">Recent Discount Curves</h3>
+                <a href="{% url 'assumptions:discount-curves' %}" class="text-sm text-indigo-600 hover:text-indigo-500">View all →</a>
+            </div>
+            <div class="p-6">
+                <div class="space-y-3">
+                    {% for curve in recent_discount_curves %}
+                    <div class="flex items-center justify-between p-3 bg-slate-50 rounded-sm hover:bg-slate-100 transition-colors">
+                        <div class="flex-1 min-w-0">
+                            <a href="{% url 'assumptions:discount-curve-detail' pk=curve.pk %}" class="text-sm font-medium text-indigo-600 hover:text-indigo-900 truncate block">
+                                {{ curve.name|truncatechars:30 }}
+                            </a>
+                            <p class="text-xs text-slate-500 mt-1">{{ curve.currency.code }} • {{ curve.curve_date|date:"M d, Y" }}</p>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <p class="text-sm text-slate-500 text-center py-4">No discount curves found</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Lapse Assumptions -->
+        <div class="bg-white rounded-sm shadow-sm border border-slate-200">
+            <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+                <h3 class="text-lg font-semibold text-slate-900">Recent Lapse Assumptions</h3>
+                <a href="{% url 'assumptions:lapse-tables' %}" class="text-sm text-indigo-600 hover:text-indigo-500">View all →</a>
+            </div>
+            <div class="p-6">
+                <div class="space-y-3">
+                    {% for lapse in recent_lapse_assumptions %}
+                    <div class="flex items-center justify-between p-3 bg-slate-50 rounded-sm hover:bg-slate-100 transition-colors">
+                        <div class="flex-1 min-w-0">
+                            <a href="{% url 'assumptions:lapse-table-detail' pk=lapse.pk %}" class="text-sm font-medium text-indigo-600 hover:text-indigo-900 truncate block">
+                                {{ lapse.name|truncatechars:30 }}
+                            </a>
+                            <p class="text-xs text-slate-500 mt-1">
+                                {% if lapse.product_type %}{{ lapse.product_type.name|truncatechars:20 }}{% else %}Generic{% endif %}
+                            </p>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <p class="text-sm text-slate-500 text-center py-4">No lapse assumptions found</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

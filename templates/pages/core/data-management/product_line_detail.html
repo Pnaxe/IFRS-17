@@ -1,0 +1,474 @@
+{% extends "layouts/core_layout.html" %}
+
+{% block title %}{{ product_line.name }} - Product Line Details{% endblock %}
+
+{% block sidebar %}
+    {% include "sidebars/datamanagement.html" %}
+{% endblock %}
+
+{% block content %}
+    <div class="flex-1 flex flex-col p-2 max-w-full max-h-full overflow-x-auto">
+        <!-- Header Section -->
+        <div class="bg-white rounded-sm shadow-sm border border-gray-200 p-4 mb-6">
+            <div class="flex justify-between items-start">
+                <div class="flex-1">
+                    <div class="flex items-center gap-4 mb-2">
+                        <div>
+                            <h1 class="text-base font-bold text-gray-900">{{ product_line.name }}</h1>
+                            <p class="text-gray-600 text-sm">{{ product_line.description | default:"No description available" }}</p>
+                        </div>
+                        <span class="px-3 py-1 text-xs font-medium rounded-full
+                            {% if product_line.is_active %}
+                                bg-green-100 text-green-800 border border-green-200
+                            {% else %}
+                                bg-red-100 text-red-800 border border-red-200
+                            {% endif %}">
+                            {% if product_line.is_active %}Active{% else %}Inactive{% endif %}
+                        </span>
+                    </div>
+                </div>
+                <!-- Action Buttons -->
+                <div class="flex items-center gap-3 ml-4">
+                    {% if request.GET.from_dashboard %}
+                        <a href="{% url 'data_management:dashboard' %}"
+                           class="inline-flex items-center px-4 py-2 border border-gray-300 rounded-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors">
+                            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+                            </svg>
+                            Back to Dashboard
+                        </a>
+                    {% else %}
+                        <a href="{% url 'data_management:product_lines' %}"
+                           class="inline-flex items-center px-4 py-2 border border-gray-300 rounded-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors">
+                            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+                            </svg>
+                            Back to List
+                        </a>
+                    {% endif %}
+                    <button hx-get="{% url 'data_management:product_lines_update' pk=product_line.pk %}"
+                            hx-target="#product-line-modal-content"
+                            hx-swap="innerHTML"
+                            hx-indicator="#form-indicator"
+                            class="inline-flex items-center px-4 py-2 border border-transparent rounded-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors"
+                            onclick="modal.show()">
+                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                  d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                        </svg>
+                        Edit Product Line
+                    </button>
+                </div>
+            </div>
+            <!-- Key Metrics Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 mt-6">
+                <div class="bg-gradient-to-r from-blue-50 to-blue-100 p-4 rounded-sm border border-blue-200">
+                    <div class="flex items-center">
+                        <div class="p-2 bg-blue-500 rounded-lg">
+                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"></path>
+                            </svg>
+                        </div>
+                        <div class="ml-4">
+                            <p class="text-sm font-medium text-blue-600">Product Type</p>
+                            <p class="text-base font-bold text-blue-900">{{ product_line.get_product_type_display|default:"N/A" }}</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-gradient-to-r from-green-50 to-green-100 p-4 rounded-sm border border-green-200">
+                    <div class="flex items-center">
+                        <div class="p-2 bg-green-500 rounded-lg">
+                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
+                            </svg>
+                        </div>
+                        <div class="ml-4">
+                            <p class="text-sm font-medium text-green-600">Active Contracts</p>
+                            <p class="text-base font-bold text-green-900">{{ product_line.active_contracts_count|default:0 }}</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-gradient-to-r from-purple-50 to-purple-100 p-4 rounded-sm border border-purple-200">
+                    <div class="flex items-center">
+                        <div class="p-2 bg-purple-500 rounded-lg">
+                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                            </svg>
+                        </div>
+                        <div class="ml-4">
+                            <p class="text-sm font-medium text-purple-600">Total Contracts</p>
+                            <p class="text-base font-bold text-purple-900">{{ product_line.total_contracts_count|default:0 }}</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-gradient-to-r from-orange-50 to-orange-100 p-4 rounded-sm border border-orange-200">
+                    <div class="flex items-center">
+                        <div class="p-2 bg-orange-500 rounded-lg">
+                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                            </svg>
+                        </div>
+                        <div class="ml-4">
+                            <p class="text-sm font-medium text-orange-600">Status</p>
+                            <p class="text-base font-bold text-orange-900">{% if product_line.is_active %}
+                                Active{% else %}Inactive{% endif %}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabs Section -->
+        <div class="bg-white flex-1 rounded-sm shadow-sm border border-gray-200">
+            <!-- Tab Navigation -->
+            <div class="border-b border-gray-200">
+                <nav class="-mb-px flex space-x-8 px-6" aria-label="Tabs">
+                    <button onclick="showTab('overview')" id="tab-overview"
+                            class="tab-button border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm transition-colors">
+                        <div class="flex items-center">
+                            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                            </svg>
+                            Overview
+                        </div>
+                    </button>
+                    <button onclick="showTab('product-types')" id="tab-product-types"
+                            class="tab-button border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm transition-colors">
+                        <div class="flex items-center">
+                            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"></path>
+                            </svg>
+                            Product Types
+                        </div>
+                    </button>
+                    {#                    <button onclick="showTab('cohort-groups')" id="tab-cohort-groups"#}
+                    {#                            class="tab-button border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm transition-colors">#}
+                    {#                        <div class="flex items-center">#}
+                    {#                            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">#}
+                    {#                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"#}
+                    {#                                      d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>#}
+                    {#                            </svg>#}
+                    {#                            Cohort Groups#}
+                    {#                        </div>#}
+                    {#                    </button>#}
+                    <button onclick="showTab('audit')" id="tab-audit"
+                            class="tab-button border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm transition-colors">
+                        <div class="flex items-center">
+                            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                            Audit Trail
+                        </div>
+                    </button>
+                </nav>
+            </div>
+
+            <!-- Tab Content -->
+            <div class="p-0">
+                <!-- product_line Overview Tab -->
+                <div id="content-overview" class="tab-content p-6">
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                        <!-- product_line Information -->
+                        <div class="space-y-6">
+                            <div>
+                                <h3 class="text-lg font-semibold text-gray-900 mb-4 flex items-center">
+                                    <svg class="w-5 h-5 mr-2 text-indigo-600" fill="none" stroke="currentColor"
+                                         viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                              d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                                    </svg>
+                                    Product Line Information
+                                </h3>
+                                <div class="bg-gray-50 rounded-lg p-4 space-y-4">
+                                    <div class="grid grid-cols-2 gap-4">
+                                        <div>
+                                            <dt class="text-sm font-medium text-gray-500">Product Line Name</dt>
+                                            <dd class="mt-1 text-sm text-gray-900 font-semibold">{{ product_line.name|default:"N/A" }}</dd>
+                                        </div>
+                                        <div>
+                                            <dt class="text-sm font-medium text-gray-500">Product Line Code</dt>
+                                            <dd class="mt-1 text-sm text-gray-900 font-semibold">{{ product_line.code|upper }}</dd>
+                                        </div>
+                                        <div class="col-span-2">
+                                            <dt class="text-sm font-medium text-gray-500">Business Unit</dt>
+                                            <dd class="mt-1 text-sm text-gray-900">{{ product_line.business_unit.name|default:"N/A" }}</dd>
+                                        </div>
+                                        <div class="col-span-2">
+                                            <dt class="text-sm font-medium text-gray-500">Description</dt>
+                                            <dd class="mt-1 text-sm text-gray-900">{{ product_line.description|default:"No description provided" }}</dd>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Summary Statistics -->
+                        <div class="space-y-6">
+                            <div>
+                                <h3 class="text-lg font-semibold text-gray-900 mb-4 flex items-center">
+                                    <svg class="w-5 h-5 mr-2 text-green-600" fill="none" stroke="currentColor"
+                                         viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                              d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                                    </svg>
+                                    Summary Statistics
+                                </h3>
+                                <div class="bg-gray-50 rounded-lg p-4 space-y-4">
+                                    <div class="grid grid-cols-1 gap-4">
+                                        <div>
+                                            <dt class="text-sm font-medium text-gray-500">Total Product Types</dt>
+                                            <dd class="mt-1 text-sm text-gray-900 font-semibold">{{ product_types|length|default:"0" }}</dd>
+                                        </div>
+                                        <div>
+                                            <dt class="text-sm font-medium text-gray-500">Total Cohort Groups</dt>
+                                            <dd class="mt-1 text-sm text-gray-900 font-semibold">{{ cohort_groups|length|default:"0" }}</dd>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Product Types Tab -->
+                <div id="content-product-types" class="tab-content hidden">
+                    <div class="py-4 px-6">
+                        <h3 class="text-lg font-semibold text-gray-900 flex items-center">
+                            <svg class="w-5 h-5 mr-2 text-indigo-600" fill="none" stroke="currentColor"
+                                 viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"></path>
+                            </svg>
+                            Product Types Associated
+                        </h3>
+                    </div>
+                    {% if product_types %}
+                        <div class="bg-white border border-gray-200 rounded-lg overflow-hidden">
+                            <div class="overflow-x-auto">
+                                <table class="min-w-full divide-y divide-gray-200">
+                                    <thead class="bg-gray-50">
+                                    <tr>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                            Code
+                                        </th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                            Name
+                                        </th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                            Actions
+                                        </th>
+                                    </tr>
+                                    </thead>
+                                    <tbody class="bg-white divide-y divide-gray-200">
+                                    {% for pt in product_types %}
+                                        <tr class="hover:bg-gray-50">
+                                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 font-semibold">{{ pt.code|upper }}</td>
+                                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ pt.name }}</td>
+                                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                                                <a href="{% url 'data_management:product_types_detail' pt.id %}"
+                                                   class="text-indigo-600 hover:text-indigo-800 font-medium">View
+                                                    Details</a>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    {% else %}
+                        <div class="bg-gray-50 rounded-lg p-6 text-center">
+                            <p class="text-gray-500">No product types linked to this product_line.</p>
+                        </div>
+                    {% endif %}
+
+                </div>
+
+                <!-- Cohort Groups Tab -->
+                {#                <div id="content-cohort-groups" class="tab-content hidden">#}
+                {#                    <div class="space-y-6">#}
+                {#                        <div>#}
+                {#                            <h3 class="text-lg font-semibold text-gray-900 mb-4 flex items-center">#}
+                {#                                <svg class="w-5 h-5 mr-2 text-indigo-600" fill="none" stroke="currentColor"#}
+                {#                                     viewBox="0 0 24 24">#}
+                {#                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"#}
+                {#                                          d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>#}
+                {#                                </svg>#}
+                {#                                Cohort Groups in product_line#}
+                {#                            </h3>#}
+                {#                            {% if cohort_groups %}#}
+                {#                                <div class="bg-white border border-gray-200 rounded-lg overflow-hidden">#}
+                {#                                    <div class="overflow-x-auto">#}
+                {#                                        <table class="min-w-full divide-y divide-gray-200">#}
+                {#                                            <thead class="bg-gray-50">#}
+                {#                                            <tr>#}
+                {#                                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">#}
+                {#                                                    Code#}
+                {#                                                </th>#}
+                {#                                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">#}
+                {#                                                    Issue Year#}
+                {#                                                </th>#}
+                {#                                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">#}
+                {#                                                    Profitability Group#}
+                {#                                                </th>#}
+                {#                                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">#}
+                {#                                                    Actions#}
+                {#                                                </th>#}
+                {#                                            </tr>#}
+                {#                                            </thead>#}
+                {#                                            <tbody class="bg-white divide-y divide-gray-200">#}
+                {#                                            {% for cg in cohort_groups %}#}
+                {#                                                <tr class="hover:bg-gray-50">#}
+                {#                                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 font-semibold">{{ cg.code|upper }}</td>#}
+                {#                                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ cg.issue_year }}</td>#}
+                {#                                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ cg.get_profitability_group_display }}</td>#}
+                {#                                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">#}
+                {#                                                        <a href="{% url 'data_management:cohort_groups_detail' cg.id %}"#}
+                {#                                                           class="text-indigo-600 hover:text-indigo-800 font-medium">View Details</a>#}
+                {#                                                    </td>#}
+                {#                                                </tr>#}
+                {#                                            {% endfor %}#}
+                {#                                            </tbody>#}
+                {#                                        </table>#}
+                {#                                    </div>#}
+                {#                                </div>#}
+                {#                            {% else %}#}
+                {#                                <div class="bg-gray-50 rounded-lg p-6 text-center">#}
+                {#                                    <p class="text-gray-500">No cohort groups found for this product_line.</p>#}
+                {#                                </div>#}
+                {#                            {% endif %}#}
+                {#                        </div>#}
+                {#                    </div>#}
+                {#                </div>#}
+
+                <!-- Audit Trail Tab -->
+                <div id="content-audit" class="tab-content hidden">
+                    <div class="py-4 px-6">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-6 flex items-center">
+                            <svg class="w-5 h-5 mr-2 text-indigo-600" fill="none" stroke="currentColor"
+                                 viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                            Audit Trail Information
+                        </h3>
+                    </div>
+                    <div class="bg-gray-50 rounded-lg p-6">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                            <div class="bg-white p-6 rounded-lg shadow-sm">
+                                <h4 class="text-md font-semibold text-gray-900 mb-4 flex items-center">
+                                    <svg class="w-4 h-4 mr-2 text-green-600" fill="none" stroke="currentColor"
+                                         viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                              d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+                                    </svg>
+                                    Creation Information
+                                </h4>
+                                <div class="space-y-3">
+                                    <div>
+                                        <dt class="text-sm font-medium text-gray-500">Created Date</dt>
+                                        <dd class="mt-1 text-sm text-gray-900 font-semibold">{{ product_line.created_at|date:"M d, Y H:i" }}</dd>
+                                    </div>
+                                    <div>
+                                        <dt class="text-sm font-medium text-gray-500">Created By</dt>
+                                        <dd class="mt-1 text-sm text-gray-900 font-semibold">{{ product_line.created_by.get_full_name|default:product_line.created_by.username|default:"System" }}</dd>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="bg-white p-6 rounded-lg shadow-sm">
+                                <h4 class="text-md font-semibold text-gray-900 mb-4 flex items-center">
+                                    <svg class="w-4 h-4 mr-2 text-blue-600" fill="none" stroke="currentColor"
+                                         viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                              d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                                    </svg>
+                                    Last Modification
+                                </h4>
+                                <div class="space-y-3">
+                                    <div>
+                                        <dt class="text-sm font-medium text-gray-500">Last Modified</dt>
+                                        <dd class="mt-1 text-sm text-gray-900 font-semibold">{{ product_line.updated_at|date:"M d, Y H:i" }}</dd>
+                                    </div>
+                                    <div>
+                                        <dt class="text-sm font-medium text-gray-500">Modified By</dt>
+                                        <dd class="mt-1 text-sm text-gray-900 font-semibold">{{ product_line.updated_by.get_full_name|default:"N/A" }}</dd>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% include "pages/core/data-management/modals/product_line_modal.html" with modal_id="product-line-modal" %}
+
+    <!-- Modal for Edit Form -->
+    {#    <div id="product-line-modal" class="fixed inset-0 bg-gray-500 bg-opacity-75 hidden">#}
+    {#        <div class="flex items-center justify-center min-h-screen">#}
+    {#            <div class="bg-white rounded-lg shadow-xl max-w-2xl w-full m-4">#}
+    {#                <div class="px-6 py-4 border-b border-gray-200">#}
+    {#                    <h3 class="text-lg font-medium text-gray-900">#}
+    {#                        Edit Product Line#}
+    {#                    </h3>#}
+    {#                </div>#}
+    {#                <div id="product-line-modal-content">#}
+    {#                    <!-- Form will be loaded here -->#}
+    {#                </div>#}
+    {#            </div>#}
+    {#        </div>#}
+    {#    </div>#}
+{% endblock %}
+
+{% block scripts %}
+    <script>
+        const modal = new Modal(document.getElementById('product-line-modal'), {
+            backdrop: 'static',
+            keyboard: false,
+            backdropClasses: 'bg-gray-900/50 fixed inset-0 z-40',
+        });
+
+        // Tab functionality
+        function showTab(tabName) {
+            // Hide all tab contents
+            const tabContents = document.querySelectorAll('.tab-content');
+            tabContents.forEach(content => {
+                content.classList.add('hidden');
+            });
+
+            // Remove active state from all tab buttons
+            const tabButtons = document.querySelectorAll('.tab-button');
+            tabButtons.forEach(button => {
+                button.classList.remove('border-indigo-500', 'text-indigo-600');
+                button.classList.add('border-transparent', 'text-gray-500');
+            });
+
+            // Show selected tab content
+            const selectedContent = document.getElementById(`content-${tabName}`);
+            if (selectedContent) {
+                selectedContent.classList.remove('hidden');
+            }
+
+            // Add active state to selected tab button
+            const selectedButton = document.getElementById(`tab-${tabName}`);
+            if (selectedButton) {
+                selectedButton.classList.remove('border-transparent', 'text-gray-500');
+                selectedButton.classList.add('border-indigo-500', 'text-indigo-600');
+            }
+        }
+
+        // Initialize with overview tab active
+        document.addEventListener('DOMContentLoaded', function () {
+            showTab('overview');
+        });
+    </script>
+{% endblock %}

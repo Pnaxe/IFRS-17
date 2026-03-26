@@ -1,0 +1,355 @@
+{% extends "layouts/core_layout.html" %}
+{% load static %}
+{% load mathfilters %}
+
+{% block title %}Income Statement - IFRS 17{% endblock %}
+
+{% block sidebar %}
+    {% include "sidebars/reports.html" %}
+{% endblock %}
+
+{% block content %}
+    <div class="flex flex-col flex-1 overflow-y-auto max-w-full max-h-full p-2">
+        <div class="bg-white flex-1 shadow overflow-x-hidden overflow-y-auto max-h-full max-w-full rounded-sm">
+            <div class="px-4 py-5 sm:px-6">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <h3 class="text-lg leading-6 font-medium text-gray-900">
+                            Income Statement
+                        </h3>
+                        <p class="mt-1 max-w-2xl text-sm text-gray-500">
+                            IFRS 17 Compliant Profit & Loss Statement
+                        </p>
+                    </div>
+                    <div class="flex space-x-2">
+                        <button onclick="window.print()" class="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50">
+                            <svg class="-ml-1 mr-2 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path>
+                            </svg>
+                            Print
+                        </button>
+                        <!-- Export functionality to be implemented -->
+                        <button disabled class="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-400 bg-gray-100 cursor-not-allowed">
+                            <svg class="-ml-1 mr-2 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                            </svg>
+                            Export Excel
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filters -->
+            <div class="bg-gray-50 border-t border-gray-200 px-4 py-4">
+                <form method="get" class="grid grid-cols-1 md:grid-cols-5 gap-4">
+                    <div>
+                        <label for="period_start" class="block text-sm font-medium text-gray-700 mb-1">Period Start</label>
+                        <input type="date" id="period_start" name="period_start" value="{% if period_start %}{{ period_start }}{% else %}{{ request.GET.period_start }}{% endif %}" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+                    </div>
+                    <div>
+                        <label for="period_end" class="block text-sm font-medium text-gray-700 mb-1">Period End</label>
+                        <input type="date" id="period_end" name="period_end" value="{% if period_end %}{{ period_end }}{% else %}{{ request.GET.period_end }}{% endif %}" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+                    </div>
+                    <div>
+                        <label for="business_unit" class="block text-sm font-medium text-gray-700 mb-1">Business Unit</label>
+                        <select id="business_unit" name="business_unit" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+                            <option value="">All Business Units</option>
+                            {% for unit in business_units %}
+                                <option value="{{ unit.id }}" {% if request.GET.business_unit == unit.id|stringformat:"s" %}selected{% endif %}>{{ unit.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div>
+                        <label for="currency" class="block text-sm font-medium text-gray-700 mb-1">Currency</label>
+                        <select id="currency" name="currency" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+                            <option value="">All Currencies</option>
+                            {% for curr in currencies %}
+                                <option value="{{ curr.id }}" {% if request.GET.currency == curr.id|stringformat:"s" %}selected{% endif %}>{{ curr.code }} - {{ curr.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="flex items-end">
+                        <button type="submit" class="w-full px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
+                            Apply Filters
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Period Summary -->
+            {% if income_statement %}
+            <div class="px-4 py-4">
+                <div class="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                    <div class="flex justify-center items-center">
+                        <svg class="w-6 h-6 mr-2 text-blue-600" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd"></path>
+                        </svg>
+                        <span class="font-semibold text-blue-800">Income Statement Period</span>
+                    </div>
+                    <div class="mt-2 text-sm text-center text-blue-700">
+                        Period: {{ income_statement.reporting_period_start|date:"F d, Y" }} to {{ income_statement.reporting_period_end|date:"F d, Y" }} | 
+                        {% if income_statement.business_unit %}{{ income_statement.business_unit.name }}{% else %}Consolidated{% endif %} | 
+                        {% if income_statement.currency %}{{ income_statement.currency.code }}{% else %}All Currencies{% endif %}
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Debug: Show uncategorized accounts if any -->
+            {% if income_statement.uncategorized_accounts %}
+            <div class="px-4 py-4">
+                <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
+                    <h4 class="font-semibold text-yellow-800 mb-2">Uncategorized Accounts ({{ income_statement.uncategorized_accounts|length }})</h4>
+                    <div class="text-sm text-yellow-700 space-y-1 max-h-40 overflow-y-auto">
+                        {% for acc in income_statement.uncategorized_accounts %}
+                        <div class="flex justify-between">
+                            <span>{{ acc.code }} - {{ acc.name }}</span>
+                            <span class="font-mono">{% if income_statement.currency %}{{ income_statement.currency.symbol }}{% else %}${% endif %}{{ acc.period_activity|floatformat:2 }}</span>
+                        </div>
+                        <div class="text-xs text-yellow-600 ml-4 mb-1">
+                            Type: {{ acc.type }}, IFRS17: {{ acc.ifrs17|default:"NONE" }}, IFRS4: {{ acc.ifrs4|default:"NONE" }}, Normal Balance: {{ acc.normal_balance }}
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+            {% endif %}
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 p-4">
+                <!-- REVENUE -->
+                <div class="bg-white border border-gray-200 rounded-sm p-6">
+                    <h2 class="text-lg font-semibold text-gray-900 mb-4 pb-2 border-b-2 border-gray-200">REVENUE</h2>
+                    
+                    <!-- Insurance Revenue -->
+                    <div class="mb-6">
+                        <h3 class="text-base font-semibold text-gray-800 mb-3">Insurance Revenue</h3>
+                        <div class="space-y-2">
+                            <div class="flex justify-between items-center py-1 border-b border-gray-100">
+                                <span class="text-sm">CSM Release</span>
+                                <span class="text-sm font-mono">{% if income_statement.currency %}{{ income_statement.currency.symbol }}{% else %}${% endif %}{{ income_statement.insurance_revenue_csm_release|floatformat:2|default:"0.00" }}</span>
+                            </div>
+                            <div class="flex justify-between items-center py-1 border-b border-gray-100">
+                                <span class="text-sm">Risk Adjustment Release</span>
+                                <span class="text-sm font-mono">{% if income_statement.currency %}{{ income_statement.currency.symbol }}{% else %}${% endif %}{{ income_statement.insurance_revenue_risk_adjustment_release|floatformat:2|default:"0.00" }}</span>
+                            </div>
+                            <div class="flex justify-between items-center py-1 border-b border-gray-100">
+                                <span class="text-sm">Experience Adjustments</span>
+                                <span class="text-sm font-mono">{% if income_statement.currency %}{{ income_statement.currency.symbol }}{% else %}${% endif %}{{ income_statement.insurance_revenue_experience_adjustments|floatformat:2|default:"0.00" }}</span>
+                            </div>
+                            <div class="flex justify-between items-center py-1 border-b border-gray-100">
+                                <span class="text-sm">Other Insurance Revenue</span>
+                                <span class="text-sm font-mono">{% if income_statement.currency %}{{ income_statement.currency.symbol }}{% else %}${% endif %}{{ income_statement.insurance_revenue_other|floatformat:2|default:"0.00" }}</span>
+                            </div>
+                            <div class="flex justify-between items-center py-2 border-t border-gray-300 font-medium">
+                                <span class="text-sm">Total Insurance Revenue</span>
+                                <span class="text-sm font-mono">{% if income_statement.currency %}{{ income_statement.currency.symbol }}{% else %}${% endif %}{{ income_statement.total_insurance_revenue|floatformat:2|default:"0.00" }}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Other Revenue -->
+                    <div class="mb-6">
+                        <h3 class="text-base font-semibold text-gray-800 mb-3">Other Revenue</h3>
+                        <div class="space-y-2">
+                            <div class="flex justify-between items-center py-1 border-b border-gray-100">
+                                <span class="text-sm">Investment Income</span>
+                                <span class="text-sm font-mono">{% if income_statement.currency %}{{ income_statement.currency.symbol }}{% else %}${% endif %}{{ income_statement.investment_income|floatformat:2|default:"0.00" }}</span>
+                            </div>
+                            <div class="flex justify-between items-center py-1 border-b border-gray-100">
+                                <span class="text-sm">Reinsurance Revenue</span>
+                                <span class="text-sm font-mono">{% if income_statement.currency %}{{ income_statement.currency.symbol }}{% else %}${% endif %}{{ income_statement.reinsurance_revenue|floatformat:2|default:"0.00" }}</span>
+                            </div>
+                            <div class="flex justify-between items-center py-1 border-b border-gray-100">
+                                <span class="text-sm">Reinsurance Finance Income</span>
+                                <span class="text-sm font-mono">{% if income_statement.currency %}{{ income_statement.currency.symbol }}{% else %}${% endif %}{{ income_statement.reinsurance_finance_income|floatformat:2|default:"0.00" }}</span>
+                            </div>
+                            <div class="flex justify-between items-center py-1 border-b border-gray-100">
+                                <span class="text-sm">Insurance Finance Income</span>
+                                <span class="text-sm font-mono">{% if income_statement.currency %}{{ income_statement.currency.symbol }}{% else %}${% endif %}{{ income_statement.insurance_finance_income|floatformat:2|default:"0.00" }}</span>
+                            </div>
+                            <div class="flex justify-between items-center py-1 border-b border-gray-100">
+                                <span class="text-sm">Other Income</span>
+                                <span class="text-sm font-mono">{% if income_statement.currency %}{{ income_statement.currency.symbol }}{% else %}${% endif %}{{ income_statement.other_income|floatformat:2|default:"0.00" }}</span>
+                            </div>
+                            <div class="flex justify-between items-center py-2 border-t border-gray-300 font-medium">
+                                <span class="text-sm">Total Other Revenue</span>
+                                <span class="text-sm font-mono">{% if income_statement.currency %}{{ income_statement.currency.symbol }}{% else %}${% endif %}{{ income_statement.investment_income|add:income_statement.reinsurance_revenue|add:income_statement.reinsurance_finance_income|add:income_statement.insurance_finance_income|add:income_statement.other_income|floatformat:2 }}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Total Revenue -->
+                    <div class="flex justify-between items-center py-3 border-t-2 border-b-2 border-gray-800 font-bold text-lg">
+                        <span>TOTAL REVENUE</span>
+                        <span class="font-mono">{% if income_statement.currency %}{{ income_statement.currency.symbol }}{% else %}${% endif %}{{ income_statement.total_insurance_revenue|add:income_statement.investment_income|add:income_statement.reinsurance_revenue|add:income_statement.reinsurance_finance_income|add:income_statement.insurance_finance_income|add:income_statement.other_income|floatformat:2 }}</span>
+                    </div>
+                </div>
+
+                <!-- EXPENSES -->
+                <div class="bg-white border border-gray-200 rounded-sm p-6">
+                    <h2 class="text-lg font-semibold text-gray-900 mb-4 pb-2 border-b-2 border-gray-200">EXPENSES</h2>
+                    
+                    <!-- Insurance Service Expenses -->
+                    <div class="mb-6">
+                        <h3 class="text-base font-semibold text-gray-800 mb-3">Insurance Service Expenses</h3>
+                        <div class="space-y-2">
+                            <div class="flex justify-between items-center py-1 border-b border-gray-100">
+                                <span class="text-sm">Incurred Claims - Current Period</span>
+                                <span class="text-sm font-mono">{% if income_statement.currency %}{{ income_statement.currency.symbol }}{% else %}${% endif %}{{ income_statement.incurred_claims_current_period|floatformat:2|default:"0.00" }}</span>
+                            </div>
+                            <div class="flex justify-between items-center py-1 border-b border-gray-100">
+                                <span class="text-sm">Incurred Claims - Past Periods</span>
+                                <span class="text-sm font-mono">{% if income_statement.currency %}{{ income_statement.currency.symbol }}{% else %}${% endif %}{{ income_statement.incurred_claims_past_periods|floatformat:2|default:"0.00" }}</span>
+                            </div>
+                            <div class="flex justify-between items-center py-1 border-b border-gray-100">
+                                <span class="text-sm">Amortization of Acquisition Cash Flows</span>
+                                <span class="text-sm font-mono">{% if income_statement.currency %}{{ income_statement.currency.symbol }}{% else %}${% endif %}{{ income_statement.amortization_acquisition_cashflows|floatformat:2|default:"0.00" }}</span>
+                            </div>
+                            <div class="flex justify-between items-center py-1 border-b border-gray-100">
+                                <span class="text-sm">Other Insurance Service Expenses</span>
+                                <span class="text-sm font-mono">{% if income_statement.currency %}{{ income_statement.currency.symbol }}{% else %}${% endif %}{{ income_statement.other_insurance_service_expenses|floatformat:2|default:"0.00" }}</span>
+                            </div>
+                            <div class="flex justify-between items-center py-2 border-t border-gray-300 font-medium">
+                                <span class="text-sm">Total Insurance Service Expenses</span>
+                                <span class="text-sm font-mono">{% if income_statement.currency %}{{ income_statement.currency.symbol }}{% else %}${% endif %}{{ income_statement.total_insurance_service_expenses|floatformat:2|default:"0.00" }}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Other Expenses -->
+                    <div class="mb-6">
+                        <h3 class="text-base font-semibold text-gray-800 mb-3">Other Expenses</h3>
+                        <div class="space-y-2">
+                            <div class="flex justify-between items-center py-1 border-b border-gray-100">
+                                <span class="text-sm">Reinsurance Expenses</span>
+                                <span class="text-sm font-mono">{% if income_statement.currency %}{{ income_statement.currency.symbol }}{% else %}${% endif %}{{ income_statement.reinsurance_expenses|floatformat:2|default:"0.00" }}</span>
+                            </div>
+                            <div class="flex justify-between items-center py-1 border-b border-gray-100">
+                                <span class="text-sm">Reinsurance Finance Expenses</span>
+                                <span class="text-sm font-mono">{% if income_statement.currency %}{{ income_statement.currency.symbol }}{% else %}${% endif %}{{ income_statement.reinsurance_finance_expenses|floatformat:2|default:"0.00" }}</span>
+                            </div>
+                            <div class="flex justify-between items-center py-1 border-b border-gray-100">
+                                <span class="text-sm">Insurance Finance Expenses</span>
+                                <span class="text-sm font-mono">{% if income_statement.currency %}{{ income_statement.currency.symbol }}{% else %}${% endif %}{{ income_statement.insurance_finance_expenses|floatformat:2|default:"0.00" }}</span>
+                            </div>
+                            <div class="flex justify-between items-center py-1 border-b border-gray-100">
+                                <span class="text-sm">Other Expenses</span>
+                                <span class="text-sm font-mono">{% if income_statement.currency %}{{ income_statement.currency.symbol }}{% else %}${% endif %}{{ income_statement.other_expenses|floatformat:2|default:"0.00" }}</span>
+                            </div>
+                            <div class="flex justify-between items-center py-1 border-b border-gray-100">
+                                <span class="text-sm">Income Tax Expense</span>
+                                <span class="text-sm font-mono">{% if income_statement.currency %}{{ income_statement.currency.symbol }}{% else %}${% endif %}{{ income_statement.income_tax_expense|floatformat:2|default:"0.00" }}</span>
+                            </div>
+                            <div class="flex justify-between items-center py-2 border-t border-gray-300 font-medium">
+                                <span class="text-sm">Total Other Expenses</span>
+                                <span class="text-sm font-mono">{% if income_statement.currency %}{{ income_statement.currency.symbol }}{% else %}${% endif %}{{ income_statement.reinsurance_expenses|add:income_statement.reinsurance_finance_expenses|add:income_statement.insurance_finance_expenses|add:income_statement.other_expenses|add:income_statement.income_tax_expense|floatformat:2 }}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Total Expenses -->
+                    <div class="flex justify-between items-center py-2 border-t border-gray-300 font-medium mb-4">
+                        <span class="text-sm">TOTAL EXPENSES</span>
+                        <span class="text-sm font-mono">{% if income_statement.currency %}{{ income_statement.currency.symbol }}{% else %}${% endif %}{{ income_statement.total_insurance_service_expenses|add:income_statement.reinsurance_expenses|add:income_statement.reinsurance_finance_expenses|add:income_statement.insurance_finance_expenses|add:income_statement.other_expenses|add:income_statement.income_tax_expense|floatformat:2 }}</span>
+                    </div>
+
+                    <!-- Net Income -->
+                    <div class="mb-6">
+                        <h3 class="text-base font-semibold text-gray-800 mb-3">Net Income</h3>
+                        <div class="space-y-2">
+                            <div class="flex justify-between items-center py-1 border-b border-gray-100">
+                                <span class="text-sm">Insurance Service Result</span>
+                                <span class="text-sm font-mono">{% if income_statement.currency %}{{ income_statement.currency.symbol }}{% else %}${% endif %}{{ income_statement.insurance_service_result|floatformat:2|default:"0.00" }}</span>
+                            </div>
+                            <div class="flex justify-between items-center py-1 border-b border-gray-100">
+                                <span class="text-sm">Net Insurance Finance Result</span>
+                                <span class="text-sm font-mono">{% if income_statement.currency %}{{ income_statement.currency.symbol }}{% else %}${% endif %}{{ income_statement.net_insurance_finance_result|floatformat:2|default:"0.00" }}</span>
+                            </div>
+                            <div class="flex justify-between items-center py-1 border-b border-gray-100">
+                                <span class="text-sm">Net Reinsurance Result</span>
+                                <span class="text-sm font-mono">{% if income_statement.currency %}{{ income_statement.currency.symbol }}{% else %}${% endif %}{{ income_statement.net_reinsurance_result|floatformat:2|default:"0.00" }}</span>
+                            </div>
+                            <div class="flex justify-between items-center py-1 border-b border-gray-100">
+                                <span class="text-sm">Net Other Income</span>
+                                <span class="text-sm font-mono">{% if income_statement.currency %}{{ income_statement.currency.symbol }}{% else %}${% endif %}{{ income_statement.investment_income|add:income_statement.other_income|sub:income_statement.other_expenses|floatformat:2 }}</span>
+                            </div>
+                            <div class="flex justify-between items-center py-2 border-t border-gray-300 font-medium">
+                                <span class="text-sm">Profit Before Tax</span>
+                                <span class="text-sm font-mono">{% if income_statement.currency %}{{ income_statement.currency.symbol }}{% else %}${% endif %}{{ income_statement.profit_before_tax|floatformat:2|default:"0.00" }}</span>
+                            </div>
+                            <div class="flex justify-between items-center py-2 border-t border-gray-300 font-medium">
+                                <span class="text-sm">NET INCOME</span>
+                                <span class="text-sm font-mono">{% if income_statement.currency %}{{ income_statement.currency.symbol }}{% else %}${% endif %}{{ income_statement.net_income|floatformat:2|default:"0.00" }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- IFRS 17 Specific Information -->
+            {% if income_statement %}
+            <div class="p-4 border-t border-gray-200">
+                <h2 class="text-lg font-semibold text-gray-900 mb-4">IFRS 17 Income Statement Summary</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="bg-white border border-gray-200 rounded-sm p-4">
+                        <h4 class="font-semibold text-gray-800 mb-3">Revenue Breakdown</h4>
+                        <div class="space-y-2 text-sm">
+                            <div class="flex justify-between">
+                                <span>Total Insurance Revenue</span>
+                                <span class="font-mono">{% if income_statement.currency %}{{ income_statement.currency.symbol }}{% else %}${% endif %}{{ income_statement.total_insurance_revenue|floatformat:2|default:"0.00" }}</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span>Investment Income</span>
+                                <span class="font-mono">{% if income_statement.currency %}{{ income_statement.currency.symbol }}{% else %}${% endif %}{{ income_statement.investment_income|floatformat:2|default:"0.00" }}</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span>Other Income</span>
+                                <span class="font-mono">{% if income_statement.currency %}{{ income_statement.currency.symbol }}{% else %}${% endif %}{{ income_statement.other_income|floatformat:2|default:"0.00" }}</span>
+                            </div>
+                            <div class="flex justify-between font-semibold border-t pt-2">
+                                <span>Total Revenue</span>
+                                <span class="font-mono">{% if income_statement.currency %}{{ income_statement.currency.symbol }}{% else %}${% endif %}{{ income_statement.total_insurance_revenue|add:income_statement.investment_income|add:income_statement.other_income|floatformat:2 }}</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white border border-gray-200 rounded-sm p-4">
+                        <h4 class="font-semibold text-gray-800 mb-3">Expense Breakdown</h4>
+                        <div class="space-y-2 text-sm">
+                            <div class="flex justify-between">
+                                <span>Total Insurance Service Expenses</span>
+                                <span class="font-mono">{% if income_statement.currency %}{{ income_statement.currency.symbol }}{% else %}${% endif %}{{ income_statement.total_insurance_service_expenses|floatformat:2|default:"0.00" }}</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span>Other Expenses</span>
+                                <span class="font-mono">{% if income_statement.currency %}{{ income_statement.currency.symbol }}{% else %}${% endif %}{{ income_statement.other_expenses|floatformat:2|default:"0.00" }}</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span>Income Tax Expense</span>
+                                <span class="font-mono">{% if income_statement.currency %}{{ income_statement.currency.symbol }}{% else %}${% endif %}{{ income_statement.income_tax_expense|floatformat:2|default:"0.00" }}</span>
+                            </div>
+                            <div class="flex justify-between font-semibold border-t pt-2">
+                                <span>Total Expenses</span>
+                                <span class="font-mono">{% if income_statement.currency %}{{ income_statement.currency.symbol }}{% else %}${% endif %}{{ income_statement.total_insurance_service_expenses|add:income_statement.other_expenses|add:income_statement.income_tax_expense|floatformat:2 }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Notes -->
+            <div class="p-4 border-t border-gray-200">
+                <h2 class="text-lg font-semibold text-gray-900 mb-4">Notes</h2>
+                <div class="text-sm text-gray-600 space-y-2">
+                    <p>• This income statement is prepared in accordance with IFRS 17 - Insurance Contracts</p>
+                    <p>• Insurance revenue is recognized based on the pattern of insurance service provided</p>
+                    <p>• CSM is released to revenue over the coverage period based on coverage units</p>
+                    <p>• All amounts are presented in {% if income_statement.currency %}{{ income_statement.currency.code }} ({{ income_statement.currency.name }}){% else %}USD{% endif %}</p>
+                    <p>• Period activity calculated from Chart of Accounts for {{ income_statement.reporting_period_start|date:"F d, Y" }} to {{ income_statement.reporting_period_end|date:"F d, Y" }}</p>
+                    <p>• Comparative figures have been restated where necessary to conform with current year presentation</p>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

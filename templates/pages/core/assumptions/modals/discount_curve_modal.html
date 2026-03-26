@@ -1,0 +1,9 @@
+{% extends "components/modal.html" %}
+
+{% block modal_id %}discount-curve-modal{% endblock %}
+{% block modal_title %}Add New Discount Curve{% endblock %}
+
+{% block modal_content %}
+{#    {% include "pages/core/assumptions/forms/discount_curve_form.html" %}#}
+    {% include "components/overlay-loading-spinner.html" with overlay_id="form-indicator" %}
+{% endblock %}

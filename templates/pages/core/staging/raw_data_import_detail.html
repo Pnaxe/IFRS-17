@@ -1,0 +1,552 @@
+{% extends "layouts/core_layout.html" %}
+{% load static %}
+
+{% block title %}{{ import_session.source_system }} - Import Details{% endblock %}
+
+{% block sidebar %}
+    {% include "sidebars/staging.html" %}
+{% endblock %}
+
+{% block content %}
+    <div class="flex-1 flex flex-col p-0 max-w-full max-h-full overflow-hidden p-2">
+        <!-- Header Section -->
+        <div class="bg-white rounded-sm shadow-sm border border-gray-200 p-4 mb-6">
+            <div class="flex justify-between items-start">
+                <div class="flex-1">
+                    <div class="flex items-center gap-4 mb-2">
+                        <div>
+                            <h1 class="text-base font-bold text-gray-900">{{ import_session.source_system }} - Import Session</h1>
+                            <p class="text-gray-600 text-sm">{{ import_session.file_name|default:"No file name" }} - {{ import_session.import_date|date:"M d, Y H:i" }}</p>
+                        </div>
+                        <span class="px-3 py-1 text-xs font-medium rounded-full
+                            {% if import_session.status == 'COMPLETED' %}
+                                bg-indigo-100 text-indigo-800 border border-indigo-200
+                            {% elif import_session.status == 'FAILED' %}
+                                bg-gray-100 text-gray-800 border border-gray-200
+                            {% elif import_session.status == 'IMPORTING' %}
+                                bg-gray-100 text-gray-800 border border-gray-200
+                            {% else %}
+                                bg-gray-100 text-gray-800 border border-gray-200
+                            {% endif %}">
+                            {{ import_session.get_status_display }}
+                        </span>
+                    </div>
+                </div>
+                <!-- Action Buttons -->
+                <div class="flex items-center gap-3 ml-4">
+                    <a href="{% url 'staging:raw_data_imports' %}"
+                       class="inline-flex items-center px-4 py-2 border border-gray-300 rounded-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors">
+                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                  d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+                        </svg>
+                        Back to List
+                    </a>
+                </div>
+            </div>
+            <!-- Key Metrics Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 mt-6">
+                <div class="bg-gradient-to-r from-indigo-50 to-indigo-100 p-4 rounded-sm border border-indigo-200">
+                    <div class="flex items-center">
+                        <div class="p-2 bg-indigo-500 rounded-lg">
+                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                            </svg>
+                        </div>
+                        <div class="ml-4 flex-1">
+                            <p class="text-sm font-medium text-indigo-600">Total Records</p>
+                            <p class="text-base font-bold text-indigo-900">{{ import_session.total_records|default:0 }}</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-gradient-to-r from-indigo-50 to-indigo-100 p-4 rounded-sm border border-indigo-200">
+                    <div class="flex items-center">
+                        <div class="p-2 bg-indigo-500 rounded-lg">
+                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                        </div>
+                        <div class="ml-4 flex-1">
+                            <p class="text-sm font-medium text-indigo-600">Imported</p>
+                            <p class="text-base font-bold text-indigo-900">{{ import_session.imported_records|default:0 }}</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-gradient-to-r from-gray-50 to-gray-100 p-4 rounded-sm border border-gray-200">
+                    <div class="flex items-center">
+                        <div class="p-2 bg-gray-500 rounded-lg">
+                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                        </div>
+                        <div class="ml-4 flex-1">
+                            <p class="text-sm font-medium text-gray-600">Errors</p>
+                            <p class="text-base font-bold text-gray-900">{{ import_session.error_count|default:0 }}</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-gradient-to-r from-indigo-50 to-indigo-100 p-4 rounded-sm border border-indigo-200">
+                    <div class="flex items-center">
+                        <div class="p-2 bg-indigo-500 rounded-lg">
+                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                            </svg>
+                        </div>
+                        <div class="ml-4 flex-1">
+                            <p class="text-sm font-medium text-indigo-600">Success Rate</p>
+                            <p class="text-base font-bold text-indigo-900">{{ success_rate }}%</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Progress Bar Section -->
+            {% if import_session.status == 'IMPORTING' or import_session.total_records > 0 %}
+            <div class="mt-6 bg-white p-4 rounded-sm border border-gray-200">
+                <div class="mb-3">
+                    <div class="flex justify-between items-center mb-2">
+                        <h3 class="text-sm font-medium text-gray-900">Import Progress</h3>
+                        <span class="text-sm text-gray-600">
+                            {{ import_session.imported_records|default:0 }} / {{ import_session.total_records|default:0 }} records
+                        </span>
+                    </div>
+                    <div class="w-full bg-gray-200 rounded-full h-3 overflow-hidden">
+                        <div class="h-full bg-indigo-600 rounded-full transition-all duration-300 ease-out" 
+                             style="width: {% if import_session.total_records > 0 %}{{ success_rate }}%{% else %}0%{% endif %}">
+                        </div>
+                    </div>
+                    <div class="mt-2 flex justify-between text-xs text-gray-500">
+                        <span>{{ success_rate }}% Complete</span>
+                        {% if import_session.error_count > 0 %}
+                        <span class="text-red-600">{{ import_session.error_count }} errors</span>
+                        {% else %}
+                        <span class="text-green-600">No errors</span>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                {% if import_session.status == 'IMPORTING' %}
+                <div class="mt-4 flex items-center text-sm text-indigo-600 progress-indicator">
+                    <svg class="animate-spin h-4 w-4 mr-2" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                    <span>Import in progress... This page will auto-refresh every 5 seconds</span>
+                </div>
+                {% endif %}
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Tabs Section -->
+        <div class="bg-white flex-1 flex flex-col rounded-sm shadow-sm border border-gray-200 max-w-full max-h-full overflow-hidden">
+            <!-- Tab Navigation -->
+            <div class="border-b border-gray-200">
+                <nav class="-mb-px flex space-x-8 px-6" aria-label="Tabs">
+                    <button onclick="showTab('overview')" id="tab-overview"
+                            class="tab-button border-indigo-500 text-indigo-600 whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm">
+                        <div class="flex items-center">
+                            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                            </svg>
+                            Overview
+                        </div>
+                    </button>
+                    <button onclick="showTab('data')" id="tab-data"
+                            class="tab-button border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm transition-colors">
+                        <div class="flex items-center">
+                            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4"></path>
+                            </svg>
+                            Imported Data
+                        </div>
+                    </button>
+                    <button onclick="showTab('errors')" id="tab-errors"
+                            class="tab-button border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm transition-colors">
+                        <div class="flex items-center">
+                            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                            Errors
+                        </div>
+                    </button>
+                    <button onclick="showTab('audit')" id="tab-audit"
+                            class="tab-button border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm transition-colors">
+                        <div class="flex items-center">
+                            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                            Audit Trail
+                        </div>
+                    </button>
+                </nav>
+            </div>
+
+            <!-- Tab Content -->
+            <div class="flex-1 overflow-y-auto">
+                <!-- Overview Tab -->
+                <div id="content-overview" class="tab-content p-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <h3 class="text-sm font-medium text-gray-900 mb-4">Import Information</h3>
+                            <dl class="space-y-3">
+                                <div>
+                                    <dt class="text-sm font-medium text-gray-500">Source System</dt>
+                                    <dd class="mt-1 text-sm text-gray-900">{{ import_session.source_system }}</dd>
+                                </div>
+                                <div>
+                                    <dt class="text-sm font-medium text-gray-500">File Name</dt>
+                                    <dd class="mt-1 text-sm text-gray-900">{{ import_session.file_name|default:"-" }}</dd>
+                                </div>
+                                <div>
+                                    <dt class="text-sm font-medium text-gray-500">Status</dt>
+                                    <dd class="mt-1 text-sm text-gray-900">
+                                        <span class="px-2 py-1 text-xs font-medium rounded-full
+                                            {% if import_session.status == 'COMPLETED' %}
+                                                bg-indigo-100 text-indigo-800
+                                            {% elif import_session.status == 'FAILED' %}
+                                                bg-gray-100 text-gray-800
+                                            {% elif import_session.status == 'IMPORTING' %}
+                                                bg-gray-100 text-gray-800
+                                            {% else %}
+                                                bg-gray-100 text-gray-800
+                                            {% endif %}">
+                                            {{ import_session.get_status_display }}
+                                        </span>
+                                    </dd>
+                                </div>
+                                <div>
+                                    <dt class="text-sm font-medium text-gray-500">Import Date</dt>
+                                    <dd class="mt-1 text-sm text-gray-900">{{ import_session.import_date|date:"M d, Y H:i:s" }}</dd>
+                                </div>
+                            </dl>
+                        </div>
+                        <div>
+                            <h3 class="text-sm font-medium text-gray-900 mb-4">Import Statistics</h3>
+                            <dl class="space-y-3">
+                                <div>
+                                    <dt class="text-sm font-medium text-gray-500">Total Records</dt>
+                                    <dd class="mt-1 text-sm text-gray-900">{{ import_session.total_records|default:0 }}</dd>
+                                </div>
+                                <div>
+                                    <dt class="text-sm font-medium text-gray-500">Imported Records</dt>
+                                    <dd class="mt-1 text-sm text-gray-900">{{ import_session.imported_records|default:0 }}</dd>
+                                </div>
+                                <div>
+                                    <dt class="text-sm font-medium text-gray-500">Error Count</dt>
+                                    <dd class="mt-1 text-sm text-gray-900">{{ import_session.error_count|default:0 }}</dd>
+                                </div>
+                                <div>
+                                    <dt class="text-sm font-medium text-gray-500">Success Rate</dt>
+                                    <dd class="mt-1 text-sm text-gray-900">{{ success_rate }}%</dd>
+                                </div>
+                            </dl>
+                            
+                            <!-- Progress Bar in Overview -->
+                            {% if import_session.total_records > 0 %}
+                            <div class="mt-6">
+                                <h3 class="text-sm font-medium text-gray-900 mb-3">Progress</h3>
+                                <div class="space-y-4">
+                                    <!-- Overall Progress -->
+                                    <div>
+                                        <div class="flex justify-between items-center mb-2">
+                                            <span class="text-sm font-medium text-gray-700">Overall Progress</span>
+                                            <span class="text-sm text-gray-600">{{ success_rate }}%</span>
+                                        </div>
+                                        <div class="w-full bg-gray-200 rounded-full h-2.5">
+                                            <div class="bg-indigo-600 h-2.5 rounded-full transition-all duration-300" 
+                                                 style="width: {{ success_rate }}%"></div>
+                                        </div>
+                                        <p class="mt-1 text-xs text-gray-500">
+                                            {{ import_session.imported_records|default:0 }} of {{ import_session.total_records }} records imported
+                                        </p>
+                                    </div>
+                                    
+                                    <!-- Success vs Error Breakdown -->
+                                    <div>
+                                        <div class="flex justify-between items-center mb-2">
+                                            <span class="text-sm font-medium text-gray-700">Success vs Errors</span>
+                                        </div>
+                                        <div class="w-full bg-gray-200 rounded-full h-2.5 overflow-hidden">
+                                            {% if import_session.total_records > 0 %}
+                                                {% widthratio import_session.imported_records import_session.total_records 100 as success_percent %}
+                                                {% widthratio import_session.error_count import_session.total_records 100 as error_percent %}
+                                                <div class="h-2.5 flex">
+                                                    <div class="bg-green-500 transition-all duration-300" style="width: {{ success_percent }}%"></div>
+                                                    <div class="bg-red-500 transition-all duration-300" style="width: {{ error_percent }}%"></div>
+                                                </div>
+                                            {% endif %}
+                                        </div>
+                                        <div class="mt-1 flex justify-between text-xs">
+                                            <span class="text-green-600">{{ import_session.imported_records|default:0 }} successful</span>
+                                            <span class="text-red-600">{{ import_session.error_count|default:0 }} errors</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endif %}
+                            {% if import_session.notes %}
+                            <div class="mt-6">
+                                <h3 class="text-sm font-medium text-gray-900 mb-2">Notes</h3>
+                                <p class="text-sm text-gray-600">{{ import_session.notes }}</p>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Imported Data Tab -->
+                <div id="content-data" class="tab-content p-6 hidden">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+                        <div class="bg-indigo-50 p-4 rounded-sm border border-indigo-200">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-sm font-medium text-indigo-600">Contracts</p>
+                                    <p class="text-2xl font-bold text-indigo-900">{{ contracts_count }}</p>
+                                </div>
+                                <a href="{% url 'staging:raw_data_import' %}" class="text-indigo-600 hover:text-indigo-800">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                                    </svg>
+                                </a>
+                            </div>
+                        </div>
+                        <div class="bg-indigo-50 p-4 rounded-sm border border-indigo-200">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-sm font-medium text-indigo-600">Claims</p>
+                                    <p class="text-2xl font-bold text-indigo-900">{{ claims_count }}</p>
+                                </div>
+                                <a href="{% url 'staging:raw_claims' %}" class="text-indigo-600 hover:text-indigo-800">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                                    </svg>
+                                </a>
+                            </div>
+                        </div>
+                        <div class="bg-indigo-50 p-4 rounded-sm border border-indigo-200">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-sm font-medium text-indigo-600">Premiums</p>
+                                    <p class="text-2xl font-bold text-indigo-900">{{ premiums_count }}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    {% if recent_contracts %}
+                    <div class="mb-6">
+                        <h3 class="text-sm font-medium text-gray-900 mb-4">Recent Contracts ({{ contracts_count }} total)</h3>
+                        <div class="overflow-x-auto">
+                            <table class="min-w-full divide-y divide-gray-200">
+                                <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Contract #</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">LOB</th>
+                                    <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Premium Amount</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Currency</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
+                                </tr>
+                                </thead>
+                                <tbody class="bg-white divide-y divide-gray-200">
+                                {% for contract in recent_contracts %}
+                                    <tr>
+                                        <td class="px-4 py-3 text-sm text-gray-900">{{ contract.contract_number|default:"-" }}</td>
+                                        <td class="px-4 py-3 text-sm text-gray-500">{{ contract.line_of_business_code|default:"-" }}</td>
+                                        <td class="px-4 py-3 text-sm text-gray-900 text-right">{{ contract.premium_amount|default:"0.00"|floatformat:2 }}</td>
+                                        <td class="px-4 py-3 text-sm text-gray-500">{{ contract.currency_code|default:"-" }}</td>
+                                        <td class="px-4 py-3 text-sm text-gray-500">{{ contract.status }}</td>
+                                    </tr>
+                                {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        {% if contracts_count > 10 %}
+                        <div class="mt-4 text-center">
+                            <a href="{% url 'staging:raw_data_import' %}" class="text-sm text-indigo-600 hover:text-indigo-900">
+                                View all {{ contracts_count }} contracts →
+                            </a>
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                    
+                    {% if recent_claims %}
+                    <div class="mb-6">
+                        <h3 class="text-sm font-medium text-gray-900 mb-4">Recent Claims ({{ claims_count }} total)</h3>
+                        <div class="overflow-x-auto">
+                            <table class="min-w-full divide-y divide-gray-200">
+                                <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Claim #</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Contract #</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">LOB</th>
+                                    <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Claim Amount</th>
+                                    <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Paid Amount</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
+                                </tr>
+                                </thead>
+                                <tbody class="bg-white divide-y divide-gray-200">
+                                {% for claim in recent_claims %}
+                                    <tr>
+                                        <td class="px-4 py-3 text-sm text-gray-900">{{ claim.claim_number }}</td>
+                                        <td class="px-4 py-3 text-sm text-gray-500">{{ claim.contract_number|default:"-" }}</td>
+                                        <td class="px-4 py-3 text-sm text-gray-500">{{ claim.line_of_business_code|default:"-" }}</td>
+                                        <td class="px-4 py-3 text-sm text-gray-900 text-right">{{ claim.claim_amount|default:"0.00"|floatformat:2 }}</td>
+                                        <td class="px-4 py-3 text-sm text-gray-900 text-right">{{ claim.paid_amount|default:"0.00"|floatformat:2 }}</td>
+                                        <td class="px-4 py-3 text-sm text-gray-500">{{ claim.status }}</td>
+                                    </tr>
+                                {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        {% if claims_count > 10 %}
+                        <div class="mt-4 text-center">
+                            <a href="{% url 'staging:raw_claims' %}" class="text-sm text-indigo-600 hover:text-indigo-900">
+                                View all {{ claims_count }} claims →
+                            </a>
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- Errors Tab -->
+                <div id="content-errors" class="tab-content p-6 hidden">
+                    {% if import_session.error_message or import_session.error_count > 0 %}
+                        <div class="bg-gray-50 border border-gray-200 rounded-sm p-4 mb-4">
+                            <div class="flex">
+                                <div class="flex-shrink-0">
+                                    <svg class="h-5 w-5 text-gray-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd" />
+                                    </svg>
+                                </div>
+                                <div class="ml-3">
+                                    <h3 class="text-sm font-medium text-gray-800">Error Summary</h3>
+                                    <div class="mt-2 text-sm text-gray-700">
+                                        <p><strong>Error Count:</strong> {{ import_session.error_count }}</p>
+                                        {% if import_session.error_message %}
+                                        <p class="mt-2"><strong>Error Message:</strong></p>
+                                        <pre class="mt-1 whitespace-pre-wrap bg-gray-100 p-3 rounded">{{ import_session.error_message }}</pre>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-12">
+                            <svg class="mx-auto h-12 w-12 text-indigo-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                            <h3 class="mt-2 text-sm font-medium text-gray-900">No Errors</h3>
+                            <p class="mt-1 text-sm text-gray-500">This import completed without errors.</p>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <!-- Audit Trail Tab -->
+                <div id="content-audit" class="tab-content p-6 hidden">
+                    <dl class="space-y-3">
+                        <div>
+                            <dt class="text-sm font-medium text-gray-500">Created At</dt>
+                            <dd class="mt-1 text-sm text-gray-900">{{ import_session.created_at|date:"M d, Y H:i" }}</dd>
+                        </div>
+                        <div>
+                            <dt class="text-sm font-medium text-gray-500">Created By</dt>
+                            <dd class="mt-1 text-sm text-gray-900">{{ import_session.created_by.get_full_name|default:import_session.created_by.username }}</dd>
+                        </div>
+                        <div>
+                            <dt class="text-sm font-medium text-gray-500">Updated At</dt>
+                            <dd class="mt-1 text-sm text-gray-900">{{ import_session.updated_at|date:"M d, Y H:i" }}</dd>
+                        </div>
+                        {% if import_session.updated_by %}
+                        <div>
+                            <dt class="text-sm font-medium text-gray-500">Updated By</dt>
+                            <dd class="mt-1 text-sm text-gray-900">{{ import_session.updated_by.get_full_name|default:import_session.updated_by.username }}</dd>
+                        </div>
+                        {% endif %}
+                        <div>
+                            <dt class="text-sm font-medium text-gray-500">Version</dt>
+                            <dd class="mt-1 text-sm text-gray-900">{{ import_session.version }}</dd>
+                        </div>
+                    </dl>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block scripts %}
+    <script>
+        function showTab(tabName) {
+            // Hide all tab contents
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.add('hidden');
+            });
+
+            // Remove active styling from all tabs
+            document.querySelectorAll('.tab-button').forEach(button => {
+                button.classList.remove('border-indigo-500', 'text-indigo-600');
+                button.classList.add('border-transparent', 'text-gray-500');
+            });
+
+            // Show selected tab content
+            document.getElementById('content-' + tabName).classList.remove('hidden');
+
+            // Add active styling to selected tab
+            const activeTab = document.getElementById('tab-' + tabName);
+            activeTab.classList.remove('border-transparent', 'text-gray-500');
+            activeTab.classList.add('border-indigo-500', 'text-indigo-600');
+        }
+        
+        // Auto-refresh when import is in progress
+        {% if import_session.status == 'IMPORTING' %}
+        let refreshInterval;
+        let refreshCount = 0;
+        const maxRefreshAttempts = 360; // Stop after 30 minutes (360 * 5 seconds)
+        const REFRESH_INTERVAL = 5000; // Refresh every 5 seconds
+        
+        function startAutoRefresh() {
+            refreshInterval = setInterval(function() {
+                refreshCount++;
+                
+                // Stop refreshing after max attempts
+                if (refreshCount >= maxRefreshAttempts) {
+                    clearInterval(refreshInterval);
+                    console.log('Auto-refresh stopped after maximum attempts');
+                    // Show message to user
+                    const progressDiv = document.querySelector('.progress-indicator');
+                    if (progressDiv) {
+                        progressDiv.innerHTML = '<span class="text-yellow-600">Auto-refresh stopped. Please refresh manually to check status.</span>';
+                    }
+                    return;
+                }
+                
+                // Reload the page to get updated status
+                window.location.reload();
+            }, REFRESH_INTERVAL);
+        }
+        
+        // Start auto-refresh when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            startAutoRefresh();
+        });
+        
+        // Clean up on page unload
+        window.addEventListener('beforeunload', function() {
+            if (refreshInterval) {
+                clearInterval(refreshInterval);
+            }
+        });
+        {% endif %}
+    </script>
+{% endblock %}
+

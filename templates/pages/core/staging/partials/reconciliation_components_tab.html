@@ -1,0 +1,165 @@
+{% load mathfilters %}
+<!-- Component Roll-Forward Tab Content -->
+<div id="content-components" class="tab-content hidden flex-1 p-6 overflow-y-auto">
+    {% if lrc_components_closing %}
+        <div class="space-y-6">
+            <!-- Header -->
+            <div>
+                <h2 class="text-xl font-semibold text-gray-900 mb-2">Roll-Forward of Insurance Contract Liabilities by Components</h2>
+                <p class="text-sm text-gray-600">
+                    IFRS 17 requires reconciliation showing how each building block component moves from opening to closing balance.
+                    {% if prior_period_for_components %}
+                        Comparing period ending {{ selected_period.name }} with prior period {{ prior_period_for_components.name }}.
+                    {% else %}
+                        No prior period available for comparison.
+                    {% endif %}
+                </p>
+            </div>
+
+            <!-- LRC Components Roll-Forward -->
+            <div class="bg-white border border-gray-200 rounded-lg overflow-hidden">
+                <div class="bg-indigo-50 px-2 py-1 border-b border-gray-200">
+                    <h3 class="text-lg font-semibold text-gray-900">Liability for Remaining Coverage (LRC) - Component Roll-Forward</h3>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="min-w-full divide-y divide-gray-200">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-2 py-1 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Component</th>
+                                <th class="px-2 py-1 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Opening Balance</th>
+                                <th class="px-2 py-1 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Movement</th>
+                                <th class="px-2 py-1 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Closing Balance</th>
+                            </tr>
+                        </thead>
+                        <tbody class="bg-white divide-y divide-gray-200">
+                            <!-- UPR -->
+                            <tr>
+                                <td class="px-2 py-1 whitespace-nowrap text-sm font-medium text-gray-900">Unearned Premium Reserve (UPR)</td>
+                                <td class="px-2 py-1 whitespace-nowrap text-sm text-right text-gray-900">${{ lrc_components_opening.total_upr|floatformat:"2g"|default:"0" }}</td>
+                                <td class="px-2 py-1 whitespace-nowrap text-sm text-right {% if lrc_component_movements.upr > 0 %}text-red-600{% elif lrc_component_movements.upr < 0 %}text-green-600{% else %}text-gray-900{% endif %}">
+                                    ${{ lrc_component_movements.upr|floatformat:"2g"|default:"0" }}
+                                </td>
+                                <td class="px-2 py-1 whitespace-nowrap text-sm text-right font-semibold text-gray-900">${{ lrc_components_closing.total_upr|floatformat:"2g"|default:"0" }}</td>
+                            </tr>
+                            <!-- DAC -->
+                            <tr class="bg-gray-50">
+                                <td class="px-2 py-1 whitespace-nowrap text-sm font-medium text-gray-900">Deferred Acquisition Costs (DAC)</td>
+                                <td class="px-2 py-1 whitespace-nowrap text-sm text-right text-gray-900">${{ lrc_components_opening.total_dac|floatformat:"2g"|default:"0" }}</td>
+                                <td class="px-2 py-1 whitespace-nowrap text-sm text-right {% if lrc_component_movements.dac > 0 %}text-red-600{% elif lrc_component_movements.dac < 0 %}text-green-600{% else %}text-gray-900{% endif %}">
+                                    ${{ lrc_component_movements.dac|floatformat:"2g"|default:"0" }}
+                                </td>
+                                <td class="px-2 py-1 whitespace-nowrap text-sm text-right font-semibold text-gray-900">${{ lrc_components_closing.total_dac|floatformat:"2g"|default:"0" }}</td>
+                            </tr>
+                            <!-- Loss Component -->
+                            <tr>
+                                <td class="px-2 py-1 whitespace-nowrap text-sm font-medium text-gray-900">Loss Component</td>
+                                <td class="px-2 py-1 whitespace-nowrap text-sm text-right text-gray-900">${{ lrc_components_opening.total_loss_component|floatformat:"2g"|default:"0" }}</td>
+                                <td class="px-2 py-1 whitespace-nowrap text-sm text-right {% if lrc_component_movements.loss_component > 0 %}text-red-600{% elif lrc_component_movements.loss_component < 0 %}text-green-600{% else %}text-gray-900{% endif %}">
+                                    ${{ lrc_component_movements.loss_component|floatformat:"2g"|default:"0" }}
+                                </td>
+                                <td class="px-2 py-1 whitespace-nowrap text-sm text-right font-semibold text-gray-900">${{ lrc_components_closing.total_loss_component|floatformat:"2g"|default:"0" }}</td>
+                            </tr>
+                            <!-- Total LRC -->
+                            <tr class="bg-indigo-50 border-t-2 border-indigo-200">
+                                <td class="px-2 py-1 whitespace-nowrap text-sm font-bold text-gray-900">Total LRC</td>
+                                <td class="px-2 py-1 whitespace-nowrap text-sm text-right font-bold text-gray-900">${{ lrc_components_opening.total_lrc|floatformat:"2g"|default:"0" }}</td>
+                                <td class="px-2 py-1 whitespace-nowrap text-sm text-right font-bold {% if lrc_component_movements.lrc > 0 %}text-red-600{% elif lrc_component_movements.lrc < 0 %}text-green-600{% else %}text-gray-900{% endif %}">
+                                    ${{ lrc_component_movements.lrc|floatformat:"2g"|default:"0" }}
+                                </td>
+                                <td class="px-2 py-1 whitespace-nowrap text-sm text-right font-bold text-gray-900">${{ lrc_components_closing.total_lrc|floatformat:"2g"|default:"0" }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- LIC Components Roll-Forward -->
+            <div class="bg-white border border-gray-200 rounded-lg overflow-hidden">
+                <div class="bg-green-50 px-2 py-1 border-b border-gray-200">
+                    <h3 class="text-lg font-semibold text-gray-900">Liability for Incurred Claims (LIC) - Component Roll-Forward</h3>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="min-w-full divide-y divide-gray-200">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-2 py-1 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Component</th>
+                                <th class="px-2 py-1 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Opening Balance</th>
+                                <th class="px-2 py-1 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Movement</th>
+                                <th class="px-2 py-1 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Closing Balance</th>
+                            </tr>
+                        </thead>
+                        <tbody class="bg-white divide-y divide-gray-200">
+                            <!-- OCR -->
+                            <tr>
+                                <td class="px-2 py-1 whitespace-nowrap text-sm font-medium text-gray-900">Outstanding Claims Reserve (OCR)</td>
+                                <td class="px-2 py-1 whitespace-nowrap text-sm text-right text-gray-900">${{ lic_components_opening.total_ocr|floatformat:"2g"|default:"0" }}</td>
+                                <td class="px-2 py-1 whitespace-nowrap text-sm text-right {% if lic_component_movements.ocr > 0 %}text-red-600{% elif lic_component_movements.ocr < 0 %}text-green-600{% else %}text-gray-900{% endif %}">
+                                    ${{ lic_component_movements.ocr|floatformat:"2g"|default:"0" }}
+                                </td>
+                                <td class="px-2 py-1 whitespace-nowrap text-sm text-right font-semibold text-gray-900">${{ lic_components_closing.total_ocr|floatformat:"2g"|default:"0" }}</td>
+                            </tr>
+                            <!-- IBNR -->
+                            <tr class="bg-gray-50">
+                                <td class="px-2 py-1 whitespace-nowrap text-sm font-medium text-gray-900">IBNR Reserve</td>
+                                <td class="px-2 py-1 whitespace-nowrap text-sm text-right text-gray-900">${{ lic_components_opening.total_ibnr|floatformat:"2g"|default:"0" }}</td>
+                                <td class="px-2 py-1 whitespace-nowrap text-sm text-right {% if lic_component_movements.ibnr > 0 %}text-red-600{% elif lic_component_movements.ibnr < 0 %}text-green-600{% else %}text-gray-900{% endif %}">
+                                    ${{ lic_component_movements.ibnr|floatformat:"2g"|default:"0" }}
+                                </td>
+                                <td class="px-2 py-1 whitespace-nowrap text-sm text-right font-semibold text-gray-900">${{ lic_components_closing.total_ibnr|floatformat:"2g"|default:"0" }}</td>
+                            </tr>
+                            <!-- Best Estimate -->
+                            <tr>
+                                <td class="px-2 py-1 whitespace-nowrap text-sm font-medium text-gray-900">Best Estimate (OCR + IBNR)</td>
+                                <td class="px-2 py-1 whitespace-nowrap text-sm text-right text-gray-900">${{ lic_components_opening.total_best_estimate|floatformat:"2g"|default:"0" }}</td>
+                                <td class="px-2 py-1 whitespace-nowrap text-sm text-right {% if lic_component_movements.best_estimate > 0 %}text-red-600{% elif lic_component_movements.best_estimate < 0 %}text-green-600{% else %}text-gray-900{% endif %}">
+                                    ${{ lic_component_movements.best_estimate|floatformat:"2g"|default:"0" }}
+                                </td>
+                                <td class="px-2 py-1 whitespace-nowrap text-sm text-right font-semibold text-gray-900">${{ lic_components_closing.total_best_estimate|floatformat:"2g"|default:"0" }}</td>
+                            </tr>
+                            <!-- Risk Adjustment -->
+                            <tr class="bg-gray-50">
+                                <td class="px-2 py-1 whitespace-nowrap text-sm font-medium text-gray-900">Risk Adjustment for Non-Financial Risk</td>
+                                <td class="px-2 py-1 whitespace-nowrap text-sm text-right text-gray-900">${{ lic_components_opening.total_risk_adjustment|floatformat:"2g"|default:"0" }}</td>
+                                <td class="px-2 py-1 whitespace-nowrap text-sm text-right {% if lic_component_movements.risk_adjustment > 0 %}text-red-600{% elif lic_component_movements.risk_adjustment < 0 %}text-green-600{% else %}text-gray-900{% endif %}">
+                                    ${{ lic_component_movements.risk_adjustment|floatformat:"2g"|default:"0" }}
+                                </td>
+                                <td class="px-2 py-1 whitespace-nowrap text-sm text-right font-semibold text-gray-900">${{ lic_components_closing.total_risk_adjustment|floatformat:"2g"|default:"0" }}</td>
+                            </tr>
+                            <!-- Total LIC -->
+                            <tr class="bg-green-50 border-t-2 border-green-200">
+                                <td class="px-2 py-1 whitespace-nowrap text-sm font-bold text-gray-900">Total LIC</td>
+                                <td class="px-2 py-1 whitespace-nowrap text-sm text-right font-bold text-gray-900">${{ lic_components_opening.total_lic|floatformat:"2g"|default:"0" }}</td>
+                                <td class="px-2 py-1 whitespace-nowrap text-sm text-right font-bold {% if lic_component_movements.lic > 0 %}text-red-600{% elif lic_component_movements.lic < 0 %}text-green-600{% else %}text-gray-900{% endif %}">
+                                    ${{ lic_component_movements.lic|floatformat:"2g"|default:"0" }}
+                                </td>
+                                <td class="px-2 py-1 whitespace-nowrap text-sm text-right font-bold text-gray-900">${{ lic_components_closing.total_lic|floatformat:"2g"|default:"0" }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Summary Note -->
+            <div class="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                <div class="flex">
+                    <div class="flex-shrink-0">
+                        <svg class="h-5 w-5 text-blue-400" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"></path>
+                        </svg>
+                    </div>
+                    <div class="ml-3">
+                        <p class="text-sm text-blue-700">
+                            <strong>Note:</strong> This reconciliation shows how each component of insurance contract liabilities changed during the period. 
+                            For PAA (Premium Allocation Approach), LRC is calculated as UPR - DAC + Loss Component, and LIC is calculated as Best Estimate + Risk Adjustment.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% else %}
+        <div class="text-center py-12">
+            <p class="text-gray-500">No component roll-forward data available for the selected period.</p>
+        </div>
+    {% endif %}
+</div>
+

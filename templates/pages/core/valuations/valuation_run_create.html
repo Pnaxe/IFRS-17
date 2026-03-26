@@ -1,0 +1,301 @@
+{% extends "layouts/core_layout.html" %}
+{% load static %}
+{% load widget_tweaks %}
+
+{% block title %}Create Valuation Run{% endblock %}
+
+{% block extra_css %}
+    {{ block.super }}
+{% endblock %}
+
+{% block content %}
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Page Header -->
+        <div class="mb-8">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h1 class="text-3xl font-bold text-gray-900">Create Valuation Run</h1>
+                    <p class="mt-2 text-sm text-gray-600">
+                        Set up a new valuation calculation run
+                    </p>
+                </div>
+                <a href="{% url 'enterprise_valuations:valuation_run_list' %}"
+                   class="inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-sm shadow-sm text-gray-700 bg-white hover:bg-gray-50">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24"
+                         stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                              d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+                    </svg>
+                    Back to List
+                </a>
+            </div>
+        </div>
+
+        <!-- Form -->
+        <div class="bg-white rounded-sm shadow-md">
+            <div class="px-6 py-4 border-b border-gray-200">
+                <h2 class="text-lg font-medium text-gray-900">Valuation Run Details</h2>
+                <p class="mt-1 text-sm text-gray-500">Configure the parameters for your valuation calculation</p>
+            </div>
+            <div class="px-6 py-4">
+                <form method="post" novalidate class="space-y-6">
+                    {% csrf_token %}
+                    
+                    <!-- Form Errors -->
+                    {% if form.non_field_errors %}
+                        <div class="bg-red-50 border border-red-200 rounded-md p-4">
+                            <div class="flex">
+                                <div class="flex-shrink-0">
+                                    <svg class="h-5 w-5 text-red-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd" />
+                                    </svg>
+                                </div>
+                                <div class="ml-3">
+                                    <h3 class="text-sm font-medium text-red-800">
+                                        There were errors with your submission
+                                    </h3>
+                                    <div class="mt-2 text-sm text-red-700">
+                                        <ul class="list-disc pl-5 space-y-1">
+                                            {% for error in form.non_field_errors %}
+                                                <li>{{ error }}</li>
+                                            {% endfor %}
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% endif %}
+
+                    <!-- Basic Information -->
+                    <div>
+                        <h3 class="text-lg font-medium text-gray-900 mb-4">Basic Information</h3>
+                        <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
+                            <!-- Run Code -->
+                            <div>
+                                <label for="{{ form.run_code.id_for_label }}" class="block text-sm font-medium text-gray-700">
+                                    {{ form.run_code.label }}
+                                    {% if form.run_code.field.required %}<span class="text-red-500">*</span>{% endif %}
+                                </label>
+                                <div class="mt-1">
+                                    {{ form.run_code|add_class:"block w-full border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" }}
+                                </div>
+                                {% if form.run_code.errors %}
+                                    <p class="mt-2 text-sm text-red-600">{{ form.run_code.errors.0 }}</p>
+                                {% endif %}
+                                {% if form.run_code.help_text %}
+                                    <p class="mt-2 text-sm text-gray-500">{{ form.run_code.help_text }}</p>
+                                {% endif %}
+                            </div>
+
+                            <!-- Run Name -->
+                            <div>
+                                <label for="{{ form.run_name.id_for_label }}" class="block text-sm font-medium text-gray-700">
+                                    {{ form.run_name.label }}
+                                    {% if form.run_name.field.required %}<span class="text-red-500">*</span>{% endif %}
+                                </label>
+                                <div class="mt-1">
+                                    {{ form.run_name|add_class:"block w-full border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" }}
+                                </div>
+                                {% if form.run_name.errors %}
+                                    <p class="mt-2 text-sm text-red-600">{{ form.run_name.errors.0 }}</p>
+                                {% endif %}
+                                {% if form.run_name.help_text %}
+                                    <p class="mt-2 text-sm text-gray-500">{{ form.run_name.help_text }}</p>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Description -->
+                        <div class="mt-6">
+                            <label for="{{ form.description.id_for_label }}" class="block text-sm font-medium text-gray-700">
+                                {{ form.description.label }}
+                                {% if form.description.field.required %}<span class="text-red-500">*</span>{% endif %}
+                            </label>
+                            <div class="mt-1">
+                                {{ form.description|add_class:"block w-full border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" }}
+                            </div>
+                            {% if form.description.errors %}
+                                <p class="mt-2 text-sm text-red-600">{{ form.description.errors.0 }}</p>
+                            {% endif %}
+                            {% if form.description.help_text %}
+                                <p class="mt-2 text-sm text-gray-500">{{ form.description.help_text }}</p>
+                            {% endif %}
+                        </div>
+
+                        <!-- Assumption Set -->
+                        <div class="mt-6">
+                            <label for="{{ form.assumption_set.id_for_label }}" class="block text-sm font-medium text-gray-700">
+                                {{ form.assumption_set.label }}
+                                {% if form.assumption_set.field.required %}<span class="text-red-500">*</span>{% endif %}
+                            </label>
+                            <div class="mt-1">
+                                {{ form.assumption_set|add_class:"block w-full border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" }}
+                            </div>
+                            {% if form.assumption_set.errors %}
+                                <p class="mt-2 text-sm text-red-600">{{ form.assumption_set.errors.0 }}</p>
+                            {% endif %}
+                            {% if form.assumption_set.help_text %}
+                                <p class="mt-2 text-sm text-gray-500">{{ form.assumption_set.help_text }}</p>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Dates and Configuration -->
+                    <div>
+                        <h3 class="text-lg font-medium text-gray-900 mb-4">Dates and Configuration</h3>
+                        <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
+                            <!-- Valuation Date -->
+                            <div>
+                                <label for="{{ form.valuation_date.id_for_label }}" class="block text-sm font-medium text-gray-700">
+                                    {{ form.valuation_date.label }}
+                                    {% if form.valuation_date.field.required %}<span class="text-red-500">*</span>{% endif %}
+                                </label>
+                                <div class="mt-1">
+                                    {{ form.valuation_date|add_class:"block w-full border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" }}
+                                </div>
+                                {% if form.valuation_date.errors %}
+                                    <p class="mt-2 text-sm text-red-600">{{ form.valuation_date.errors.0 }}</p>
+                                {% endif %}
+                                {% if form.valuation_date.help_text %}
+                                    <p class="mt-2 text-sm text-gray-500">{{ form.valuation_date.help_text }}</p>
+                                {% endif %}
+                            </div>
+
+                            <!-- Reporting Date -->
+                            <div>
+                                <label for="{{ form.reporting_date.id_for_label }}" class="block text-sm font-medium text-gray-700">
+                                    {{ form.reporting_date.label }}
+                                    {% if form.reporting_date.field.required %}<span class="text-red-500">*</span>{% endif %}
+                                </label>
+                                <div class="mt-1">
+                                    {{ form.reporting_date|add_class:"block w-full border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" }}
+                                </div>
+                                {% if form.reporting_date.errors %}
+                                    <p class="mt-2 text-sm text-red-600">{{ form.reporting_date.errors.0 }}</p>
+                                {% endif %}
+                                {% if form.reporting_date.help_text %}
+                                    <p class="mt-2 text-sm text-gray-500">{{ form.reporting_date.help_text }}</p>
+                                {% endif %}
+                            </div>
+
+                            <!-- Valuation Basis -->
+                            <div>
+                                <label for="{{ form.valuation_basis.id_for_label }}" class="block text-sm font-medium text-gray-700">
+                                    {{ form.valuation_basis.label }}
+                                    {% if form.valuation_basis.field.required %}<span class="text-red-500">*</span>{% endif %}
+                                </label>
+                                <div class="mt-1">
+                                    {{ form.valuation_basis|add_class:"block w-full border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" }}
+                                </div>
+                                {% if form.valuation_basis.errors %}
+                                    <p class="mt-2 text-sm text-red-600">{{ form.valuation_basis.errors.0 }}</p>
+                                {% endif %}
+                                {% if form.valuation_basis.help_text %}
+                                    <p class="mt-2 text-sm text-gray-500">{{ form.valuation_basis.help_text }}</p>
+                                {% endif %}
+                            </div>
+
+                            <!-- Business Unit -->
+                            <div>
+                                <label for="{{ form.business_unit.id_for_label }}" class="block text-sm font-medium text-gray-700">
+                                    {{ form.business_unit.label }}
+                                    {% if form.business_unit.field.required %}<span class="text-red-500">*</span>{% endif %}
+                                </label>
+                                <div class="mt-1">
+                                    {{ form.business_unit|add_class:"block w-full border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" }}
+                                </div>
+                                {% if form.business_unit.errors %}
+                                    <p class="mt-2 text-sm text-red-600">{{ form.business_unit.errors.0 }}</p>
+                                {% endif %}
+                                {% if form.business_unit.help_text %}
+                                    <p class="mt-2 text-sm text-gray-500">{{ form.business_unit.help_text }}</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Portfolio Selection -->
+                    <div>
+                        <h3 class="text-lg font-medium text-gray-900 mb-4">Portfolio Selection</h3>
+                        
+                        <!-- Product Lines -->
+                        <div class="mb-6">
+                            <label for="{{ form.product_lines.id_for_label }}" class="block text-sm font-medium text-gray-700">
+                                {{ form.product_lines.label }}
+                                {% if form.product_lines.field.required %}<span class="text-red-500">*</span>{% endif %}
+                            </label>
+                            <div class="mt-1">
+                                {{ form.product_lines|add_class:"block w-full border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" }}
+                            </div>
+                            {% if form.product_lines.errors %}
+                                <p class="mt-2 text-sm text-red-600">{{ form.product_lines.errors.0 }}</p>
+                            {% endif %}
+                            {% if form.product_lines.help_text %}
+                                <p class="mt-2 text-sm text-gray-500">{{ form.product_lines.help_text }}</p>
+                            {% endif %}
+                        </div>
+
+                        <!-- Cohort Groups -->
+                        <div>
+                            <label for="{{ form.cohort_groups.id_for_label }}" class="block text-sm font-medium text-gray-700">
+                                {{ form.cohort_groups.label }}
+                                {% if form.cohort_groups.field.required %}<span class="text-red-500">*</span>{% endif %}
+                            </label>
+                            <div class="mt-1">
+                                {{ form.cohort_groups|add_class:"block w-full border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" }}
+                            </div>
+                            {% if form.cohort_groups.errors %}
+                                <p class="mt-2 text-sm text-red-600">{{ form.cohort_groups.errors.0 }}</p>
+                            {% endif %}
+                            {% if form.cohort_groups.help_text %}
+                                <p class="mt-2 text-sm text-gray-500">{{ form.cohort_groups.help_text }}</p>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Submit Buttons -->
+                    <div class="pt-6 border-t border-gray-200">
+                        <div class="flex justify-end space-x-3">
+                            <a href="{% url 'enterprise_valuations:valuation_run_list' %}"
+                               class="inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-sm shadow-sm text-gray-700 bg-white hover:bg-gray-50">
+                                Cancel
+                            </a>
+                            <button type="submit"
+                                    class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-sm shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24"
+                                     stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                          d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+                                </svg>
+                                Create Valuation Run
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block extra_js %}
+    {{ block.super }}
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // Auto-generate run code based on run name
+            const runNameField = document.getElementById('{{ form.run_name.id_for_label }}');
+            const runCodeField = document.getElementById('{{ form.run_code.id_for_label }}');
+            
+            if (runNameField && runCodeField && !runCodeField.value) {
+                runNameField.addEventListener('input', function () {
+                    const runName = this.value;
+                    const runCode = runName
+                        .toUpperCase()
+                        .replace(/[^A-Z0-9\s]/g, '')
+                        .replace(/\s+/g, '_')
+                        .substring(0, 20);
+                    runCodeField.value = runCode;
+                });
+            }
+        });
+    </script>
+{% endblock %}

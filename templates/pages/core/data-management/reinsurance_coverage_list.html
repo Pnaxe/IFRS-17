@@ -1,0 +1,257 @@
+{% extends "layouts/core_layout.html" %}
+
+{% block title %}Reinsurance Coverage{% endblock %}
+
+{% block sidebar %}
+    {% include "sidebars/datamanagement.html" %}
+{% endblock %}
+
+{% block content %}
+    <div class="flex-1 flex flex-col p-0 max-w-full max-h-full overflow-x-auto">
+        <!-- Header Section -->
+        <div class="bg-white rounded-sm shadow-sm border border-gray-200 p-4 mb-6">
+            <div class="flex justify-between items-center">
+                <div>
+                    <h1 class="text-base font-bold text-gray-900">Reinsurance Coverage</h1>
+                    <p class="text-gray-600 text-sm">Manage reinsurance coverage records</p>
+                </div>
+                <div class="flex items-center space-x-3">
+                    <button class="bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2 px-4 rounded-sm flex items-center"
+                            hx-get="{% url 'data_management:reinsurance_coverage_create' %}"
+                            hx-target="#reinsurance-coverage-modal-content"
+                            hx-indicator="#form-indicator"
+                            hx-swap="innerHTML"
+                            onclick="modal.show()">
+                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+                        </svg>
+                        Add New Coverage
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filters Section -->
+        <div class="bg-white rounded-sm shadow-sm border border-gray-200 p-4 mb-6">
+            <form method="get" class="space-y-4">
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                    <!-- Search -->
+                    <div>
+                        <label for="search" class="block text-sm font-medium text-gray-700 mb-1">Search</label>
+                        <input type="text" name="search" id="search" value="{{ request.GET.search }}"
+                               placeholder="Search by contract number or reinsurer..."
+                               class="w-full px-3 py-2 border border-gray-300 rounded-sm focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500">
+                    </div>
+
+                    <!-- Status Filter -->
+                    <div>
+                        <label for="status" class="block text-sm font-medium text-gray-700 mb-1">Status</label>
+                        <select name="status" id="status"
+                                class="w-full px-3 py-2 border border-gray-300 rounded-sm focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500">
+                            <option value="">All Statuses</option>
+                            <option value="active" {% if request.GET.status == 'active' %}selected{% endif %}>Active</option>
+                            <option value="inactive" {% if request.GET.status == 'inactive' %}selected{% endif %}>Inactive</option>
+                        </select>
+                    </div>
+
+                    <!-- Reinsurance Type Filter -->
+                    <div>
+                        <label for="reinsurance_type" class="block text-sm font-medium text-gray-700 mb-1">Reinsurance Type</label>
+                        <select name="reinsurance_type" id="reinsurance_type"
+                                class="w-full px-3 py-2 border border-gray-300 rounded-sm focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500">
+                            <option value="">All Types</option>
+                            <option value="quota_share" {% if request.GET.reinsurance_type == 'quota_share' %}selected{% endif %}>Quota Share</option>
+                            <option value="surplus" {% if request.GET.reinsurance_type == 'surplus' %}selected{% endif %}>Surplus</option>
+                            <option value="excess_of_loss" {% if request.GET.reinsurance_type == 'excess_of_loss' %}selected{% endif %}>Excess of Loss</option>
+                            <option value="stop_loss" {% if request.GET.reinsurance_type == 'stop_loss' %}selected{% endif %}>Stop Loss</option>
+                            <option value="facultative" {% if request.GET.reinsurance_type == 'facultative' %}selected{% endif %}>Facultative</option>
+                        </select>
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="flex items-end space-x-2">
+                        <button type="submit"
+                                class="bg-gray-600 hover:bg-gray-700 text-white font-medium py-2 px-4 rounded-sm flex items-center">
+                            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                            </svg>
+                            Filter
+                        </button>
+                        <a href="{% url 'data_management:reinsurance_coverage_list' %}"
+                           class="bg-gray-300 hover:bg-gray-400 text-gray-700 font-medium py-2 px-4 rounded-sm flex items-center">
+                            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                            </svg>
+                            Reset
+                        </a>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <!-- Table Section -->
+        <div class="bg-white rounded-sm shadow-sm border border-gray-200 flex-1 overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                Contract Number
+                            </th>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                Reinsurer
+                            </th>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                Cohort Group
+                            </th>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                Coverage %
+                            </th>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                Effective Date
+                            </th>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                Termination Date
+                            </th>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                Status
+                            </th>
+                            <th scope="col" class="relative px-6 py-3">
+                                <span class="sr-only">Actions</span>
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody class="bg-white divide-y divide-gray-200">
+                        {% for coverage in object_list %}
+                            <tr class="hover:bg-gray-50">
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="text-sm font-medium text-gray-900">
+                                        <a href="{% url 'data_management:reinsurance_coverage_detail' coverage.id %}"
+                                           class="text-indigo-600 hover:text-indigo-700">
+                                            {{ coverage.reinsurance_contract.contract_number }}
+                                        </a>
+                                    </div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="text-sm text-gray-900">{{ coverage.reinsurance_contract.reinsurer_name|default:"N/A" }}</div>
+                                    <div class="text-sm text-gray-500">{{ coverage.reinsurance_contract.reinsurer_country.name|default:"N/A" }}</div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="text-sm text-gray-900">
+                                        {% if coverage.cohort_group %}
+                                            <a href="{% url 'data_management:cohort_groups_detail' coverage.cohort_group.id %}"
+                                               class="text-indigo-600 hover:text-indigo-700">
+                                                {{ coverage.cohort_group.name }}
+                                            </a>
+                                        {% else %}
+                                            N/A
+                                        {% endif %}
+                                    </div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="text-sm font-medium text-gray-900">{{ coverage.effective_coverage_percentage|floatformat:2|default:"0" }}%</div>
+                                    {% if coverage.coverage_percentage_override %}
+                                        <div class="text-xs text-gray-500">(Override: {{ coverage.coverage_percentage_override|floatformat:2 }}%)</div>
+                                    {% endif %}
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                                    {{ coverage.effective_date|date:"M d, Y"|default:"N/A" }}
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                                    {{ coverage.termination_date|date:"M d, Y"|default:"N/A" }}
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full
+                                        {% if coverage.is_active %}
+                                            bg-green-100 text-green-800
+                                        {% else %}
+                                            bg-red-100 text-red-800
+                                        {% endif %}">
+                                        {% if coverage.is_active %}Active{% else %}Inactive{% endif %}
+                                    </span>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                    <div class="flex items-center justify-end space-x-2">
+                                        <button class="text-indigo-600 hover:text-indigo-900 p-1 rounded"
+                                                hx-get="{% url 'data_management:reinsurance_coverage_update' coverage.id %}"
+                                                hx-target="#reinsurance-coverage-modal-content"
+                                                hx-indicator="#form-indicator"
+                                                hx-swap="innerHTML"
+                                                onclick="modal.show()"
+                                                title="Edit Coverage">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                      d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                                            </svg>
+                                        </button>
+                                        <a href="{% url 'data_management:reinsurance_coverage_detail' coverage.id %}"
+                                           class="text-gray-600 hover:text-gray-900 p-1 rounded"
+                                           title="View Details">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                      d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                      d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                                            </svg>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="8" class="px-6 py-12 text-center">
+                                    <div class="flex flex-col items-center justify-center">
+                                        <svg class="w-12 h-12 text-gray-400 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                  d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                                        </svg>
+                                        <h3 class="text-lg font-medium text-gray-900 mb-2">No reinsurance coverage found</h3>
+                                        <p class="text-gray-500 mb-4">Get started by creating your first reinsurance coverage record.</p>
+                                        <button class="bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2 px-4 rounded-sm flex items-center"
+                                                hx-get="{% url 'data_management:reinsurance_coverage_create' %}"
+                                                hx-target="#reinsurance-coverage-modal-content"
+                                                hx-indicator="#form-indicator"
+                                                hx-swap="innerHTML"
+                                                onclick="modal.show()">
+                                            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+                                            </svg>
+                                            Add New Coverage
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination -->
+            {% if is_paginated %}
+                <div class="bg-white px-4 py-3 border-t border-gray-200 sm:px-6">
+                    {% include "components/pagination.html" with page_obj=page_obj %}
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Include the reinsurance coverage modal -->
+    {% include "pages/core/data-management/modals/reinsurance_coverage_modal.html" with is_form=True modal_id="reinsurance-coverage-modal" modal_title="Reinsurance Coverage" %}
+
+{% endblock %}
+
+{% block scripts %}
+    <script>
+        const modal = new Modal(document.getElementById('reinsurance-coverage-modal'), {
+            backdrop: 'static',
+            keyboard: false,
+            backdropClasses: 'bg-gray-900/50 fixed inset-0 z-40',
+        });
+
+        const handleShow = () => {
+            modal.show()
+        }
+    </script>
+{% endblock %}

@@ -1,0 +1,400 @@
+{% extends "layouts/core_layout.html" %}
+{% load static %}
+
+{% block title %}Data Management Dashboard{% endblock %}
+
+{% block sidebar %}
+    {% include "sidebars/datamanagement.html" %}
+{% endblock %}
+
+{% block content %}
+<div class="flex flex-col flex-1 max-h-full p-2 overflow-y-auto">
+    <!-- Header Section -->
+    <div class="bg-gradient-to-r rounded-sm from-purple-900 via-indigo-900 to-purple-900 text-white mb-6">
+        <div class="px-6 py-8">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h1 class="text-3xl font-bold tracking-tight">Data Management Dashboard</h1>
+                    <p class="mt-2 text-purple-100">Insurance contracts and related data management</p>
+                    <div class="mt-4 flex items-center space-x-6">
+                        <div class="flex items-center">
+                            <div class="h-2 w-2 bg-green-400 rounded-full animate-pulse mr-2"></div>
+                            <span class="text-sm text-purple-100">System Online</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-white/10 backdrop-blur-sm rounded-lg p-4 border border-white/20">
+                    <div class="text-2xl font-bold">{{ contract_count|default:"0" }}</div>
+                    <div class="text-sm text-purple-100">Total Contracts</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Key Statistics Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
+        <!-- Contracts Card -->
+        <div class="bg-white rounded-sm shadow-sm border border-slate-200 hover:shadow-md transition-shadow duration-200">
+            <div class="p-6">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0">
+                        <div class="w-12 h-12 bg-blue-500 rounded-lg flex items-center justify-center">
+                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m-6-8h6M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="ml-4 flex-1">
+                        <p class="text-sm font-medium text-slate-600">Insurance Contracts</p>
+                        <p class="text-2xl font-bold text-slate-900">{{ contract_count|default:"0" }}</p>
+                    </div>
+                </div>
+                <div class="mt-4 pt-4 border-t border-slate-100">
+                    <a href="{% url 'data_management:insurance-contracts' %}" class="text-sm font-medium text-indigo-600 hover:text-indigo-500">
+                        View all contracts →
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Product Lines Card -->
+        <div class="bg-white rounded-sm shadow-sm border border-slate-200 hover:shadow-md transition-shadow duration-200">
+            <div class="p-6">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0">
+                        <div class="w-12 h-12 bg-indigo-500 rounded-lg flex items-center justify-center">
+                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="ml-4 flex-1">
+                        <p class="text-sm font-medium text-slate-600">Product Lines</p>
+                        <p class="text-2xl font-bold text-slate-900">{{ product_line_count|default:"0" }}</p>
+                    </div>
+                </div>
+                <div class="mt-4 pt-4 border-t border-slate-100">
+                    <a href="{% url 'data_management:product_lines' %}" class="text-sm font-medium text-indigo-600 hover:text-indigo-500">
+                        View all product lines →
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cohort Groups Card -->
+        <div class="bg-white rounded-sm shadow-sm border border-slate-200 hover:shadow-md transition-shadow duration-200">
+            <div class="p-6">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0">
+                        <div class="w-12 h-12 bg-green-500 rounded-lg flex items-center justify-center">
+                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="ml-4 flex-1">
+                        <p class="text-sm font-medium text-slate-600">Cohort Groups</p>
+                        <p class="text-2xl font-bold text-slate-900">{{ cohort_group_count|default:"0" }}</p>
+                    </div>
+                </div>
+                <div class="mt-4 pt-4 border-t border-slate-100">
+                    <a href="{% url 'data_management:cohort_groups' %}" class="text-sm font-medium text-indigo-600 hover:text-indigo-500">
+                        View all cohorts →
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Claims Card -->
+        <div class="bg-white rounded-sm shadow-sm border border-slate-200 hover:shadow-md transition-shadow duration-200">
+            <div class="p-6">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0">
+                        <div class="w-12 h-12 bg-red-500 rounded-lg flex items-center justify-center">
+                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z"></path>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="ml-4 flex-1">
+                        <p class="text-sm font-medium text-slate-600">Claims</p>
+                        <p class="text-2xl font-bold text-slate-900">{{ claim_count|default:"0" }}</p>
+                    </div>
+                </div>
+                <div class="mt-4 pt-4 border-t border-slate-100">
+                    <a href="{% url 'data_management:claims' %}" class="text-sm font-medium text-indigo-600 hover:text-indigo-500">
+                        View all claims →
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Detailed Statistics Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+        <!-- Product Structure Overview -->
+        <div class="bg-white rounded-sm shadow-sm border border-slate-200">
+            <div class="px-6 py-4 border-b border-slate-200">
+                <h3 class="text-lg font-semibold text-slate-900">Product Structure</h3>
+            </div>
+            <div class="p-6">
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between p-4 bg-indigo-50 rounded-sm border border-indigo-100">
+                        <div class="flex items-center">
+                            <div class="w-10 h-10 bg-indigo-500 rounded-lg flex items-center justify-center mr-3">
+                                <span class="text-white font-semibold text-sm">PL</span>
+                            </div>
+                            <div>
+                                <p class="text-sm font-medium text-slate-900">Product Lines</p>
+                                <p class="text-xs text-slate-500">Business product categories</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-lg font-bold text-slate-900">{{ product_line_count|default:"0" }}</p>
+                            <a href="{% url 'data_management:product_lines' %}" class="text-xs text-indigo-600 hover:text-indigo-500">View →</a>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between p-4 bg-green-50 rounded-sm border border-green-100">
+                        <div class="flex items-center">
+                            <div class="w-10 h-10 bg-green-500 rounded-lg flex items-center justify-center mr-3">
+                                <span class="text-white font-semibold text-sm">PT</span>
+                            </div>
+                            <div>
+                                <p class="text-sm font-medium text-slate-900">Product Types</p>
+                                <p class="text-xs text-slate-500">Specific product offerings</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-lg font-bold text-slate-900">{{ product_type_count|default:"0" }}</p>
+                            <a href="{% url 'data_management:product_types' %}" class="text-xs text-indigo-600 hover:text-indigo-500">View →</a>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between p-4 bg-purple-50 rounded-sm border border-purple-100">
+                        <div class="flex items-center">
+                            <div class="w-10 h-10 bg-purple-500 rounded-lg flex items-center justify-center mr-3">
+                                <span class="text-white font-semibold text-sm">PF</span>
+                            </div>
+                            <div>
+                                <p class="text-sm font-medium text-slate-900">Portfolios</p>
+                                <p class="text-xs text-slate-500">Product portfolios</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-lg font-bold text-slate-900">{{ portfolio_count|default:"0" }}</p>
+                            <a href="{% url 'data_management:portfolios' %}" class="text-xs text-indigo-600 hover:text-indigo-500">View →</a>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between p-4 bg-yellow-50 rounded-sm border border-yellow-100">
+                        <div class="flex items-center">
+                            <div class="w-10 h-10 bg-yellow-500 rounded-lg flex items-center justify-center mr-3">
+                                <span class="text-white font-semibold text-sm">CG</span>
+                            </div>
+                            <div>
+                                <p class="text-sm font-medium text-slate-900">Cohort Groups</p>
+                                <p class="text-xs text-slate-500">Contract cohorts</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-lg font-bold text-slate-900">{{ cohort_group_count|default:"0" }}</p>
+                            <a href="{% url 'data_management:cohort_groups' %}" class="text-xs text-indigo-600 hover:text-indigo-500">View →</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Transaction Overview -->
+        <div class="bg-white rounded-sm shadow-sm border border-slate-200">
+            <div class="px-6 py-4 border-b border-slate-200">
+                <h3 class="text-lg font-semibold text-slate-900">Transactions</h3>
+            </div>
+            <div class="p-6">
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between p-4 bg-blue-50 rounded-sm border border-blue-100">
+                        <div class="flex items-center">
+                            <div class="w-10 h-10 bg-blue-500 rounded-lg flex items-center justify-center mr-3">
+                                <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m-6-8h6M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                                </svg>
+                            </div>
+                            <div>
+                                <p class="text-sm font-medium text-slate-900">Insurance Contracts</p>
+                                <p class="text-xs text-slate-500">Active policies</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-lg font-bold text-slate-900">{{ contract_count|default:"0" }}</p>
+                            <a href="{% url 'data_management:insurance-contracts' %}" class="text-xs text-indigo-600 hover:text-indigo-500">View →</a>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between p-4 bg-red-50 rounded-sm border border-red-100">
+                        <div class="flex items-center">
+                            <div class="w-10 h-10 bg-red-500 rounded-lg flex items-center justify-center mr-3">
+                                <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z"></path>
+                                </svg>
+                            </div>
+                            <div>
+                                <p class="text-sm font-medium text-slate-900">Claims</p>
+                                <p class="text-xs text-slate-500">Insurance claims</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-lg font-bold text-slate-900">{{ claim_count|default:"0" }}</p>
+                            <a href="{% url 'data_management:claims' %}" class="text-xs text-indigo-600 hover:text-indigo-500">View →</a>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between p-4 bg-orange-50 rounded-sm border border-orange-100">
+                        <div class="flex items-center">
+                            <div class="w-10 h-10 bg-orange-500 rounded-lg flex items-center justify-center mr-3">
+                                <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
+                            </div>
+                            <div>
+                                <p class="text-sm font-medium text-slate-900">Premium Payments</p>
+                                <p class="text-xs text-slate-500">Payment records</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-lg font-bold text-slate-900">{{ premium_payment_count|default:"0" }}</p>
+                            <a href="{% url 'data_management:premium_payments' %}" class="text-xs text-indigo-600 hover:text-indigo-500">View →</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Activity Section -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+        <!-- Recent Contracts -->
+        <div class="bg-white rounded-sm shadow-sm border border-slate-200">
+            <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+                <h3 class="text-lg font-semibold text-slate-900">Recent Contracts</h3>
+                <a href="{% url 'data_management:insurance-contracts' %}" class="text-sm text-indigo-600 hover:text-indigo-500">View all →</a>
+            </div>
+            <div class="overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="min-w-full divide-y divide-slate-200">
+                        <thead class="bg-slate-50">
+                            <tr>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Contract Number</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Product Type</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody class="bg-white divide-y divide-slate-200">
+                            {% for contract in recent_contracts %}
+                            <tr class="hover:bg-slate-50">
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <a href="{% url 'data_management:insurance_contracts_detail' pk=contract.pk %}" class="text-sm font-medium text-indigo-600 hover:text-indigo-900">
+                                        {{ contract.contract_number|truncatechars:20 }}
+                                    </a>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-500">
+                                    {% if contract.product_type %}{{ contract.product_type.name|truncatechars:25 }}{% else %}N/A{% endif %}
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full 
+                                        {% if contract.contract_status == 'ACTIVE' %}bg-green-100 text-green-800
+                                        {% elif contract.contract_status == 'LAPSED' %}bg-yellow-100 text-yellow-800
+                                        {% else %}bg-red-100 text-red-800{% endif %}">
+                                        {{ contract.get_contract_status_display }}
+                                    </span>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="3" class="px-6 py-4 text-center text-sm text-slate-500">No contracts found</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Claims -->
+        <div class="bg-white rounded-sm shadow-sm border border-slate-200">
+            <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+                <h3 class="text-lg font-semibold text-slate-900">Recent Claims</h3>
+                <a href="{% url 'data_management:claims' %}" class="text-sm text-indigo-600 hover:text-indigo-500">View all →</a>
+            </div>
+            <div class="overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="min-w-full divide-y divide-slate-200">
+                        <thead class="bg-slate-50">
+                            <tr>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Claim ID</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Reported Date</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody class="bg-white divide-y divide-slate-200">
+                            {% for claim in recent_claims %}
+                            <tr class="hover:bg-slate-50">
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <a href="{% url 'data_management:claims_detail' pk=claim.pk %}" class="text-sm font-medium text-indigo-600 hover:text-indigo-900">
+                                        {{ claim.claim_id|truncatechars:20 }}
+                                    </a>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-500">
+                                    {{ claim.reported_date|date:"M d, Y" }}
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full 
+                                        {% if claim.settled_date %}bg-green-100 text-green-800
+                                        {% else %}bg-yellow-100 text-yellow-800{% endif %}">
+                                        {% if claim.settled_date %}Settled{% else %}Open{% endif %}
+                                    </span>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="3" class="px-6 py-4 text-center text-sm text-slate-500">No claims found</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Active Product Lines -->
+    <div class="bg-white rounded-sm shadow-sm border border-slate-200 mb-6">
+        <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+            <h3 class="text-lg font-semibold text-slate-900">Active Product Lines</h3>
+            <a href="{% url 'data_management:product_lines' %}" class="text-sm text-indigo-600 hover:text-indigo-500">View all →</a>
+        </div>
+        <div class="p-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {% for product_line in active_product_lines %}
+                <div class="relative rounded-sm border border-slate-300 bg-white px-6 py-5 shadow-sm flex items-center space-x-3 hover:border-slate-400 transition-colors">
+                    <div class="flex-shrink-0">
+                        <div class="h-10 w-10 rounded-full bg-indigo-600 flex items-center justify-center">
+                            <span class="text-white font-medium text-sm">{{ product_line.code|slice:":2"|upper }}</span>
+                        </div>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <a href="{% url 'data_management:product_lines_detail' pk=product_line.id %}" class="focus:outline-none">
+                            <span class="absolute inset-0" aria-hidden="true"></span>
+                            <p class="text-sm font-medium text-slate-900">{{ product_line.name|truncatechars:30 }}</p>
+                            <p class="text-sm text-slate-500 truncate">{{ product_line.code }}</p>
+                        </a>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="col-span-3 text-center py-4 text-slate-500">No active product lines found</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

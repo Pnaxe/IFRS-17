@@ -1,0 +1,375 @@
+{% extends "layouts/core_layout.html" %}
+{% load misc_tags %}
+{% load form_extras %}
+
+{% block title %}Commission Details{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <!-- Sidebar -->
+        <div class="col-md-3 col-lg-2 d-md-block bg-light sidebar collapse">
+            {% include "sidebars/datamanagement.html" %}
+        </div>
+
+        <!-- Main content -->
+        <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
+            <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                <h1 class="h2">Commission Details</h1>
+                <div class="btn-toolbar mb-2 mb-md-0">
+                    <div class="btn-group me-2">
+                        <a href="{% url 'data_management:commissions' %}" class="btn btn-sm btn-outline-secondary">
+                            <i class="fas fa-arrow-left"></i> To List
+                        </a>
+                        <a href="{% url 'data_management:commission_update' commission.id %}" class="btn btn-sm btn-outline-primary">
+                            <i class="fas fa-edit"></i> Edit
+                        </a>
+                        <button type="button" class="btn btn-sm btn-outline-secondary">
+                            <i class="fas fa-download"></i> Export
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Commission Status Badge -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h5 class="card-title mb-1">{{ commission.contract.contract_number }}</h5>
+                                    <p class="text-muted mb-0">Commission for {{ commission.payee_name }}</p>
+                                </div>
+                                <div>
+                                    {% if commission.payment_status == 'paid' %}
+                                        <span class="badge bg-success">Paid</span>
+                                    {% elif commission.payment_status == 'partially_paid' %}
+                                        <span class="badge bg-warning">Partially Paid</span>
+                                    {% elif commission.payment_status == 'pending' %}
+                                        <span class="badge bg-info">Pending</span>
+                                    {% elif commission.payment_status == 'overdue' %}
+                                        <span class="badge bg-danger">Overdue</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">{{ commission.get_payment_status_display }}</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Commission Information -->
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h6 class="mb-0">Commission Information</h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="row mb-3">
+                                <div class="col-sm-4">
+                                    <strong>Commission Type:</strong>
+                                </div>
+                                <div class="col-sm-8">
+                                    {{ commission.get_commission_type_display }}
+                                </div>
+                            </div>
+                            <div class="row mb-3">
+                                <div class="col-sm-4">
+                                    <strong>Base Amount:</strong>
+                                </div>
+                                <div class="col-sm-8">
+                                    ${{ commission.base_amount|floatformat:2 }}
+                                </div>
+                            </div>
+                            <div class="row mb-3">
+                                <div class="col-sm-4">
+                                    <strong>Commission Rate:</strong>
+                                </div>
+                                <div class="col-sm-8">
+                                    {{ commission.commission_rate|floatformat:2 }}%
+                                </div>
+                            </div>
+                            <div class="row mb-3">
+                                <div class="col-sm-4">
+                                    <strong>Commission Amount:</strong>
+                                </div>
+                                <div class="col-sm-8">
+                                    ${{ commission.commission_amount|floatformat:2 }}
+                                </div>
+                            </div>
+                            <div class="row mb-3">
+                                <div class="col-sm-4">
+                                    <strong>Paid Amount:</strong>
+                                </div>
+                                <div class="col-sm-8">
+                                    ${{ commission.paid_amount|floatformat:2|default:"0.00" }}
+                                </div>
+                            </div>
+                            <div class="row mb-3">
+                                <div class="col-sm-4">
+                                    <strong>Outstanding Amount:</strong>
+                                </div>
+                                <div class="col-sm-8">
+                                    <span class="{% if commission.outstanding_amount > 0 %}text-danger{% else %}text-success{% endif %}">
+                                        ${{ commission.outstanding_amount|floatformat:2 }}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h6 class="mb-0">Payment Information</h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="row mb-3">
+                                <div class="col-sm-4">
+                                    <strong>Due Date:</strong>
+                                </div>
+                                <div class="col-sm-8">
+                                    {% if commission.due_date %}
+                                        <span class="{% if commission.is_overdue %}text-danger{% endif %}">
+                                            {{ commission.due_date|date:"M d, Y" }}
+                                        </span>
+                                        {% if commission.is_overdue %}
+                                            <small class="text-danger">(Overdue)</small>
+                                        {% endif %}
+                                    {% else %}
+                                        <span class="text-muted">Not set</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="row mb-3">
+                                <div class="col-sm-4">
+                                    <strong>Payment Date:</strong>
+                                </div>
+                                <div class="col-sm-8">
+                                    {% if commission.payment_date %}
+                                        {{ commission.payment_date|date:"M d, Y" }}
+                                    {% else %}
+                                        <span class="text-muted">Not paid</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="row mb-3">
+                                <div class="col-sm-4">
+                                    <strong>Payee Name:</strong>
+                                </div>
+                                <div class="col-sm-8">
+                                    {{ commission.payee_name }}
+                                </div>
+                            </div>
+                            <div class="row mb-3">
+                                <div class="col-sm-4">
+                                    <strong>Payee Code:</strong>
+                                </div>
+                                <div class="col-sm-8">
+                                    {{ commission.payee_code|default:"Not specified" }}
+                                </div>
+                            </div>
+                            <div class="row mb-3">
+                                <div class="col-sm-4">
+                                    <strong>Reference Number:</strong>
+                                </div>
+                                <div class="col-sm-8">
+                                    {{ commission.reference_number|default:"Not specified" }}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Contract Information -->
+            <div class="row">
+                <div class="col-12">
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h6 class="mb-0">Associated Contract</h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-3">
+                                    <strong>Contract Number:</strong><br>
+                                    <a href="{% url 'data_management:insurance_contracts_detail' commission.contract.id %}" class="text-decoration-none">
+                                        {{ commission.contract.contract_number }}
+                                    </a>
+                                </div>
+                                <div class="col-md-3">
+                                    <strong>Policyholder:</strong><br>
+                                    {{ commission.contract.policyholder_name }}
+                                </div>
+                                <div class="col-md-3">
+                                    <strong>Status:</strong><br>
+                                    <span class="badge bg-{% if commission.contract.status == 'active' %}success{% elif commission.contract.status == 'expired' %}danger{% else %}secondary{% endif %}">
+                                        {{ commission.contract.get_status_display }}
+                                    </span>
+                                </div>
+                                <div class="col-md-3">
+                                    <strong>Sum Assured:</strong><br>
+                                    ${{ commission.contract.sum_assured|floatformat:2 }}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Notes Section -->
+            {% if commission.notes %}
+            <div class="row">
+                <div class="col-12">
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h6 class="mb-0">Notes</h6>
+                        </div>
+                        <div class="card-body">
+                            <p class="mb-0">{{ commission.notes|linebreaks }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Recent Activity -->
+            <div class="row">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h6 class="mb-0">Recent Activity</h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="timeline">
+                                <div class="timeline-item">
+                                    <div class="timeline-marker bg-primary"></div>
+                                    <div class="timeline-content">
+                                        <h6 class="timeline-title">Commission Created</h6>
+                                        <p class="timeline-text">Commission record was created</p>
+                                        <small class="text-muted">{{ commission.created_at|date:"M d, Y g:i A" }}</small>
+                                    </div>
+                                </div>
+                                {% if commission.updated_at != commission.created_at %}
+                                <div class="timeline-item">
+                                    <div class="timeline-marker bg-info"></div>
+                                    <div class="timeline-content">
+                                        <h6 class="timeline-title">Commission Updated</h6>
+                                        <p class="timeline-text">Commission details were modified</p>
+                                        <small class="text-muted">{{ commission.updated_at|date:"M d, Y g:i A" }}</small>
+                                    </div>
+                                </div>
+                                {% endif %}
+                                {% if commission.payment_date %}
+                                <div class="timeline-item">
+                                    <div class="timeline-marker bg-success"></div>
+                                    <div class="timeline-content">
+                                        <h6 class="timeline-title">Payment Made</h6>
+                                        <p class="timeline-text">Payment of ${{ commission.paid_amount|floatformat:2 }} was recorded</p>
+                                        <small class="text-muted">{{ commission.payment_date|date:"M d, Y" }}</small>
+                                    </div>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<!-- Edit Commission Modal -->
+<div class="modal fade" id="editCommissionModal" tabindex="-1" aria-labelledby="editCommissionModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="editCommissionModalLabel">Edit Commission</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <!-- Modal content will be loaded here -->
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.timeline {
+    position: relative;
+    padding-left: 30px;
+}
+
+.timeline-item {
+    position: relative;
+    margin-bottom: 20px;
+}
+
+.timeline-item:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    left: -22px;
+    top: 20px;
+    height: calc(100% + 10px);
+    width: 2px;
+    background-color: #dee2e6;
+}
+
+.timeline-marker {
+    position: absolute;
+    left: -26px;
+    top: 4px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    border: 2px solid #fff;
+    box-shadow: 0 0 0 2px #dee2e6;
+}
+
+.timeline-content {
+    padding-left: 10px;
+}
+
+.timeline-title {
+    margin-bottom: 5px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.timeline-text {
+    margin-bottom: 5px;
+    font-size: 13px;
+    color: #6c757d;
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Modal handling
+    const editCommissionModal = document.getElementById('editCommissionModal');
+    if (editCommissionModal) {
+        editCommissionModal.addEventListener('show.bs.modal', function (event) {
+            const button = event.relatedTarget;
+            const url = button.getAttribute('data-url');
+            
+            if (url) {
+                fetch(url)
+                    .then(response => response.text())
+                    .then(html => {
+                        editCommissionModal.querySelector('.modal-body').innerHTML = html;
+                    })
+                    .catch(error => {
+                        console.error('Error loading modal content:', error);
+                        editCommissionModal.querySelector('.modal-body').innerHTML = 
+                            '<div class="alert alert-danger">Error loading content. Please try again.</div>';
+                    });
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

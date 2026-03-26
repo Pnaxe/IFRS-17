@@ -1,0 +1,131 @@
+{% load mathfilters %}
+  <!-- Search and filter section -->
+  {% if filter %}
+  {% include "components/filter_form.html" with filter=filter filter_url="staging:raw_data_valuation_period_list" target_id="raw-data-valuation-periods-list-container" %}
+{% endif %}
+{% if periods %}
+    <div class="overflow-x-auto relative flex-grow">
+        <table class="min-w-full divide-y divide-gray-200">
+            <thead class="bg-gray-50 sticky top-0 z-10">
+            <tr>
+                <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    Actions
+                </th>
+                <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    Period
+                </th>
+                <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    Year
+                </th>
+                <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    Period Type
+                </th>
+                <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    Dates
+                </th>
+                <th scope="col" class="text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    Contracts
+                </th>
+                <th scope="col" class="text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    Claims
+                </th>
+                <th scope="col" class="text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    Balance Calcs
+                </th>
+                <th scope="col" class="text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    Approved
+                </th>
+            </tr>
+            </thead>
+            <tbody class="bg-white divide-y divide-gray-200">
+            {% for item in periods_with_stats %}
+                {% with period=item.period %}
+                <tr class="hover:bg-gray-50 transition-colors">
+                    <td class="whitespace-nowrap text-sm">
+                        <div class="flex items-center gap-4">
+                            <a href="{% url 'staging:raw_data_valuation_period_detail' period.id %}"
+                               class="text-indigo-600 cursor-pointer inline-flex font-semibold items-center gap-2 hover:text-indigo-900">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                                     class="bi bi-box-arrow-up-right" viewBox="0 0 16 16">
+                                    <path fill-rule="evenodd"
+                                          d="M8.636 3.5a.5.5 0 0 0-.5-.5H1.5A1.5 1.5 0 0 0 0 4.5v10A1.5 1.5 0 0 0 1.5 16h10a1.5 1.5 0 0 0 1.5-1.5V7.864a.5.5 0 0 0-1 0V14.5a.5.5 0 0 1-.5.5h-10a.5.5 0 0 1-.5-.5v-10a.5.5 0 0 1 .5-.5h6.636a.5.5 0 0 0 .5-.5"></path>
+                                    <path fill-rule="evenodd"
+                                          d="M16 .5a.5.5 0 0 0-.5-.5h-5a.5.5 0 0 0 0 1h3.793L6.146 9.146a.5.5 0 1 0 .708.708L15 1.707V5.5a.5.5 0 0 0 1 0z"></path>
+                                </svg>
+                                View
+                            </a>
+                        </div>
+                    </td>
+                    <td class="whitespace-nowrap">
+                        <div class="flex items-center">
+                            <div class="text-sm font-medium text-gray-900">
+                                <a href="{% url 'staging:raw_data_valuation_period_detail' period.id %}"
+                                   class="text-indigo-600 cursor-pointer font-semibold hover:text-indigo-900">
+                                    {{ period }}
+                                </a>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="whitespace-nowrap">
+                        <div class="text-sm text-gray-900">
+                            {{ period.year }}
+                        </div>
+                    </td>
+                    <td class="whitespace-nowrap">
+                        <div class="text-sm text-gray-900">
+                            {% if period.is_year_end %}
+                                <span class="font-semibold text-indigo-600">Year-End</span>
+                            {% elif period.month %}
+                                <span class="font-semibold text-indigo-600">Monthly</span>
+                            {% elif period.quarter %}
+                                <span class="font-semibold text-indigo-600">Quarterly</span>
+                            {% else %}
+                                <span class="text-gray-500">Annual</span>
+                            {% endif %}
+                        </div>
+                    </td>
+                    <td class="whitespace-nowrap">
+                        <div class="text-sm text-gray-900">
+                            {{ period.period_start|date:"M d, Y" }} - {{ period.period_end|date:"M d, Y" }}
+                        </div>
+                    </td>
+                    <td class="text-right whitespace-nowrap text-sm text-gray-900">
+                        {{ item.contracts_count }}
+                    </td>
+                    <td class="text-right whitespace-nowrap text-sm text-gray-900">
+                        {{ item.claims_count }}
+                    </td>
+                    <td class="text-right whitespace-nowrap text-sm text-gray-900">
+                        {{ item.balance_calc_count }}
+                    </td>
+                    <td class="text-right whitespace-nowrap text-sm">
+                        {% if item.approved_count > 0 %}
+                            <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">
+                                {{ item.approved_count }}
+                            </span>
+                        {% else %}
+                            <span class="text-gray-500">0</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endwith %}
+            {% endfor %}
+            {% if page_obj and page_obj.paginator.count < 40 %}
+                {% include 'components/empty_rows.html' with empty_cols=9 empty_rows=30|sub:page_obj.paginator.count %}
+            {% endif %}
+            </tbody>
+        </table>
+    </div>
+    {% include "components/pagination.html" with page_obj=page_obj %}
+{% else %}
+    <div class="flex-1 flex items-center justify-center p-12">
+        <div class="text-center">
+            <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3a2 2 0 012-2h4a2 2 0 012 2v4m-6 0V6a2 2 0 112 0v1m-2 0h4m-4 0a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V9a2 2 0 00-2-2h-4"></path>
+            </svg>
+            <h3 class="mt-2 text-sm font-medium text-gray-900">No valuation periods found</h3>
+            <p class="mt-1 text-sm text-gray-500">No valuation periods with raw data imports found.</p>
+        </div>
+    </div>
+{% endif %}
+

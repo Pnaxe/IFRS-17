@@ -1,0 +1,27 @@
+<!-- Audit Trail Tab Content -->
+<div id="content-audit" class="tab-content hidden flex-1 p-6 overflow-y-auto">
+    <div class="space-y-4">
+        <h3 class="text-lg font-semibold text-gray-900">Audit Trail</h3>
+        <div class="bg-gray-50 rounded-lg p-4 space-y-4">
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <dt class="text-sm font-medium text-gray-500">Created By</dt>
+                    <dd class="mt-1 text-sm text-gray-900">{{ config.created_by|default:"System" }}</dd>
+                </div>
+                <div>
+                    <dt class="text-sm font-medium text-gray-500">Created At</dt>
+                    <dd class="mt-1 text-sm text-gray-900">{{ config.created_at|date:"M d, Y H:i:s"|default:"N/A" }}</dd>
+                </div>
+                <div>
+                    <dt class="text-sm font-medium text-gray-500">Updated By</dt>
+                    <dd class="mt-1 text-sm text-gray-900">{{ config.updated_by|default:"N/A" }}</dd>
+                </div>
+                <div>
+                    <dt class="text-sm font-medium text-gray-500">Updated At</dt>
+                    <dd class="mt-1 text-sm text-gray-900">{{ config.updated_at|date:"M d, Y H:i:s"|default:"N/A" }}</dd>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+

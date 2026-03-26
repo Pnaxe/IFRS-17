@@ -1,0 +1,9 @@
+{% extends "components/modal.html" %}
+
+{% block modal_id %}risk-adjustment-method-modal{% endblock %}
+{% block modal_title %}Add New Risk Adjustment Method{% endblock %}
+
+{% block modal_content %}
+{#    {% include "pages/core/valuations/forms/risk_adjustment_method_form.html" %}#}
+    {% include "components/overlay-loading-spinner.html" with overlay_id="form-indicator" %}
+{% endblock %} 

@@ -1,0 +1,74 @@
+{% extends "layouts/core_layout.html" %}
+
+{% block title %}IFRS4 Balances | Staging{% endblock %}
+
+{% block sidebar %}
+    {% include "sidebars/staging.html" %}
+{% endblock %}
+
+{% block content %}
+    <div class="flex flex-col flex-1 overflow-y-auto max-w-full max-h-full p-2">
+        <div class="flex justify-between items-center mb-6">
+            <div>
+                <h1 class="text-lg font-semibold text-gray-800">IFRS4 Balances</h1>
+                <p class="text-gray-600">Manage IFRS 4 balance data for staging</p>
+            </div>
+
+            <!-- import / export buttons -->
+            <div class="flex items-center gap-2">
+                <button hx-get="{% url 'staging:ifrs4_balance_create' %}"
+                        hx-target="#ifrs4-balance-modal-content"
+                        hx-swap="innerHTML"
+                        hx-indicator="#form-indicator"
+                        class="bg-indigo-600 w-40 whitespace-nowrap hover:bg-indigo-700 text-white font-medium py-1.5 px-4 gap-2 rounded-sm flex items-center justify-center shadow-sm"
+                        onclick="handleShow()">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                         class="bi bi-plus-lg"
+                         viewBox="0 0 16 16">
+                        <path fill-rule="evenodd"
+                              d="M8 2a.5.5 0 0 1 .5.5v5h5a.5.5 0 0 1 0 1h-5v5a.5.5 0 0 1-1 0v-5h-5a.5.5 0 0 1 0-1h5v-5A.5.5 0 0 1 8 2"></path>
+                    </svg>
+                    New Balance
+                </button>
+
+                <a href="{% url 'staging:ifrs4_balance_list_export' %}"
+                   id="export-ifrs4-balances-btn"
+                   class="bg-green-600 w-40 whitespace-nowrap hover:bg-green-700 text-white font-medium py-1.5 px-4 gap-2 rounded-sm flex items-center justify-center shadow-sm"
+                   title="Export filtered data to Excel">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                        <path d="M8.5 6.5a.5.5 0 0 0-1 0v3.793L6.854 9.146a.5.5 0 1 0-.708.708l2 2a.5.5 0 0 0 .708 0l2-2a.5.5 0 0 0-.708-.708L8.5 10.293z"/>
+                        <path d="M14 14V4.5L9.5 0H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2M9.5 3A1.5 1.5 0 0 0 11 4.5h2V14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1h5.5z"/>
+                    </svg>
+                    Export
+                </a>
+            </div>
+        </div>
+
+        <!-- IFRS4 Balances list container -->
+        <div id="ifrs4-balances-list-container"
+             class="bg-white relative flex-1 flex flex-col rounded-sm shadow-md overflow-hidden"
+             hx-get="{% url 'staging:ifrs4_balance_list' %}"
+             hx-trigger="load"
+             hx-indicator="#overlay-loading-spinner">
+            {% include "components/overlay-loading-spinner.html" %}
+        </div>
+    </div>
+{% endblock %}
+
+{% block modals %}
+    {% include "pages/core/staging/modals/ifrs4_balance_modal.html" with is_form=True modal_id="ifrs4-balance-modal" modal_title="IFRS4 Balance" %}
+{% endblock %}
+
+{% block scripts %}
+    <script>
+        const modal = new Modal(document.getElementById('ifrs4-balance-modal'), {
+            backdrop: 'static',
+            keyboard: false,
+            backdropClasses: 'bg-gray-900/50 fixed inset-0 z-40',
+        });
+
+        const handleShow = () => {
+            modal.show()
+        }
+    </script>
+{% endblock %}

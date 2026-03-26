@@ -1,0 +1,12 @@
+{% extends "components/modal.html" %}
+
+{% block modal_id %}exchange-rate-modal{% endblock %}
+
+{% block modal_title %}Add New Exchange Rate{% endblock %}
+
+{% block modal_content %}
+    <div id="exchange-rate-modal-content">
+        <!-- Content will be loaded via HTMX -->
+        {% include "components/overlay-loading-spinner.html" %}
+    </div>
+{% endblock %}

@@ -1,0 +1,159 @@
+{% load duration_tags %}
+{% load mathfilters %}
+{% if import_history %}
+    <div class="overflow-x-auto relative flex-grow">
+        <table class="min-w-full divide-y divide-gray-200">
+            <thead class="bg-gray-50 sticky top-0">
+            <tr>
+                <th scope="col">
+                    Actions
+                </th>
+                <th scope="col">
+                    Resource Type
+                </th>
+                <th scope="col">
+                    File Name
+                </th>
+                <th scope="col">
+                    Status
+                </th>
+                <th scope="col">
+                    Total Rows
+                </th>
+                <th scope="col">
+                    Created
+                </th>
+                <th scope="col">
+                    Updated
+                </th>
+                <th scope="col">
+                    Skipped
+                </th>
+                <th scope="col">
+                    Errors
+                </th>
+                <th scope="col">
+                    Start Time
+                </th>
+                <th scope="col">
+                    Duration
+                </th>
+            </tr>
+            </thead>
+            <tbody class="bg-white divide-y divide-gray-200">
+            {% for import_record in import_history %}
+                <tr>
+                    <td>
+                        {% if import_record.error_count > 0 %}
+                            <button class="text-red-600 cursor-pointer inline-flex font-semibold items-center gap-2  hover:text-red-900 mr-3"
+                                    onclick="showErrorDetails('{{ import_record.id }}')">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                                     class="bi bi-exclamation-triangle" viewBox="0 0 16 16">
+                                    <path d="M7.938 2.016A.13.13 0 0 1 8.002 2a.13.13 0 0 1 .063.016.15.15 0 0 1 .054.057l6.857 11.667c.036.06.035.124.002.183a.2.2 0 0 1-.054.06.1.1 0 0 1-.066.017H1.146a.1.1 0 0 1-.066-.017.2.2 0 0 1-.054-.06.18.18 0 0 1 .002-.183L7.884 2.073a.15.15 0 0 1 .054-.057m1.044-.45a1.13 1.13 0 0 0-1.96 0L.165 13.233c-.457.778.091 1.767.98 1.767h13.713c.889 0 1.438-.99.98-1.767z"></path>
+                                    <path d="M7.002 12a1 1 0 1 1 2 0 1 1 0 0 1-2 0M7.1 5.995a.905.905 0 1 1 1.8 0l-.35 3.507a.552.552 0 0 1-1.1 0z"></path>
+                                </svg>
+                                Errors
+                            </button>
+                        {% endif %}
+                        <a href="{% url 'data_management:import_history_detail' import_record.id %}"
+                           class="text-indigo-600 cursor-pointer inline-flex font-semibold items-center gap-2  hover:text-indigo-900">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                                 class="bi bi-box-arrow-up-right" viewBox="0 0 16 16">
+                                <path fill-rule="evenodd"
+                                      d="M8.636 3.5a.5.5 0 0 0-.5-.5H1.5A1.5 1.5 0 0 0 0 4.5v10A1.5 1.5 0 0 0 1.5 16h10a1.5 1.5 0 0 0 1.5-1.5V7.864a.5.5 0 0 0-1 0V14.5a.5.5 0 0 1-.5.5h-10a.5.5 0 0 1-.5-.5v-10a.5.5 0 0 1 .5-.5h6.636a.5.5 0 0 0 .5-.5"></path>
+                                <path fill-rule="evenodd"
+                                      d="M16 .5a.5.5 0 0 0-.5-.5h-5a.5.5 0 0 0 0 1h3.793L6.146 9.146a.5.5 0 1 0 .708.708L15 1.707V5.5a.5.5 0 0 0 1 0z"></path>
+                            </svg>
+                            View
+                        </a>
+                    </td>
+                    <td>
+                        <div class="flex items-center">
+                            <div class="text-sm font-medium text-gray-900">
+                                {{ import_record.get_resource_type_display | upper }}
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="text-sm text-gray-900">
+                            {{ import_record.file_name }}
+                        </div>
+                    </td>
+                    <td>
+                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full 
+                            {% if import_record.status == 'SUCCESS' %}
+                                bg-green-100 text-green-800
+                            {% elif import_record.status == 'WARNING' %}
+                                bg-yellow-100 text-yellow-800
+                            {% elif import_record.status == 'FAILED' %}
+                                bg-red-100 text-red-800
+                            {% elif import_record.status == 'IN_PROGRESS' %}
+                                bg-blue-100 text-blue-800
+                            {% else %}
+                                bg-gray-100 text-gray-800
+                            {% endif %}">
+                            {{ import_record.get_status_display }}
+                        </span>
+                    </td>
+                    <td class="text-end">
+                        {{ import_record.total_rows | default:0 }}
+                    </td>
+                    <td class="text-end">
+                        {{ import_record.created_count | default:0 }}
+                    </td>
+                    <td class="text-end">
+                        {{ import_record.updated_count | default:0 }}
+                    </td>
+                    <td class="text-end">
+                        {{ import_record.skipped_count | default:0 }}
+                    </td>
+                    <td class="text-end">
+                        {{ import_record.error_count | default:0 }}
+                    </td>
+                    <td class="text-end">
+                        {{ import_record.start_time|date:"d M, Y H:i" }}
+                    </td>
+                    <td class="text-end">
+                        {% if import_record.duration_seconds %}
+                                {{ import_record.duration_seconds|format_duration }}
+                        {% elif import_record.status == 'IN_PROGRESS' %}
+                            {{ import_record.get_status_display | upper }}
+                        {% else %}
+                            N/A
+                        {% endif %}
+                    </td>
+                </tr>
+            {% endfor %}
+            {% if object_list.count < 40 %}
+                {% include 'components/empty_rows.html' with empty_cols=11 empty_rows=30|sub:object_list.count %}
+            {% endif %}
+            </tbody>
+        </table>
+    </div>
+{% else %}
+    <div class="py-12 text-center text-gray-500">
+        <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+             aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
+        </svg>
+        <h3 class="mt-2 text-sm font-medium text-gray-900">No import history found.</h3>
+        <p class="mt-1 text-sm text-gray-500">Import history will appear here once you start importing data.</p>
+        <div class="mt-6">
+            <a href="{% url 'data_management:import' %}"
+               class="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                <svg class="-ml-1 mr-2 h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"
+                     fill="currentColor" aria-hidden="true">
+                    <path fill-rule="evenodd"
+                          d="M10 3a1 1 0 00-1 1v5H4a1 1 0 100 2h5v5a1 1 0 102 0v-5h5a1 1 0 100-2h-5V4a1 1 0 00-1-1z"
+                          clip-rule="evenodd"></path>
+                </svg>
+                Go to Import Center
+            </a>
+        </div>
+    </div>
+{% endif %}
+
+<!-- Pagination -->
+{% include "components/pagination.html" with overlay_loading_spinner="#overlay-loading-spinner" page_obj=page_obj paginator=paginator htmx_target="#import-history-list-container" htmx_url="data_management:import_history_list" %}
+{% include "components/overlay-loading-spinner.html" %}

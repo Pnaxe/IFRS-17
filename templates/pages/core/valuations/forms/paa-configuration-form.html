@@ -1,0 +1,59 @@
+<form hx-post="{% url 'valuations:paa_configurations' %}"
+      hx-target="#form-container"
+      hx-swap="innerHTML"
+      hx-indicator="#form-spinner"
+      novalidate class="p-2 max-w-full max-h-full overflow-y-auto">
+    {% csrf_token %}
+
+    <!-- Form Errors -->
+    {% include "components/form/form-errors.html" %}
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Basic Settings -->
+        <div class="space-y-4">
+            <h3 class="text-lg font-medium text-gray-900 mb-4">
+                Basic Settings
+            </h3>
+
+            {% include "components/form/field.html" with field=form.default_coverage_period_months %}
+            {% include "components/form/field.html" with field=form.auto_detect_from_contract_data %}
+            {% include "components/form/field.html" with field=form.maximum_paa_period_months %}
+            {% include "components/form/field.html" with field=form.materiality_threshold %}
+            {% include "components/form/field.html" with field=form.lrc_amortization_pattern %}
+        </div>
+
+        <!-- Contract and Test Settings -->
+        <div class="space-y-4">
+            <h3 class="text-lg font-medium text-gray-900 mb-4">
+                Contract and Test Settings
+            </h3>
+
+            {% include "components/form/field.html" with field=form.acquisition_cost_treatment %}
+            {% include "components/form/field.html" with field=form.onerous_test_frequency %}
+            {% include "components/form/field.html" with field=form.onerous_threshold_ratio %}
+            {% include "components/form/field.html" with field=form.lic_calculation_method %}
+            {% include "components/form/field.html" with field=form.risk_adjustment_method %}
+            {% include "components/form/field.html" with field=form.cost_of_capital_rate %}
+        </div>
+    </div>
+
+    <!-- Risk Adjustment and Automation Options -->
+    <div class="mt-4">
+        <h3 class="text-lg font-medium text-gray-900 mb-4">
+            Risk Adjustment and Automation Options
+        </h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {% include "components/form/field.html" with field=form.risk_adjustment_percentage %}
+            {% include "components/form/field.html" with field=form.risk_adjustment_level %}
+            {% include "components/form/field.html" with field=form.discount_rate_curve %}
+            {% include "components/form/field.html" with field=form.auto_evaluate_paa_eligibility %}
+            {% include "components/form/field.html" with field=form.auto_run_onerous_test %}
+            {% include "components/form/field.html" with field=form.apply_discounting %}
+
+        </div>
+    </div>
+    <div class="absolute bottom-0 left-0 right-0 bg-white m-0 border-t border-gray-300 flex items-center justify-end p-2">
+        {% include "components/form/submit-btn.html" %}
+    </div>
+    {% include 'components/overlay-loading-spinner.html' with overlay_id="form-spinner" %}
+</form>

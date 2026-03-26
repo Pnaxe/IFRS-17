@@ -1,0 +1,222 @@
+<form id="ifrs4-balance-form"
+      class="p-2"
+        {% if object %}
+      hx-post="{% url 'staging:ifrs4_balance_update' pk=object.pk %}"
+        {% else %}
+      hx-post="{% url 'staging:ifrs4_balance_create' %}"
+        {% endif %}
+      hx-target="#ifrs4-balance-modal-content"
+      hx-indicator="#form-indicator"
+      hx-swap="innerHTML"
+      novalidate
+      hx-disabled-elt="#ifrs4-balance-form *">
+    {% csrf_token %}
+    <div class="p-2 ">
+        {% include "components/form/form-errors.html" %}
+        
+        <!-- Basic Information -->
+        <div class="mb-4">
+            <h3 class="text-sm font-semibold text-gray-700 mb-2">Basic Information</h3>
+            <div class="grid grid-cols-2 gap-4">
+                {% include "components/form/field.html" with field=form.valuation_period %}
+                {% include "components/form/field.html" with field=form.line_of_business %}
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+                {% include "components/form/field.html" with field=form.currency %}
+                {% include "components/form/field.html" with field=form.is_active %}
+            </div>
+        </div>
+
+        <!-- Premium Information -->
+        <div class="mb-4">
+            <h3 class="text-sm font-semibold text-gray-700 mb-2">Premium Information</h3>
+            <div class="grid grid-cols-2 gap-4">
+                {% include "components/form/field.html" with field=form.gross_written_premium %}
+                {% include "components/form/field.html" with field=form.reinsurance_premium_ceded %}
+            </div>
+            <div class="grid grid-cols-1 gap-4 mt-2">
+                {% include "components/form/field.html" with field=form.net_written_premium %}
+            </div>
+            <div class="mb-2">
+                <label class="text-xs font-medium text-gray-600 mb-1 block">Unearned Premium Reserve (UPR)</label>
+                <div class="grid grid-cols-2 gap-4">
+                    {% include "components/form/field.html" with field=form.unearned_premium_reserve_opening %}
+                    {% include "components/form/field.html" with field=form.unearned_premium_reserve %}
+                </div>
+            </div>
+            <div class="mb-2">
+                <label class="text-xs font-medium text-gray-600 mb-1 block">Deferred Acquisition Costs (DAC)</label>
+                <div class="grid grid-cols-2 gap-4">
+                    {% include "components/form/field.html" with field=form.deferred_acquisition_costs_opening %}
+                    {% include "components/form/field.html" with field=form.deferred_acquisition_costs %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Claims Information -->
+        <div class="mb-4">
+            <h3 class="text-sm font-semibold text-gray-700 mb-2">Claims Information</h3>
+            <div class="mb-2">
+                <label class="text-xs font-medium text-gray-600 mb-1 block">Outstanding Claims Reserve (OCR)</label>
+                <div class="grid grid-cols-2 gap-4">
+                    {% include "components/form/field.html" with field=form.outstanding_claims_reserve_opening %}
+                    {% include "components/form/field.html" with field=form.outstanding_claims_reserve %}
+                </div>
+            </div>
+            <div class="mb-2">
+                <label class="text-xs font-medium text-gray-600 mb-1 block">IBNR Reserve</label>
+                <div class="grid grid-cols-2 gap-4">
+                    {% include "components/form/field.html" with field=form.ibnr_reserve_opening %}
+                    {% include "components/form/field.html" with field=form.ibnr_reserve %}
+                </div>
+            </div>
+            <div class="grid grid-cols-1 gap-4">
+                {% include "components/form/field.html" with field=form.claims_paid %}
+            </div>
+            <div class="grid grid-cols-1 gap-4 mt-2">
+                {% include "components/form/field.html" with field=form.claims_incurred %}
+            </div>
+        </div>
+
+        <!-- Commission Information -->
+        <div class="mb-4">
+            <h3 class="text-sm font-semibold text-gray-700 mb-2">Commission Information</h3>
+            <div class="grid grid-cols-2 gap-4">
+                {% include "components/form/field.html" with field=form.commission_paid %}
+                {% include "components/form/field.html" with field=form.commission_income %}
+            </div>
+            <div class="grid grid-cols-1 gap-4 mt-2">
+                {% include "components/form/field.html" with field=form.net_commission %}
+            </div>
+        </div>
+
+        <!-- Expenses -->
+        <div class="mb-4">
+            <h3 class="text-sm font-semibold text-gray-700 mb-2">Expenses</h3>
+            <div class="grid grid-cols-2 gap-4">
+                {% include "components/form/field.html" with field=form.acquisition_expenses %}
+                {% include "components/form/field.html" with field=form.attributable_expenses %}
+            </div>
+        </div>
+
+        <!-- Reinsurance -->
+        <div class="mb-4">
+            <h3 class="text-sm font-semibold text-gray-700 mb-2">Reinsurance</h3>
+            <div class="grid grid-cols-2 gap-4">
+                {% include "components/form/field.html" with field=form.reinsurance_commission_received %}
+                {% include "components/form/field.html" with field=form.reinsurance_recoveries %}
+            </div>
+        </div>
+
+        <!-- Additional Information -->
+        <div class="mb-4">
+            <h3 class="text-sm font-semibold text-gray-700 mb-2">Additional Information</h3>
+            <div class="grid grid-cols-1 gap-4">
+                {% include "components/form/field.html" with field=form.data_source %}
+            </div>
+            <div class="grid grid-cols-1 gap-4">
+                {% include "components/form/field.html" with field=form.notes %}
+            </div>
+        </div>
+    </div>
+    <div class="p-2 absolute bottom-0 left-0 right-0 pt-4 border-t border-gray-300 flex items-center justify-end">
+        {% include "components/form/submit-btn.html" %}
+    </div>
+</form>
+
+{% include "components/overlay-loading-spinner.html" with overlay_id="form-indicator" %}
+
+<script>
+(function() {
+    const form = document.getElementById('ifrs4-balance-form');
+    if (!form) return;
+    
+    const grossWrittenPremium = form.querySelector('[name="gross_written_premium"]');
+    const reinsurancePremiumCeded = form.querySelector('[name="reinsurance_premium_ceded"]');
+    const netWrittenPremium = form.querySelector('[name="net_written_premium"]');
+    
+    const claimsPaid = form.querySelector('[name="claims_paid"]');
+    const ocrOpening = form.querySelector('[name="outstanding_claims_reserve_opening"]');
+    const ocrClosing = form.querySelector('[name="outstanding_claims_reserve"]');
+    const ibnrOpening = form.querySelector('[name="ibnr_reserve_opening"]');
+    const ibnrClosing = form.querySelector('[name="ibnr_reserve"]');
+    const claimsIncurred = form.querySelector('[name="claims_incurred"]');
+    
+    const commissionPaid = form.querySelector('[name="commission_paid"]');
+    const commissionIncome = form.querySelector('[name="commission_income"]');
+    const netCommission = form.querySelector('[name="net_commission"]');
+    
+    function calculateNetWrittenPremium() {
+        if (grossWrittenPremium && reinsurancePremiumCeded && netWrittenPremium) {
+            const gross = parseFloat(grossWrittenPremium.value) || 0;
+            const ceded = parseFloat(reinsurancePremiumCeded.value) || 0;
+            const net = gross - ceded;
+            netWrittenPremium.value = net.toFixed(2);
+        }
+    }
+    
+    function calculateClaimsIncurred() {
+        if (claimsPaid && ocrOpening && ocrClosing && ibnrOpening && ibnrClosing && claimsIncurred) {
+            const paid = parseFloat(claimsPaid.value) || 0;
+            const ocrChange = (parseFloat(ocrClosing.value) || 0) - (parseFloat(ocrOpening.value) || 0);
+            const ibnrChange = (parseFloat(ibnrClosing.value) || 0) - (parseFloat(ibnrOpening.value) || 0);
+            const incurred = paid + ocrChange + ibnrChange;
+            claimsIncurred.value = incurred.toFixed(2);
+        }
+    }
+    
+    function calculateNetCommission() {
+        if (commissionPaid && commissionIncome && netCommission) {
+            const paid = parseFloat(commissionPaid.value) || 0;
+            const income = parseFloat(commissionIncome.value) || 0;
+            const net = paid - income;
+            netCommission.value = net.toFixed(2);
+        }
+    }
+    
+    // Add event listeners
+    if (grossWrittenPremium) {
+        grossWrittenPremium.addEventListener('input', calculateNetWrittenPremium);
+        grossWrittenPremium.addEventListener('change', calculateNetWrittenPremium);
+    }
+    if (reinsurancePremiumCeded) {
+        reinsurancePremiumCeded.addEventListener('input', calculateNetWrittenPremium);
+        reinsurancePremiumCeded.addEventListener('change', calculateNetWrittenPremium);
+    }
+    
+    if (claimsPaid) {
+        claimsPaid.addEventListener('input', calculateClaimsIncurred);
+        claimsPaid.addEventListener('change', calculateClaimsIncurred);
+    }
+    if (ocrOpening) {
+        ocrOpening.addEventListener('input', calculateClaimsIncurred);
+        ocrOpening.addEventListener('change', calculateClaimsIncurred);
+    }
+    if (ocrClosing) {
+        ocrClosing.addEventListener('input', calculateClaimsIncurred);
+        ocrClosing.addEventListener('change', calculateClaimsIncurred);
+    }
+    if (ibnrOpening) {
+        ibnrOpening.addEventListener('input', calculateClaimsIncurred);
+        ibnrOpening.addEventListener('change', calculateClaimsIncurred);
+    }
+    if (ibnrClosing) {
+        ibnrClosing.addEventListener('input', calculateClaimsIncurred);
+        ibnrClosing.addEventListener('change', calculateClaimsIncurred);
+    }
+    
+    if (commissionPaid) {
+        commissionPaid.addEventListener('input', calculateNetCommission);
+        commissionPaid.addEventListener('change', calculateNetCommission);
+    }
+    if (commissionIncome) {
+        commissionIncome.addEventListener('input', calculateNetCommission);
+        commissionIncome.addEventListener('change', calculateNetCommission);
+    }
+    
+    // Calculate on page load
+    calculateNetWrittenPremium();
+    calculateClaimsIncurred();
+    calculateNetCommission();
+})();
+</script>

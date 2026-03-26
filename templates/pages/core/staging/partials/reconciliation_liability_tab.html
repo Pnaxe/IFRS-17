@@ -1,0 +1,356 @@
+{% load mathfilters %}
+{% load staging_filters %}
+<!-- Liability Reconciliation Tab Content -->
+<div id="content-liability" class="tab-content hidden flex-1 p-6 overflow-y-auto">
+    {% if lrc_totals %}
+        <!-- LRC Reconciliation Table by Line of Business -->
+        {% if lrc_reconciliation_by_lob %}
+        <div class="mb-8">
+            <h2 class="text-xl font-bold text-gray-900 mb-2">Liability for Remaining Coverage Reconciliation</h2>
+            <p class="text-sm text-gray-600 mb-4">
+                Reconciliation showing the movement in the Liability for Remaining Coverage (LRC) 
+                {% if prior_period %}from {{ prior_period.name }} to {{ selected_period.name }}{% else %}for {{ selected_period.name }}{% endif %},
+                broken down by line of business.
+            </p>
+            
+            <div class="bg-white border border-gray-200 rounded-lg overflow-hidden shadow-sm">
+                <div class="overflow-x-auto">
+                    <table class="min-w-full divide-y divide-gray-200">
+                        <thead class="bg-indigo-600">
+                            <tr>
+                                <th class="px-2 py-1 text-left text-xs font-bold text-white uppercase tracking-wider">COMPONENTS</th>
+                                {% for item in lrc_reconciliation_by_lob %}
+                                <th class="px-2 py-1 text-right text-xs font-bold text-white uppercase tracking-wider">{{ item.lob.code }}</th>
+                                {% endfor %}
+                                <th class="px-2 py-1 text-right text-xs font-bold text-white uppercase tracking-wider bg-indigo-700">TOTAL</th>
+                            </tr>
+                        </thead>
+                        <tbody class="bg-white divide-y divide-gray-200">
+                            <!-- Opening Balance Section -->
+                            <tr class="bg-blue-50">
+                                <td class="px-2 py-1 text-sm font-bold text-gray-900">Opening balance {% if prior_period %}({{ prior_period.name }}){% endif %}</td>
+                                {% for item in lrc_reconciliation_by_lob %}
+                                <td class="px-2 py-1 text-sm text-right text-gray-900 font-medium">${{ item.data.opening_total|floatformat:"2g"|default:"0" }}</td>
+                                {% endfor %}
+                                <td class="px-2 py-1 text-sm text-right text-gray-900 font-bold bg-blue-100">${{ lrc_opening.total_lrc|floatformat:"2g"|default:"0" }}</td>
+                            </tr>
+                            
+                            <!-- Opening Balance Components (Sub-items) -->
+                            <tr>
+                                <td class="px-2 py-1 pl-6 text-xs text-gray-600">Unearned Premium Reserve (UPR)</td>
+                                {% for item in lrc_reconciliation_by_lob %}
+                                <td class="px-2 py-1 text-xs text-right text-gray-600">${{ item.data.opening_upr|floatformat:"2g"|default:"0" }}</td>
+                                {% endfor %}
+                                <td class="px-2 py-1 text-xs text-right text-gray-600">${{ lrc_opening.total_upr|floatformat:"2g"|default:"0" }}</td>
+                            </tr>
+                            <tr class="bg-gray-50">
+                                <td class="px-2 py-1 pl-6 text-xs text-gray-600">Deferred Acquisition Costs (DAC)</td>
+                                {% for item in lrc_reconciliation_by_lob %}
+                                <td class="px-2 py-1 text-xs text-right text-gray-600">(${{ item.data.opening_dac|floatformat:"2g"|default:"0" }})</td>
+                                {% endfor %}
+                                <td class="px-2 py-1 text-xs text-right text-gray-600">(${{ lrc_opening.total_dac|floatformat:"2g"|default:"0" }})</td>
+                            </tr>
+                            <tr>
+                                <td class="px-2 py-1 pl-6 text-xs text-gray-600">Loss Component</td>
+                                {% for item in lrc_reconciliation_by_lob %}
+                                <td class="px-2 py-1 text-xs text-right text-gray-600">${{ item.data.opening_loss_comp|floatformat:"2g"|default:"0" }}</td>
+                                {% endfor %}
+                                <td class="px-2 py-1 text-xs text-right text-gray-600">${{ lrc_opening.total_loss_comp|floatformat:"2g"|default:"0" }}</td>
+                            </tr>
+                            
+                            <!-- Changes from Cash Flows Section -->
+                            <tr class="bg-gray-100 border-t-2 border-gray-300">
+                                <td class="px-2 py-1 text-sm font-semibold text-gray-900">Changes from cash flows</td>
+                                {% for item in lrc_reconciliation_by_lob %}
+                                {% with net_cash_flow=item.data.premiums_received|sub:item.data.upr_released|sub:item.data.dac_amortized %}
+                                <td class="px-2 py-1 text-sm text-right {% if net_cash_flow >= 0 %}text-gray-900{% else %}text-red-600{% endif %}">
+                                    {% if net_cash_flow < 0 %}(${{ net_cash_flow|abs|floatformat:0 }}){% else %}${{ net_cash_flow|floatformat:0 }}{% endif %}
+                                </td>
+                                {% endwith %}
+                                {% endfor %}
+                                {% with total_cash_flow=ifrs4_totals.total_gwp|sub:ifrs4_totals.total_upr_opening|add:ifrs4_totals.total_upr_closing|sub:ifrs4_totals.total_dac_opening|add:ifrs4_totals.total_dac_closing %}
+                                <td class="px-2 py-1 text-sm text-right font-semibold {% if total_cash_flow >= 0 %}text-gray-900{% else %}text-red-600{% endif %} bg-gray-100">
+                                    {% if total_cash_flow < 0 %}(${{ total_cash_flow|abs|floatformat:0 }}){% else %}${{ total_cash_flow|floatformat:0 }}{% endif %}
+                                </td>
+                                {% endwith %}
+                            </tr>
+                            
+                            <tr>
+                                <td class="px-2 py-1 pl-6 text-xs text-gray-600">Premiums received</td>
+                                {% for item in lrc_reconciliation_by_lob %}
+                                <td class="px-2 py-1 text-xs text-right text-red-600">${{ item.data.premiums_received|floatformat:"2g"|default:"0" }}</td>
+                                {% endfor %}
+                                <td class="px-2 py-1 text-xs text-right text-red-600 font-medium">${{ ifrs4_totals.total_gwp|floatformat:"2g"|default:"0" }}</td>
+                            </tr>
+                            <tr class="bg-gray-50">
+                                <td class="px-2 py-1 pl-6 text-xs text-gray-600">UPR released (premium earned)</td>
+                                {% for item in lrc_reconciliation_by_lob %}
+                                <td class="px-2 py-1 text-xs text-right text-green-600">(${{ item.data.upr_released|floatformat:"2g"|default:"0" }})</td>
+                                {% endfor %}
+                                {% with upr_released=ifrs4_totals.total_upr_opening|sub:ifrs4_totals.total_upr_closing %}
+                                <td class="px-2 py-1 text-xs text-right text-green-600">(${{ upr_released|floatformat:"2g"|default:"0" }})</td>
+                                {% endwith %}
+                            </tr>
+                            <tr>
+                                <td class="px-2 py-1 pl-6 text-xs text-gray-600">DAC amortized</td>
+                                {% for item in lrc_reconciliation_by_lob %}
+                                <td class="px-2 py-1 text-xs text-right text-green-600">(${{ item.data.dac_amortized|floatformat:"2g"|default:"0" }})</td>
+                                {% endfor %}
+                                {% with dac_amortized=ifrs4_totals.total_dac_opening|sub:ifrs4_totals.total_dac_closing %}
+                                <td class="px-2 py-1 text-xs text-right text-green-600">(${{ dac_amortized|floatformat:"2g"|default:"0" }})</td>
+                                {% endwith %}
+                            </tr>
+                            
+                            <!-- Loss Component Change -->
+                            {% with opening_loss_comp=lrc_opening.total_loss_comp|default_if_none:"0" %}
+                            {% with opening_loss_comp_num=opening_loss_comp|default:"0" %}
+                            {% with loss_comp_change=lrc_totals.total_loss_comp|sub:opening_loss_comp_num %}
+                            {% if loss_comp_change != 0 %}
+                            <tr class="bg-gray-100 border-t-2 border-gray-300">
+                                <td class="px-2 py-1 text-sm font-semibold text-gray-900">Loss component change</td>
+                                {% for item in lrc_reconciliation_by_lob %}
+                                <td class="px-2 py-1 text-sm text-right {% if item.data.loss_comp_change >= 0 %}text-red-600{% else %}text-green-600{% endif %}">
+                                    {% if item.data.loss_comp_change < 0 %}(${{ item.data.loss_comp_change|abs|floatformat:0 }}){% else %}${{ item.data.loss_comp_change|floatformat:0 }}{% endif %}
+                                </td>
+                                {% endfor %}
+                                <td class="px-2 py-1 text-sm text-right font-semibold {% if loss_comp_change >= 0 %}text-red-600{% else %}text-green-600{% endif %} bg-gray-100">
+                                    {% if loss_comp_change < 0 %}(${{ loss_comp_change|abs|floatformat:0 }}){% else %}${{ loss_comp_change|floatformat:0 }}{% endif %}
+                                </td>
+                            </tr>
+                            {% endif %}
+                            {% endwith %}
+                            {% endwith %}
+                            {% endwith %}
+                            
+                            <!-- Closing Balance Section -->
+                            <tr class="bg-indigo-50 border-t-4 border-indigo-400">
+                                <td class="px-2 py-1 text-sm font-bold text-gray-900">Closing balance ({{ selected_period.name }})</td>
+                                {% for item in lrc_reconciliation_by_lob %}
+                                <td class="px-2 py-1 text-sm text-right text-gray-900 font-bold">${{ item.data.closing_total|floatformat:"2g"|default:"0" }}</td>
+                                {% endfor %}
+                                <td class="px-2 py-1 text-sm text-right text-gray-900 font-bold bg-indigo-100">${{ lrc_totals.total_lrc|floatformat:"2g"|default:"0" }}</td>
+                            </tr>
+                            
+                            <!-- Closing Balance Components -->
+                            <tr>
+                                <td class="px-2 py-1 pl-6 text-xs text-gray-600">Unearned Premium Reserve (UPR)</td>
+                                {% for item in lrc_reconciliation_by_lob %}
+                                <td class="px-2 py-1 text-xs text-right text-gray-600">${{ item.data.closing_upr|floatformat:"2g"|default:"0" }}</td>
+                                {% endfor %}
+                                <td class="px-2 py-1 text-xs text-right text-gray-600">${{ lrc_totals.total_upr|floatformat:"2g"|default:"0" }}</td>
+                            </tr>
+                            <tr class="bg-gray-50">
+                                <td class="px-2 py-1 pl-6 text-xs text-gray-600">Deferred Acquisition Costs (DAC)</td>
+                                {% for item in lrc_reconciliation_by_lob %}
+                                <td class="px-2 py-1 text-xs text-right text-gray-600">(${{ item.data.closing_dac|floatformat:"2g"|default:"0" }})</td>
+                                {% endfor %}
+                                <td class="px-2 py-1 text-xs text-right text-gray-600">(${{ lrc_totals.total_dac|floatformat:"2g"|default:"0" }})</td>
+                            </tr>
+                            <tr>
+                                <td class="px-2 py-1 pl-6 text-xs text-gray-600">Loss Component</td>
+                                {% for item in lrc_reconciliation_by_lob %}
+                                <td class="px-2 py-1 text-xs text-right text-gray-600">${{ item.data.closing_loss_comp|floatformat:"2g"|default:"0" }}</td>
+                                {% endfor %}
+                                <td class="px-2 py-1 text-xs text-right text-gray-600">${{ lrc_totals.total_loss_comp|floatformat:"2g"|default:"0" }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <p class="text-xs text-gray-500 mt-2 italic">
+                This reconciliation shows the movement in the Liability for Remaining Coverage from the opening to closing balance,
+                showing the impact of cash flows (premiums received, UPR released, DAC amortized) and loss component changes.
+            </p>
+        </div>
+        {% endif %}
+        
+        <!-- LIC Reconciliation Table by Line of Business -->
+        {% if lic_reconciliation_by_lob %}
+        <div class="mb-8">
+            <h2 class="text-xl font-bold text-gray-900 mb-2">Liability for Incurred Claims Reconciliation</h2>
+            <p class="text-sm text-gray-600 mb-4">
+                Reconciliation showing the movement in the Liability for Incurred Claims (LIC)
+                {% if prior_period %}from {{ prior_period.name }} to {{ selected_period.name }}{% else %}for {{ selected_period.name }}{% endif %},
+                broken down by line of business.
+            </p>
+            
+            <div class="bg-white border border-gray-200 rounded-lg overflow-hidden shadow-sm">
+                <div class="overflow-x-auto">
+                    <table class="min-w-full divide-y divide-gray-200">
+                        <thead class="bg-green-600">
+                            <tr>
+                                <th class="px-2 py-1 text-left text-xs font-bold text-white uppercase tracking-wider">COMPONENTS</th>
+                                {% for item in lic_reconciliation_by_lob %}
+                                <th class="px-2 py-1 text-right text-xs font-bold text-white uppercase tracking-wider">{{ item.lob.code }}</th>
+                                {% endfor %}
+                                <th class="px-2 py-1 text-right text-xs font-bold text-white uppercase tracking-wider bg-green-700">TOTAL</th>
+                            </tr>
+                        </thead>
+                        <tbody class="bg-white divide-y divide-gray-200">
+                            <!-- Opening Balance Section -->
+                            <tr class="bg-blue-50">
+                                <td class="px-2 py-1 text-sm font-bold text-gray-900">Opening balance {% if prior_period %}({{ prior_period.name }}){% endif %}</td>
+                                {% for item in lic_reconciliation_by_lob %}
+                                <td class="px-2 py-1 text-sm text-right text-gray-900 font-medium">${{ item.data.opening_total|floatformat:"2g"|default:"0" }}</td>
+                                {% endfor %}
+                                <td class="px-2 py-1 text-sm text-right text-gray-900 font-bold bg-blue-100">${{ lic_opening.total_lic|floatformat:"2g"|default:"0" }}</td>
+                            </tr>
+                            
+                            <!-- Opening Balance Components -->
+                            <tr>
+                                <td class="px-2 py-1 pl-6 text-xs text-gray-600">Risk adjustment</td>
+                                {% for item in lic_reconciliation_by_lob %}
+                                <td class="px-2 py-1 text-xs text-right text-gray-600">${{ item.data.opening_risk_adj|floatformat:"2g"|default:"0" }}</td>
+                                {% endfor %}
+                                <td class="px-2 py-1 text-xs text-right text-gray-600">${{ lic_opening.total_risk_adj|floatformat:"2g"|default:"0" }}</td>
+                            </tr>
+                            <tr class="bg-gray-50">
+                                <td class="px-2 py-1 pl-6 text-xs text-gray-600">Present value of future cash flows</td>
+                                {% for item in lic_reconciliation_by_lob %}
+                                <td class="px-2 py-1 text-xs text-right text-gray-600">${{ item.data.opening_best_estimate|floatformat:"2g"|default:"0" }}</td>
+                                {% endfor %}
+                                <td class="px-2 py-1 text-xs text-right text-gray-600">${{ lic_opening.total_best_estimate|floatformat:"2g"|default:"0" }}</td>
+                            </tr>
+                            <tr>
+                                <td class="px-2 py-1 pl-8 text-xs text-gray-500">Outstanding Claims Reserve (OCR)</td>
+                                {% for item in lic_reconciliation_by_lob %}
+                                <td class="px-2 py-1 text-xs text-right text-gray-500">${{ item.data.opening_ocr|floatformat:"2g"|default:"0" }}</td>
+                                {% endfor %}
+                                <td class="px-2 py-1 text-xs text-right text-gray-500">${{ lic_opening.total_ocr|floatformat:"2g"|default:"0" }}</td>
+                            </tr>
+                            <tr class="bg-gray-50">
+                                <td class="px-2 py-1 pl-8 text-xs text-gray-500">IBNR Reserve</td>
+                                {% for item in lic_reconciliation_by_lob %}
+                                <td class="px-2 py-1 text-xs text-right text-gray-500">${{ item.data.opening_ibnr|floatformat:"2g"|default:"0" }}</td>
+                                {% endfor %}
+                                <td class="px-2 py-1 text-xs text-right text-gray-500">${{ lic_opening.total_ibnr|floatformat:"2g"|default:"0" }}</td>
+                            </tr>
+                            
+                            <!-- Incurred Claims -->
+                            <tr class="bg-gray-100 border-t-2 border-gray-300">
+                                <td class="px-2 py-1 text-sm font-semibold text-gray-900">Incurred claims</td>
+                                {% for item in lic_reconciliation_by_lob %}
+                                <td class="px-2 py-1 text-sm text-right text-red-600">${{ item.data.claims_incurred|floatformat:"2g"|default:"0" }}</td>
+                                {% endfor %}
+                                <td class="px-2 py-1 text-sm text-right text-red-600 font-semibold bg-gray-100">${{ total_claims_incurred|floatformat:"2g"|default:"0" }}</td>
+                            </tr>
+                            
+                            <!-- Claims Paid -->
+                            <tr class="bg-gray-100 border-t-2 border-gray-300">
+                                <td class="px-2 py-1 text-sm font-semibold text-gray-900">Claims paid</td>
+                                {% for item in lic_reconciliation_by_lob %}
+                                <td class="px-2 py-1 text-sm text-right text-green-600">(${{ item.data.claims_paid|floatformat:"2g"|default:"0" }})</td>
+                                {% endfor %}
+                                <td class="px-2 py-1 text-sm text-right text-green-600 font-semibold bg-gray-100">(${{ ifrs4_totals.total_claims_paid|floatformat:"2g"|default:"0" }})</td>
+                            </tr>
+                            
+                            <!-- Changes in Risk Adjustment -->
+                            <tr class="bg-gray-100 border-t-2 border-gray-300">
+                                <td class="px-2 py-1 text-sm font-semibold text-gray-900">Changes in risk adjustment</td>
+                                {% for item in lic_reconciliation_by_lob %}
+                                <td class="px-2 py-1 text-sm text-right {% if item.data.risk_adj_movement >= 0 %}text-red-600{% else %}text-green-600{% endif %}">
+                                    {% if item.data.risk_adj_movement < 0 %}(${{ item.data.risk_adj_movement|abs|floatformat:0 }}){% else %}${{ item.data.risk_adj_movement|floatformat:0 }}{% endif %}
+                                </td>
+                                {% endfor %}
+                                {% with opening_risk_adj=lic_opening.total_risk_adj|default_if_none:"0" %}
+                                {% with opening_risk_adj_num=opening_risk_adj|default:"0" %}
+                                {% with risk_adj_change=lic_totals.total_risk_adj|sub:opening_risk_adj_num %}
+                                <td class="px-2 py-1 text-sm text-right font-semibold {% if risk_adj_change >= 0 %}text-red-600{% else %}text-green-600{% endif %} bg-gray-100">
+                                    {% if risk_adj_change < 0 %}(${{ risk_adj_change|abs|floatformat:0 }}){% else %}${{ risk_adj_change|floatformat:0 }}{% endif %}
+                                </td>
+                                {% endwith %}
+                                {% endwith %}
+                                {% endwith %}
+                            </tr>
+                            
+                            <!-- Reserve Movements -->
+                            <tr>
+                                <td class="px-2 py-1 pl-6 text-xs text-gray-600">OCR movement</td>
+                                {% for item in lic_reconciliation_by_lob %}
+                                <td class="px-2 py-1 text-xs text-right {% if item.data.ocr_movement >= 0 %}text-red-600{% else %}text-green-600{% endif %}">
+                                    {% if item.data.ocr_movement < 0 %}(${{ item.data.ocr_movement|abs|floatformat:0 }}){% else %}${{ item.data.ocr_movement|floatformat:0 }}{% endif %}
+                                </td>
+                                {% endfor %}
+                                {% with ocr_movement=ifrs4_totals.total_ocr_closing|sub:ifrs4_totals.total_ocr_opening %}
+                                <td class="px-2 py-1 text-xs text-right {% if ocr_movement >= 0 %}text-red-600{% else %}text-green-600{% endif %}">
+                                    {% if ocr_movement < 0 %}(${{ ocr_movement|abs|floatformat:0 }}){% else %}${{ ocr_movement|floatformat:0 }}{% endif %}
+                                </td>
+                                {% endwith %}
+                            </tr>
+                            <tr class="bg-gray-50">
+                                <td class="px-2 py-1 pl-6 text-xs text-gray-600">IBNR movement</td>
+                                {% for item in lic_reconciliation_by_lob %}
+                                <td class="px-2 py-1 text-xs text-right {% if item.data.ibnr_movement >= 0 %}text-red-600{% else %}text-green-600{% endif %}">
+                                    {% if item.data.ibnr_movement < 0 %}(${{ item.data.ibnr_movement|abs|floatformat:0 }}){% else %}${{ item.data.ibnr_movement|floatformat:0 }}{% endif %}
+                                </td>
+                                {% endfor %}
+                                {% with ibnr_movement=ifrs4_totals.total_ibnr_closing|sub:ifrs4_totals.total_ibnr_opening %}
+                                <td class="px-2 py-1 text-xs text-right {% if ibnr_movement >= 0 %}text-red-600{% else %}text-green-600{% endif %}">
+                                    {% if ibnr_movement < 0 %}(${{ ibnr_movement|abs|floatformat:0 }}){% else %}${{ ibnr_movement|floatformat:0 }}{% endif %}
+                                </td>
+                                {% endwith %}
+                            </tr>
+                            
+                            <!-- Closing Balance Section -->
+                            <tr class="bg-green-50 border-t-4 border-green-400">
+                                <td class="px-2 py-1 text-sm font-bold text-gray-900">Closing balance ({{ selected_period.name }})</td>
+                                {% for item in lic_reconciliation_by_lob %}
+                                <td class="px-2 py-1 text-sm text-right text-gray-900 font-bold">${{ item.data.closing_total|floatformat:"2g"|default:"0" }}</td>
+                                {% endfor %}
+                                <td class="px-2 py-1 text-sm text-right text-gray-900 font-bold bg-green-100">${{ lic_totals.total_lic|floatformat:"2g"|default:"0" }}</td>
+                            </tr>
+                            
+                            <!-- Closing Balance Components -->
+                            <tr>
+                                <td class="px-2 py-1 pl-6 text-xs text-gray-600">Risk adjustment</td>
+                                {% for item in lic_reconciliation_by_lob %}
+                                <td class="px-2 py-1 text-xs text-right text-gray-600">${{ item.data.closing_risk_adj|floatformat:"2g"|default:"0" }}</td>
+                                {% endfor %}
+                                <td class="px-2 py-1 text-xs text-right text-gray-600">${{ lic_totals.total_risk_adj|floatformat:"2g"|default:"0" }}</td>
+                            </tr>
+                            <tr class="bg-gray-50">
+                                <td class="px-2 py-1 pl-6 text-xs text-gray-600">Present value of future cash flows</td>
+                                {% for item in lic_reconciliation_by_lob %}
+                                <td class="px-2 py-1 text-xs text-right text-gray-600">${{ item.data.closing_best_estimate|floatformat:"2g"|default:"0" }}</td>
+                                {% endfor %}
+                                <td class="px-2 py-1 text-xs text-right text-gray-600">${{ lic_totals.total_best_estimate|floatformat:"2g"|default:"0" }}</td>
+                            </tr>
+                            <tr>
+                                <td class="px-2 py-1 pl-8 text-xs text-gray-500">Outstanding Claims Reserve (OCR)</td>
+                                {% for item in lic_reconciliation_by_lob %}
+                                <td class="px-2 py-1 text-xs text-right text-gray-500">${{ item.data.closing_ocr|floatformat:"2g"|default:"0" }}</td>
+                                {% endfor %}
+                                <td class="px-2 py-1 text-xs text-right text-gray-500">${{ lic_totals.total_ocr|floatformat:"2g"|default:"0" }}</td>
+                            </tr>
+                            <tr class="bg-gray-50">
+                                <td class="px-2 py-1 pl-8 text-xs text-gray-500">IBNR Reserve</td>
+                                {% for item in lic_reconciliation_by_lob %}
+                                <td class="px-2 py-1 text-xs text-right text-gray-500">${{ item.data.closing_ibnr|floatformat:"2g"|default:"0" }}</td>
+                                {% endfor %}
+                                <td class="px-2 py-1 text-xs text-right text-gray-500">${{ lic_totals.total_ibnr|floatformat:"2g"|default:"0" }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <p class="text-xs text-gray-500 mt-2 italic">
+                This reconciliation shows the movement in the Liability for Incurred Claims during the period,
+                including claims incurred, claims paid, and changes in risk adjustment reflecting the updated assessment of claim development patterns.
+            </p>
+        </div>
+        {% endif %}
+        
+    {% else %}
+        <div class="text-center py-12">
+            <svg class="mx-auto h-16 w-16 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
+            </svg>
+            <h3 class="mt-4 text-lg font-medium text-gray-900">No Liability Data Available</h3>
+            <p class="mt-2 text-sm text-gray-500">
+                Run IFRS 17 calculations to generate liability data for this period.
+            </p>
+        </div>
+    {% endif %}
+</div>

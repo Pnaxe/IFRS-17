@@ -1,0 +1,140 @@
+{% extends "layouts/core_layout.html" %}
+
+
+{% block title %}Cashflow Projections - {{ valuation_run.run_name }}{% endblock %}
+
+{% block sidebar %}
+    {% include "sidebars/enterprise_valuations.html" %}
+{% endblock %}
+
+{% block content %}
+    <div class="flex-1 flex-col p-2 max-w-full max-h-full overflow-y-auto">
+        <!-- Header -->
+        <div class="flex justify-between items-center mb-6">
+            <div>
+                <h1 class="text-lg font-semibold text-gray-800">Cashflow Projections: {{ valuation_run.run_code }}</h1>
+                <p class="text-gray-600">Cashflow projections for {{ valuation_run.run_name }}</p>
+            </div>
+
+            <!-- action buttons -->
+            <div class="flex items-center">
+                <a href="{% url 'enterprise_valuations:valuation_runs_detail' pk=valuation_run.pk %}"
+                   class="bg-gray-200 flex items-center gap-2 justify-center w-32 hover:bg-gray-300 text-gray-700 font-medium py-1.5 px-4 rounded-sm shadow-sm mr-4">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                         class="bi bi-arrow-left" viewBox="0 0 16 16">
+                        <path fill-rule="evenodd"
+                              d="M15 8a.5.5 0 0 0-.5-.5H2.707l3.147-3.146a.5.5 0 1 0-.708-.708l-4 4a.5.5 0 0 0 0 .708l4 4a.5.5 0 0 0 .708-.708L2.707 8.5H14.5A.5.5 0 0 0 15 8"></path>
+                    </svg>
+                    To Run
+                </a>
+            </div>
+        </div>
+
+        <!-- Cohort Groups -->
+        {% for cohort, cashflows in cohort_cashflows.items %}
+            <div class="bg-white shadow-sm rounded-sm mb-6">
+                <div class="px-6 py-4 border-b border-gray-200">
+                    <h2 class="text-lg font-medium text-gray-900">{{ cohort.name }}</h2>
+                    <p class="mt-1 text-sm text-gray-500">Cohort Group: {{ cohort.code }}</p>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="min-w-full divide-y divide-gray-200">
+                        <thead class="bg-gray-50">
+                        <tr>
+                            <th>
+                                Period
+                            </th>
+                            <th>
+                                Contracts
+                            </th>
+                            <th>
+                                Premiums
+                            </th>
+                            <th>
+                                Benefits
+                            </th>
+                            <th>
+                                Expenses
+                            </th>
+                            <th>
+                                Net Cashflow
+                            </th>
+                            <th>
+                                Discount Rate
+                            </th>
+                            <th>
+                                Present Value
+                            </th>
+                        </tr>
+                        </thead>
+                        <tbody class="bg-white divide-y divide-gray-200">
+                        {% for cf in cashflows %}
+                            <tr class="hover:bg-gray-50">
+                                <td>
+                                    Year {{ cf.year }}, Month {{ cf.month }}
+                                </td>
+                                <td>
+                                    {{ cf.contracts_in_force }}
+                                </td>
+                                <td>
+                                    {{ cf.premiums|floatformat:"2g" }}
+                                </td>
+                                <td>
+                                    {{ cf.benefits|floatformat:"2g" }}
+                                </td>
+                                <td>
+                                    {{ cf.expenses|floatformat:"2g" }}
+                                </td>
+                                <td class="{% if cf.net_cashflow < 0 %}text-red-600{% else %}text-green-600{% endif %}">
+                                    {{ cf.net_cashflow|floatformat:"2g" }}
+                                </td>
+                                <td>
+                                    {{ cf.discount_rate|floatformat:4 }}%
+                                </td>
+                                <td class="{% if cf.present_value < 0 %}text-red-600{% else %}text-green-600{% endif %}">
+                                    {{ cf.present_value|floatformat:"2g" }}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                        <tfoot class="bg-gray-50">
+                        <tr>
+                            <td>Totals</td>
+                            <td>
+                                {{ cashflows|last_contracts }}
+                            </td>
+                            <td>
+                                {{ cashflows|dictsumby:"premiums"|floatformat:"2g" }}
+                            </td>
+                            <td>
+                                {{ cashflows|dictsumby:"benefits"|floatformat:"2g" }}
+                            </td>
+                            <td>
+                                {{ cashflows|dictsumby:"expenses"|floatformat:"2g" }}
+                            </td>
+                            <td class="{% if cashflows|dictsumby:"net_cashflow" < 0 %}text-red-600{% else %}text-green-600{% endif %}">
+                                {{ cashflows|dictsumby:"net_cashflow"|floatformat:"2g" }}
+                            </td>
+                            <td>-</td>
+                            <td class="{% if cashflows|dictsumby:"present_value" < 0 %}text-red-600{% else %}text-green-600{% endif %}">
+                                {{ cashflows|dictsumby:"present_value"|floatformat:"2g" }}
+                            </td>
+                        </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+        {% empty %}
+            <div class="bg-white shadow-sm rounded-sm p-6 text-center">
+                <p class="text-gray-500">No cashflow projections available for this valuation run.</p>
+            </div>
+        {% endfor %}
+    </div>
+{% endblock %}
+
+{% block extra_js %}
+    <script>
+        // Add any JavaScript for interactivity here
+    </script>
+{% endblock %}

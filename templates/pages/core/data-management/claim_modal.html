@@ -1,0 +1,11 @@
+{% extends "components/modal.html" %}
+
+{% block modal_id %}claim-modal{% endblock %}
+{% block modal_title %}Claim Details{% endblock %}
+
+{% block modal_content %}
+    <div id="claim-modal-content">
+        {% include "components/overlay-loading-spinner.html" %}
+        <!-- {% include "pages/core/data-management/forms/claim_form.html" %} -->
+    </div>
+{% endblock %}

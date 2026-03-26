@@ -1,0 +1,596 @@
+{% extends "layouts/core_layout.html" %}
+
+{% block title %}Data Validation | Data Management{% endblock %}
+
+{% block sidebar %}
+    {% include "sidebars/datamanagement.html" %}
+{% endblock %}
+
+{% block content %}
+    {% csrf_token %}
+    <div class="flex flex-col flex-1 overflow-y-auto max-w-full max-h-full p-2">
+        <div class="bg-white flex-1 shadow overflow-y-auto sm:rounded-sm max-w-full max-h-full">
+            <div class="p-4">
+                <h3 class="text-lg leading-6 font-medium text-gray-900">
+                    Data Validation Center
+                </h3>
+                <p class="mt-1 max-w-2xl text-sm text-gray-500">
+                    Validate insurance contracts, assumptions, and related data for quality and compliance
+                </p>
+            </div>
+
+            <!-- Validation Statistics -->
+            <div class="px-4 pb-4">
+                <div class="bg-gray-50 rounded-lg p-4">
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                        <div class="text-center">
+                            <div class="text-2xl font-bold text-gray-900">{{ validation_stats.total|default:0 }}</div>
+                            <div class="text-sm text-gray-500">Total Validations</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-2xl font-bold text-green-600">{{ validation_stats.successful|default:0 }}</div>
+                            <div class="text-sm text-gray-500">Successful</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-2xl font-bold text-red-600">{{ validation_stats.failed|default:0 }}</div>
+                            <div class="text-sm text-gray-500">Failed</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-2xl font-bold text-blue-600">{{ validation_stats.success_rate|default:0 }}%</div>
+                            <div class="text-sm text-gray-500">Success Rate</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="px-4 pb-4">
+                <div class="flex flex-wrap gap-2">
+                    <button type="button" class="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-orange-700 bg-orange-100 hover:bg-orange-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-orange-500">
+                        <svg class="h-4 w-4 mr-2" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                        Validate All Data
+                    </button>
+                    <button type="button" class="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-purple-700 bg-purple-100 hover:bg-purple-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-purple-500">
+                        <svg class="h-4 w-4 mr-2" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                        </svg>
+                        Generate Report
+                    </button>
+                    <button type="button" class="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-green-700 bg-green-100 hover:bg-green-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500">
+                        <svg class="h-4 w-4 mr-2" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                        </svg>
+                        View History
+                    </button>
+                </div>
+            </div>
+
+            <!-- Validation Sections -->
+            <div class="grid grid-cols-1 gap-6 p-4">
+                
+                <!-- Insurance Contracts Data Validation -->
+                <div class="bg-white rounded-sm">
+                    <div class="px-4 py-5 bg-gray-50 border-b mb-6 border-gray-200">
+                        <h3 class="text-lg leading-6 font-medium text-gray-900 flex items-center">
+                            <svg class="h-6 w-6 text-orange-600 mr-2" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                            Insurance Contracts Data Validation
+                        </h3>
+                        <p class="mt-1 text-sm text-gray-500">
+                            Validate product lines, cohort groups, and insurance contracts data
+                        </p>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-6">
+                        <!-- Product Lines Validation -->
+                        <div class="border border-gray-200 rounded-md p-4">
+                            <div class="flex justify-between items-center mb-3">
+                                <h4 class="text-sm font-medium text-gray-900">Product Lines</h4>
+                                <span class="text-xs text-orange-600 bg-orange-100 px-2 py-1 rounded">File Validation</span>
+                            </div>
+                            <div class="flex items-center justify-center w-full">
+                                <label for="product-lines-validation-file" class="flex flex-col items-center justify-center w-full h-32 border-2 border-gray-300 border-dashed rounded-sm cursor-pointer bg-gray-50 hover:bg-gray-100">
+                                    <div class="flex flex-col items-center justify-center pt-5 pb-6">
+                                        <svg class="w-8 h-8 mb-4 text-gray-500" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 20 16">
+                                            <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 13h3a3 3 0 0 0 0-6h-.025A5.56 5.56 0 0 0 16 6.5 5.5 5.5 0 0 0 5.207 5.021C5.137 5.017 5.071 5 5 5a4 4 0 0 0 0 8h2.167M10 15V6m0 0L8 8m2-2 2 2"></path>
+                                        </svg>
+                                        <p class="mb-2 text-sm text-gray-500"><span class="font-semibold">Click to validate</span> or drag and drop</p>
+                                        <p class="text-xs text-gray-500">Excel or CSV files</p>
+                                    </div>
+                                    <input id="product-lines-validation-file" type="file" class="hidden" accept=".xlsx,.xls,.csv" data-validation-endpoint="{% url 'data_management:product_line_validation' %}" />
+                                </label>
+                            </div>
+                            <div class="mt-3 space-y-2">
+                                <button type="button" class="w-full bg-orange-600 text-white py-2 px-4 rounded-sm text-sm font-medium hover:bg-orange-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-orange-500 validate-btn" data-target="product-lines-validation-file" data-validation-type="structure">
+                                    Quick Validation
+                                </button>
+                                <button type="button" class="w-full bg-orange-800 text-white py-2 px-4 rounded-sm text-sm font-medium hover:bg-orange-900 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-orange-500 validate-btn" data-target="product-lines-validation-file" data-validation-type="full">
+                                    Full Validation
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Product Types Validation -->
+                        <div class="border border-gray-200 rounded-md p-4">
+                            <div class="flex justify-between items-center mb-3">
+                                <h4 class="text-sm font-medium text-gray-900">Product Types</h4>
+                                <span class="text-xs text-orange-600 bg-orange-100 px-2 py-1 rounded">File Validation</span>
+                            </div>
+                            <div class="flex items-center justify-center w-full">
+                                <label for="product-types-validation-file" class="flex flex-col items-center justify-center w-full h-32 border-2 border-gray-300 border-dashed rounded-lg cursor-pointer bg-gray-50 hover:bg-gray-100">
+                                    <div class="flex flex-col items-center justify-center pt-5 pb-6">
+                                        <svg class="w-8 h-8 mb-4 text-gray-500" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 20 16">
+                                            <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 13h3a3 3 0 0 0 0-6h-.025A5.56 5.56 0 0 0 16 6.5 5.5 5.5 0 0 0 5.207 5.021C5.137 5.017 5.071 5 5 5a4 4 0 0 0 0 8h2.167M10 15V6m0 0L8 8m2-2 2 2"></path>
+                                        </svg>
+                                        <p class="mb-2 text-sm text-gray-500"><span class="font-semibold">Click to validate</span> or drag and drop</p>
+                                        <p class="text-xs text-gray-500">Excel or CSV files</p>
+                                    </div>
+                                    <input id="product-types-validation-file" type="file" class="hidden" accept=".xlsx,.xls,.csv" data-validation-endpoint="{% url 'data_management:product_type_validation' %}" />
+                                </label>
+                            </div>
+                            <div class="mt-3 space-y-2">
+                                <button type="button" class="w-full bg-orange-600 text-white py-2 px-4 rounded-sm text-sm font-medium hover:bg-orange-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-orange-500 validate-btn" data-target="product-types-validation-file" data-validation-type="structure">
+                                    Quick Validation
+                                </button>
+                                <button type="button" class="w-full bg-orange-800 text-white py-2 px-4 rounded-sm text-sm font-medium hover:bg-orange-900 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-orange-500 validate-btn" data-target="product-types-validation-file" data-validation-type="full">
+                                    Full Validation
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Cohort Groups Validation -->
+                        <div class="border border-gray-200 rounded-md p-4">
+                            <div class="flex justify-between items-center mb-3">
+                                <h4 class="text-sm font-medium text-gray-900">Cohort Groups</h4>
+                                <span class="text-xs text-orange-600 bg-orange-100 px-2 py-1 rounded">File Validation</span>
+                            </div>
+                            <div class="flex items-center justify-center w-full">
+                                <label for="cohort-groups-validation-file" class="flex flex-col items-center justify-center w-full h-32 border-2 border-gray-300 border-dashed rounded-lg cursor-pointer bg-gray-50 hover:bg-gray-100">
+                                    <div class="flex flex-col items-center justify-center pt-5 pb-6">
+                                        <svg class="w-8 h-8 mb-4 text-gray-500" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 20 16">
+                                            <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 13h3a3 3 0 0 0 0-6h-.025A5.56 5.56 0 0 0 16 6.5 5.5 5.5 0 0 0 5.207 5.021C5.137 5.017 5.071 5 5 5a4 4 0 0 0 0 8h2.167M10 15V6m0 0L8 8m2-2 2 2"></path>
+                                        </svg>
+                                        <p class="mb-2 text-sm text-gray-500"><span class="font-semibold">Click to validate</span> or drag and drop</p>
+                                        <p class="text-xs text-gray-500">Excel or CSV files</p>
+                                    </div>
+                                    <input id="cohort-groups-validation-file" type="file" class="hidden" accept=".xlsx,.xls,.csv" data-validation-endpoint="{% url 'data_management:cohort_group_validation' %}" />
+                                </label>
+                            </div>
+                            <div class="mt-3 space-y-2">
+                                <button type="button" class="w-full bg-orange-600 text-white py-2 px-4 rounded-sm text-sm font-medium hover:bg-orange-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-orange-500 validate-btn" data-target="cohort-groups-validation-file" data-validation-type="structure">
+                                    Quick Validation
+                                </button>
+                                <button type="button" class="w-full bg-orange-800 text-white py-2 px-4 rounded-sm text-sm font-medium hover:bg-orange-900 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-orange-500 validate-btn" data-target="cohort-groups-validation-file" data-validation-type="full">
+                                    Full Validation
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Insurance Contracts Validation -->
+                        <div class="border border-gray-200 rounded-md p-4">
+                            <div class="flex justify-between items-center mb-3">
+                                <h4 class="text-sm font-medium text-gray-900">Insurance Contracts</h4>
+                                <span class="text-xs text-orange-600 bg-orange-100 px-2 py-1 rounded">File Validation</span>
+                            </div>
+                            <div class="flex items-center justify-center w-full">
+                                <label for="contracts-validation-file" class="flex flex-col items-center justify-center w-full h-32 border-2 border-gray-300 border-dashed rounded-lg cursor-pointer bg-gray-50 hover:bg-gray-100">
+                                    <div class="flex flex-col items-center justify-center pt-5 pb-6">
+                                        <svg class="w-8 h-8 mb-4 text-gray-500" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 20 16">
+                                            <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 13h3a3 3 0 0 0 0-6h-.025A5.56 5.56 0 0 0 16 6.5 5.5 5.5 0 0 0 5.207 5.021C5.137 5.017 5.071 5 5 5a4 4 0 0 0 0 8h2.167M10 15V6m0 0L8 8m2-2 2 2"></path>
+                                        </svg>
+                                        <p class="mb-2 text-sm text-gray-500"><span class="font-semibold">Click to validate</span> or drag and drop</p>
+                                        <p class="text-xs text-gray-500">Excel or CSV files</p>
+                                    </div>
+                                    <input id="contracts-validation-file" type="file" class="hidden" accept=".xlsx,.xls,.csv" data-validation-endpoint="{% url 'data_management:contract_validation' %}" />
+                                </label>
+                            </div>
+                            <div class="mt-3 space-y-2">
+                                <button type="button" class="w-full bg-orange-600 text-white py-2 px-4 rounded-sm text-sm font-medium hover:bg-orange-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-orange-500 validate-btn" data-target="contracts-validation-file" data-validation-type="structure">
+                                    Quick Validation
+                                </button>
+                                <button type="button" class="w-full bg-orange-800 text-white py-2 px-4 rounded-sm text-sm font-medium hover:bg-orange-900 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-orange-500 validate-btn" data-target="contracts-validation-file" data-validation-type="full">
+                                    Full Validation
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Assumptions Data Validation -->
+                <div class="bg-white rounded-sm">
+                    <div class="px-4 py-5 mb-4 bg-gray-50 border-b border-gray-200">
+                        <h3 class="text-lg leading-6 font-medium text-gray-900 flex items-center">
+                            <svg class="h-6 w-6 text-purple-600 mr-2" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                            </svg>
+                            Assumptions Data Validation
+                        </h3>
+                        <p class="mt-1 text-sm text-gray-500">
+                            Validate mortality tables, lapse assumptions, and other actuarial data
+                        </p>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-6">
+                        <!-- Mortality Tables Validation -->
+                        <div class="border border-gray-200 rounded-md p-4">
+                            <div class="flex justify-between items-center mb-3">
+                                <h4 class="text-sm font-medium text-gray-900">Mortality Tables</h4>
+                                <span class="text-xs text-purple-600 bg-purple-100 px-2 py-1 rounded">File Validation</span>
+                            </div>
+                            <div class="flex items-center justify-center w-full">
+                                <label for="mortality-validation-file" class="flex flex-col items-center justify-center w-full h-32 border-2 border-gray-300 border-dashed rounded-lg cursor-pointer bg-gray-50 hover:bg-gray-100">
+                                    <div class="flex flex-col items-center justify-center pt-5 pb-6">
+                                        <svg class="w-8 h-8 mb-4 text-gray-500" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 20 16">
+                                            <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 13h3a3 3 0 0 0 0-6h-.025A5.56 5.56 0 0 0 16 6.5 5.5 5.5 0 0 0 5.207 5.021C5.137 5.017 5.071 5 5 5a4 4 0 0 0 0 8h2.167M10 15V6m0 0L8 8m2-2 2 2"></path>
+                                        </svg>
+                                        <p class="mb-2 text-sm text-gray-500"><span class="font-semibold">Click to validate</span> or drag and drop</p>
+                                        <p class="text-xs text-gray-500">Excel or CSV files</p>
+                                    </div>
+                                    <input id="mortality-validation-file" type="file" class="hidden" accept=".xlsx,.xls,.csv" data-validation-endpoint="{% url 'data_management:mortality_table_validation' %}" />
+                                </label>
+                            </div>
+                            <div class="mt-3 space-y-2">
+                                <button type="button" class="w-full bg-purple-600 text-white py-2 px-4 rounded-sm text-sm font-medium hover:bg-purple-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-purple-500 validate-btn" data-target="mortality-validation-file" data-validation-type="structure">
+                                    Quick Validation
+                                </button>
+                                <button type="button" class="w-full bg-purple-800 text-white py-2 px-4 rounded-sm text-sm font-medium hover:bg-purple-900 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-purple-500 validate-btn" data-target="mortality-validation-file" data-validation-type="full">
+                                    Full Validation
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Additional validation sections for other assumption types would follow the same pattern -->
+
+                    </div>
+                </div>
+            </div>
+
+            <!-- Validation Results Modal -->
+            <div id="validation-results-modal" class="fixed inset-0 z-50 hidden overflow-y-auto">
+                <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+                    <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" onclick="closeValidationModal()"></div>
+                    <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+                    <div class="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-4xl sm:w-full">
+                        <div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+                            <div class="sm:flex sm:items-start">
+                                <div class="mt-3 text-center sm:mt-0 sm:text-left w-full">
+                                    <h3 class="text-lg leading-6 font-medium text-gray-900 mb-4" id="validation-results-title">
+                                        Validation Results
+                                    </h3>
+                                    <div id="validation-results-content">
+                                        <!-- Content will be populated by JavaScript -->
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-gray-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
+                            <button type="button" onclick="closeValidationModal()" 
+                                    class="w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:ml-3 sm:w-auto sm:text-sm">
+                                Close
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Validation Guidelines -->
+            <div class="p-4 border-t border-gray-200">
+                <h3 class="text-lg leading-6 font-medium text-gray-900 mb-4">
+                    Validation Guidelines
+                </h3>
+                <div class="bg-orange-50 border border-orange-200 rounded-md p-4">
+                    <div class="flex">
+                        <div class="flex-shrink-0">
+                            <svg class="h-5 w-5 text-orange-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                                <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"></path>
+                            </svg>
+                        </div>
+                        <div class="ml-3">
+                            <h3 class="text-sm font-medium text-orange-800">
+                                Important Validation Information
+                            </h3>
+                            <div class="mt-2 text-sm text-orange-700">
+                                <ul class="list-disc pl-5 space-y-1">
+                                    <li><strong>Quick Validation:</strong> Checks file format, structure, and basic data integrity</li>
+                                    <li><strong>Full Validation:</strong> Includes business rules, cross-references, and detailed compliance checks</li>
+                                    <li>Maximum file size: 50MB per validation</li>
+                                    <li>Supported formats: Excel (.xlsx, .xls) and CSV (.csv)</li>
+                                    <li>Validation results include detailed error reports and suggested corrections</li>
+                                    <li>All validation activities are logged for audit purposes</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block scripts %}
+    <script>
+        // File validation handling
+        document.addEventListener('DOMContentLoaded', function() {
+            // Handle file selection and preview
+            const fileInputs = document.querySelectorAll('input[type="file"]');
+            
+            fileInputs.forEach(input => {
+                input.addEventListener('change', function(e) {
+                    const file = e.target.files[0];
+                    if (file) {
+                        const label = e.target.closest('label');
+                        const fileInfo = label.querySelector('.text-gray-500');
+                        if (fileInfo) {
+                            fileInfo.innerHTML = `<span class="font-semibold text-orange-600">${file.name}</span><br><span class="text-xs">${(file.size / 1024 / 1024).toFixed(2)} MB</span>`;
+                        }
+                    }
+                });
+            });
+
+            // Handle drag and drop
+            const dropZones = document.querySelectorAll('label[for*="-validation-file"]');
+            
+            dropZones.forEach(zone => {
+                zone.addEventListener('dragover', function(e) {
+                    e.preventDefault();
+                    this.classList.add('border-orange-400', 'bg-orange-50');
+                });
+
+                zone.addEventListener('dragleave', function(e) {
+                    e.preventDefault();
+                    this.classList.remove('border-orange-400', 'bg-orange-50');
+                });
+
+                zone.addEventListener('drop', function(e) {
+                    e.preventDefault();
+                    this.classList.remove('border-orange-400', 'bg-orange-50');
+                    
+                    const files = e.dataTransfer.files;
+                    if (files.length > 0) {
+                        const input = this.querySelector('input[type="file"]');
+                        input.files = files;
+                        
+                        // Trigger change event
+                        const event = new Event('change', { bubbles: true });
+                        input.dispatchEvent(event);
+                    }
+                });
+            });
+
+            // Handle validation button clicks
+            const validateButtons = document.querySelectorAll('.validate-btn');
+            
+            validateButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const targetFileId = this.dataset.target;
+                    const validationType = this.dataset.validationType;
+                    const fileInput = document.getElementById(targetFileId);
+                    const endpoint = fileInput.dataset.validationEndpoint;
+                    
+                    if (!fileInput.files || fileInput.files.length === 0) {
+                        showMessage('Please select a file first.', 'error');
+                        return;
+                    }
+                    
+                    const file = fileInput.files[0];
+                    
+                    // Validate file size (50MB limit)
+                    if (file.size > 50 * 1024 * 1024) {
+                        showMessage('File size exceeds 50MB limit.', 'error');
+                        return;
+                    }
+                    
+                    // Validate file type
+                    const allowedTypes = ['.xlsx', '.xls', '.csv'];
+                    const fileExtension = '.' + file.name.split('.').pop().toLowerCase();
+                    if (!allowedTypes.includes(fileExtension)) {
+                        showMessage('Please upload an Excel (.xlsx, .xls) or CSV (.csv) file.', 'error');
+                        return;
+                    }
+                    
+                    // Perform validation
+                    performValidation(file, endpoint, validationType, button);
+                });
+            });
+        });
+
+        function performValidation(file, endpoint, validationType, button) {
+            // Show loading state
+            const originalText = button.textContent;
+            button.disabled = true;
+            button.textContent = 'Validating...';
+            button.classList.add('opacity-50');
+
+            // Create form data
+            const formData = new FormData();
+            formData.append('file', file);
+            formData.append('validation_type', validationType);
+            formData.append('csrfmiddlewaretoken', document.querySelector('[name=csrfmiddlewaretoken]').value);
+
+            // Make AJAX request
+            fetch(endpoint, {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                // Show validation results in modal
+                showValidationResults(data, file.name, validationType);
+                
+                // Reset file input
+                const fileInput = button.dataset.target;
+                document.getElementById(fileInput).value = '';
+                resetFileDisplay(fileInput);
+                
+            })
+            .catch(error => {
+                console.error('Validation error:', error);
+                showMessage('An unexpected error occurred during validation.', 'error');
+            })
+            .finally(() => {
+                // Reset button state
+                button.disabled = false;
+                button.textContent = originalText;
+                button.classList.remove('opacity-50');
+            });
+        }
+
+        function showValidationResults(data, fileName, validationType) {
+            const modal = document.getElementById('validation-results-modal');
+            const title = document.getElementById('validation-results-title');
+            const content = document.getElementById('validation-results-content');
+            
+            title.textContent = `Validation Results - ${fileName}`;
+            
+            let statusClass = data.success ? 'text-green-600 bg-green-100' : 'text-red-600 bg-red-100';
+            let statusIcon = data.success ? 
+                `<svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>` :
+                `<svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                </svg>`;
+            
+            let resultsHTML = `
+                <div class="space-y-4">
+                    <div class="flex items-center space-x-3">
+                        <div class="flex-shrink-0 p-2 rounded-full ${statusClass}">
+                            ${statusIcon}
+                        </div>
+                        <div>
+                            <h4 class="text-lg font-medium text-gray-900">${data.success ? 'Validation Passed' : 'Validation Failed'}</h4>
+                            <p class="text-sm text-gray-500">${validationType === 'full' ? 'Full' : 'Quick'} validation completed</p>
+                        </div>
+                    </div>
+                    
+                    <div class="border-t border-gray-200 pt-4">
+                        <dl class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                            <div>
+                                <dt class="text-sm font-medium text-gray-500">File Name</dt>
+                                <dd class="mt-1 text-sm text-gray-900">${fileName}</dd>
+                            </div>
+                            <div>
+                                <dt class="text-sm font-medium text-gray-500">File Size</dt>
+                                <dd class="mt-1 text-sm text-gray-900">${data.file_info?.size_mb || 'N/A'} MB</dd>
+                            </div>
+                            ${data.total_rows ? `
+                            <div>
+                                <dt class="text-sm font-medium text-gray-500">Total Rows</dt>
+                                <dd class="mt-1 text-sm text-gray-900">${data.total_rows}</dd>
+                            </div>
+                            <div>
+                                <dt class="text-sm font-medium text-gray-500">Valid Rows</dt>
+                                <dd class="mt-1 text-sm text-gray-900">${data.valid_rows || 0}</dd>
+                            </div>
+                            ` : ''}
+                        </dl>
+                    </div>
+            `;
+            
+            // Add errors section
+            if (data.errors && data.errors.length > 0) {
+                resultsHTML += `
+                    <div class="border-t border-gray-200 pt-4">
+                        <h5 class="text-sm font-medium text-gray-900 mb-2">Errors (${data.errors.length})</h5>
+                        <div class="bg-red-50 border border-red-200 rounded-md p-3 max-h-60 overflow-y-auto">
+                `;
+                
+                data.errors.slice(0, 10).forEach(error => {
+                    resultsHTML += `<div class="text-sm text-red-700 mb-1">
+                        ${error.row ? `Row ${error.row}: ` : ''}${error.message}
+                    </div>`;
+                });
+                
+                if (data.errors.length > 10) {
+                    resultsHTML += `<div class="text-sm text-red-600 mt-2">... and ${data.errors.length - 10} more errors</div>`;
+                }
+                
+                resultsHTML += `</div></div>`;
+            }
+            
+            // Add warnings section
+            if (data.warnings && data.warnings.length > 0) {
+                resultsHTML += `
+                    <div class="border-t border-gray-200 pt-4">
+                        <h5 class="text-sm font-medium text-gray-900 mb-2">Warnings (${data.warnings.length})</h5>
+                        <div class="bg-yellow-50 border border-yellow-200 rounded-md p-3 max-h-60 overflow-y-auto">
+                `;
+                
+                data.warnings.slice(0, 10).forEach(warning => {
+                    resultsHTML += `<div class="text-sm text-yellow-700 mb-1">
+                        ${warning.row ? `Row ${warning.row}: ` : ''}${warning.message}
+                    </div>`;
+                });
+                
+                if (data.warnings.length > 10) {
+                    resultsHTML += `<div class="text-sm text-yellow-600 mt-2">... and ${data.warnings.length - 10} more warnings</div>`;
+                }
+                
+                resultsHTML += `</div></div>`;
+            }
+            
+            resultsHTML += `</div>`;
+            
+            content.innerHTML = resultsHTML;
+            modal.classList.remove('hidden');
+        }
+
+        function closeValidationModal() {
+            const modal = document.getElementById('validation-results-modal');
+            modal.classList.add('hidden');
+        }
+
+        function resetFileDisplay(fileInputId) {
+            const fileInput = document.getElementById(fileInputId);
+            const label = fileInput.closest('label');
+            const fileInfo = label.querySelector('.text-gray-500');
+            if (fileInfo) {
+                fileInfo.innerHTML = '<span class="font-semibold">Click to validate</span> or drag and drop<br><span class="text-xs">Excel or CSV files</span>';
+            }
+        }
+
+        function showMessage(message, type) {
+            // Create message element
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `fixed top-4 right-4 z-50 p-4 rounded-md shadow-lg max-w-md ${
+                type === 'success' 
+                    ? 'bg-green-100 border border-green-400 text-green-700' 
+                    : 'bg-red-100 border border-red-400 text-red-700'
+            }`;
+            
+            messageDiv.innerHTML = `
+                <div class="flex">
+                    <div class="flex-shrink-0">
+                        ${type === 'success' 
+                            ? '<svg class="h-5 w-5 text-green-400" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg>'
+                            : '<svg class="h-5 w-5 text-red-400" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"></path></svg>'
+                        }
+                    </div>
+                    <div class="ml-3">
+                        <p class="text-sm font-medium">${message}</p>
+                    </div>
+                    <div class="ml-auto pl-3">
+                        <button onclick="this.parentElement.parentElement.parentElement.remove()" class="inline-flex text-gray-400 hover:text-gray-600">
+                            <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"></path>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(messageDiv);
+            
+            // Auto-remove after 8 seconds
+            setTimeout(() => {
+                if (messageDiv.parentNode) {
+                    messageDiv.remove();
+                }
+            }, 8000);
+        }
+    </script>
+{% endblock %} 

@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IFRS 17 Compliance Enhancement Framework</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body class="bg-gray-50">
+    <div class="container mx-auto px-4 py-8">
+        <!-- Header -->
+        <div class="bg-white rounded-lg shadow-lg p-6 mb-8">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h1 class="text-3xl font-bold text-gray-900">IFRS 17 Compliance Enhancement Framework</h1>
+                    <p class="text-gray-600 mt-2">Comprehensive roadmap to achieve full IFRS 17 compliance</p>
+                </div>
+                <div class="text-right">
+                    <div class="text-2xl font-bold text-blue-600">40% → 100%</div>
+                    <div class="text-sm text-gray-500">Current → Target Compliance</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Compliance Status Overview -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+            <!-- Current Status -->
+            <div class="bg-white rounded-lg shadow-lg p-6">
+                <h2 class="text-xl font-semibold text-gray-900 mb-4">
+                    <i class="fas fa-check-circle text-green-500 mr-2"></i>
+                    Compliant Areas (40%)
+                </h2>
+                <div class="space-y-3">
+                    <div class="flex items-center p-3 bg-green-50 rounded-lg">
+                        <i class="fas fa-check text-green-500 mr-3"></i>
+                        <span class="text-green-800">Basic cash flow projection</span>
+                    </div>
+                    <div class="flex items-center p-3 bg-green-50 rounded-lg">
+                        <i class="fas fa-check text-green-500 mr-3"></i>
+                        <span class="text-green-800">Present value calculations</span>
+                    </div>
+                    <div class="flex items-center p-3 bg-green-50 rounded-lg">
+                        <i class="fas fa-check text-green-500 mr-3"></i>
+                        <span class="text-green-800">CSM framework structure</span>
+                    </div>
+                    <div class="flex items-center p-3 bg-green-50 rounded-lg">
+                        <i class="fas fa-check text-green-500 mr-3"></i>
+                        <span class="text-green-800">Risk adjustment concept</span>
+                    </div>
+                    <div class="flex items-center p-3 bg-green-50 rounded-lg">
+                        <i class="fas fa-check text-green-500 mr-3"></i>
+                        <span class="text-green-800">Onerous contract identification</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Critical Gaps -->
+            <div class="bg-white rounded-lg shadow-lg p-6">
+                <h2 class="text-xl font-semibold text-gray-900 mb-4">
+                    <i class="fas fa-exclamation-triangle text-red-500 mr-2"></i>
+                    Critical Gaps (60%)
+                </h2>
+                <div class="space-y-3">
+                    <div class="flex items-center p-3 bg-red-50 rounded-lg">
+                        <i class="fas fa-times text-red-500 mr-3"></i>
+                        <span class="text-red-800">Cash flow boundary determination (IFRS 17.34)</span>
+                    </div>
+                    <div class="flex items-center p-3 bg-red-50 rounded-lg">
+                        <i class="fas fa-times text-red-500 mr-3"></i>
+                        <span class="text-red-800">Measurement model eligibility (IFRS 17.53, 17.71)</span>
+                    </div>
+                    <div class="flex items-center p-3 bg-red-50 rounded-lg">
+                        <i class="fas fa-times text-red-500 mr-3"></i>
+                        <span class="text-red-800">Discount rate methodology (IFRS 17.36)</span>
+                    </div>
+                    <div class="flex items-center p-3 bg-red-50 rounded-lg">
+                        <i class="fas fa-times text-red-500 mr-3"></i>
+                        <span class="text-red-800">Risk adjustment calculation (IFRS 17.37)</span>
+                    </div>
+                    <div class="flex items-center p-3 bg-red-50 rounded-lg">
+                        <i class="fas fa-times text-red-500 mr-3"></i>
+                        <span class="text-red-800">Contract modifications (IFRS 17.72-77)</span>
+                    </div>
+                    <div class="flex items-center p-3 bg-red-50 rounded-lg">
+                        <i class="fas fa-times text-red-500 mr-3"></i>
+                        <span class="text-red-800">Estimate changes processing (IFRS 17.40-52)</span>
+                    </div>
+                    <div class="flex items-center p-3 bg-red-50 rounded-lg">
+                        <i class="fas fa-times text-red-500 mr-3"></i>
+                        <span class="text-red-800">Annual cohort grouping (IFRS 17.22)</span>
+                    </div>
+                    <div class="flex items-center p-3 bg-red-50 rounded-lg">
+                        <i class="fas fa-times text-red-500 mr-3"></i>
+                        <span class="text-red-800">Transition requirements (IFRS 17.C1-C33)</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Implementation Roadmap -->
+        <div class="bg-white rounded-lg shadow-lg p-6 mb-8">
+            <h2 class="text-2xl font-semibold text-gray-900 mb-6">
+                <i class="fas fa-road text-blue-500 mr-2"></i>
+                Implementation Roadmap
+            </h2>
+            
+            <!-- Phase 1: Foundation -->
+            <div class="mb-8">
+                <div class="flex items-center mb-4">
+                    <div class="bg-blue-500 text-white rounded-full w-8 h-8 flex items-center justify-center font-bold mr-3">1</div>
+                    <h3 class="text-xl font-semibold text-gray-900">Phase 1: Foundation Enhancement (Weeks 1-4)</h3>
+                    <span class="ml-auto bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm">Priority: High</span>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 ml-11">
+                    <div class="border border-gray-200 rounded-lg p-4">
+                        <h4 class="font-semibold text-gray-900 mb-2">Cash Flow Boundary Determination</h4>
+                        <p class="text-gray-600 text-sm mb-3">Implement IFRS 17.34 compliant boundary logic</p>
+                        <div class="space-y-2">
+                            <div class="text-xs text-gray-500">• Substantive rights assessment</div>
+                            <div class="text-xs text-gray-500">• Premium payment obligations</div>
+                            <div class="text-xs text-gray-500">• Coverage period determination</div>
+                        </div>
+                    </div>
+                    <div class="border border-gray-200 rounded-lg p-4">
+                        <h4 class="font-semibold text-gray-900 mb-2">Measurement Model Eligibility</h4>
+                        <p class="text-gray-600 text-sm mb-3">Automated GMM/PAA/VFA classification</p>
+                        <div class="space-y-2">
+                            <div class="text-xs text-gray-500">• PAA eligibility criteria (IFRS 17.53)</div>
+                            <div class="text-xs text-gray-500">• VFA eligibility criteria (IFRS 17.71)</div>
+                            <div class="text-xs text-gray-500">• GMM as default model</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Phase 2: Core Calculations -->
+            <div class="mb-8">
+                <div class="flex items-center mb-4">
+                    <div class="bg-green-500 text-white rounded-full w-8 h-8 flex items-center justify-center font-bold mr-3">2</div>
+                    <h3 class="text-xl font-semibold text-gray-900">Phase 2: Core Calculations (Weeks 5-8)</h3>
+                    <span class="ml-auto bg-green-100 text-green-800 px-3 py-1 rounded-full text-sm">Priority: High</span>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 ml-11">
+                    <div class="border border-gray-200 rounded-lg p-4">
+                        <h4 class="font-semibold text-gray-900 mb-2">Discount Rate Methodology</h4>
+                        <p class="text-gray-600 text-sm mb-3">IFRS 17.36 compliant rate determination</p>
+                        <div class="space-y-2">
+                            <div class="text-xs text-gray-500">• Bottom-up approach implementation</div>
+                            <div class="text-xs text-gray-500">• Liquidity premium calculation</div>
+                            <div class="text-xs text-gray-500">• Currency-specific curves</div>
+                        </div>
+                    </div>
+                    <div class="border border-gray-200 rounded-lg p-4">
+                        <h4 class="font-semibold text-gray-900 mb-2">Risk Adjustment Enhancement</h4>
+                        <p class="text-gray-600 text-sm mb-3">IFRS 17.37 compliant RA calculation</p>
+                        <div class="space-y-2">
+                            <div class="text-xs text-gray-500">• Confidence level methodology</div>
+                            <div class="text-xs text-gray-500">• Cost of capital approach</div>
+                            <div class="text-xs text-gray-500">• Diversification benefits</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Phase 3: Advanced Features -->
+            <div class="mb-8">
+                <div class="flex items-center mb-4">
+                    <div class="bg-yellow-500 text-white rounded-full w-8 h-8 flex items-center justify-center font-bold mr-3">3</div>
+                    <h3 class="text-xl font-semibold text-gray-900">Phase 3: Advanced Features (Weeks 9-12)</h3>
+                    <span class="ml-auto bg-yellow-100 text-yellow-800 px-3 py-1 rounded-full text-sm">Priority: Medium</span>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 ml-11">
+                    <div class="border border-gray-200 rounded-lg p-4">
+                        <h4 class="font-semibold text-gray-900 mb-2">Contract Modifications</h4>
+                        <p class="text-gray-600 text-sm mb-3">IFRS 17.72-77 modification handling</p>
+                        <div class="space-y-2">
+                            <div class="text-xs text-gray-500">• Derecognition assessment</div>
+                            <div class="text-xs text-gray-500">• Modification accounting</div>
+                            <div class="text-xs text-gray-500">• CSM adjustment logic</div>
+                        </div>
+                    </div>
+                    <div class="border border-gray-200 rounded-lg p-4">
+                        <h4 class="font-semibold text-gray-900 mb-2">Estimate Changes Processing</h4>
+                        <p class="text-gray-600 text-sm mb-3">IFRS 17.40-52 change attribution</p>
+                        <div class="space-y-2">
+                            <div class="text-xs text-gray-500">• Financial vs non-financial changes</div>
+                            <div class="text-xs text-gray-500">• CSM vs P&L attribution</div>
+                            <div class="text-xs text-gray-500">• OCI treatment for VFA</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Phase 4: Compliance & Transition -->
+            <div>
+                <div class="flex items-center mb-4">
+                    <div class="bg-purple-500 text-white rounded-full w-8 h-8 flex items-center justify-center font-bold mr-3">4</div>
+                    <h3 class="text-xl font-semibold text-gray-900">Phase 4: Compliance & Transition (Weeks 13-16)</h3>
+                    <span class="ml-auto bg-purple-100 text-purple-800 px-3 py-1 rounded-full text-sm">Priority: Medium</span>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 ml-11">
+                    <div class="border border-gray-200 rounded-lg p-4">
+                        <h4 class="font-semibold text-gray-900 mb-2">Annual Cohort Grouping</h4>
+                        <p class="text-gray-600 text-sm mb-3">IFRS 17.22 compliant grouping</p>
+                        <div class="space-y-2">
+                            <div class="text-xs text-gray-500">• Onerous/non-onerous separation</div>
+                            <div class="text-xs text-gray-500">• Annual cohort enforcement</div>
+                            <div class="text-xs text-gray-500">• Portfolio aggregation rules</div>
+                        </div>
+                    </div>
+                    <div class="border border-gray-200 rounded-lg p-4">
+                        <h4 class="font-semibold text-gray-900 mb-2">Transition Requirements</h4>
+                        <p class="text-gray-600 text-sm mb-3">IFRS 17.C1-C33 transition methods</p>
+                        <div class="space-y-2">
+                            <div class="text-xs text-gray-500">• Full retrospective approach</div>
+                            <div class="text-xs text-gray-500">• Modified retrospective approach</div>
+                            <div class="text-xs text-gray-500">• Fair value approach</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Technical Implementation Details -->
+        <div class="bg-white rounded-lg shadow-lg p-6 mb-8">
+            <h2 class="text-2xl font-semibold text-gray-900 mb-6">
+                <i class="fas fa-code text-green-500 mr-2"></i>
+                Technical Implementation Details
+            </h2>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <!-- Code Enhancements -->
+                <div>
+                    <h3 class="text-lg font-semibold text-gray-900 mb-4">Required Code Enhancements</h3>
+                    <div class="space-y-4">
+                        <div class="border-l-4 border-blue-500 pl-4">
+                            <h4 class="font-semibold text-gray-900">Cash Flow Boundary Engine</h4>
+                            <p class="text-sm text-gray-600">New module: <code class="bg-gray-100 px-2 py-1 rounded">cash_flow_boundary.py</code></p>
+                            <p class="text-xs text-gray-500 mt-1">Implements substantive rights assessment and boundary determination logic</p>
+                        </div>
+                        <div class="border-l-4 border-green-500 pl-4">
+                            <h4 class="font-semibold text-gray-900">Measurement Model Classifier</h4>
+                            <p class="text-sm text-gray-600">Enhancement: <code class="bg-gray-100 px-2 py-1 rounded">measurement_models.py</code></p>
+                            <p class="text-xs text-gray-500 mt-1">Automated PAA/VFA eligibility assessment with audit trail</p>
+                        </div>
+                        <div class="border-l-4 border-yellow-500 pl-4">
+                            <h4 class="font-semibold text-gray-900">Discount Rate Builder</h4>
+                            <p class="text-sm text-gray-600">Enhancement: <code class="bg-gray-100 px-2 py-1 rounded">discount_rates.py</code></p>
+                            <p class="text-xs text-gray-500 mt-1">Bottom-up approach with liquidity premium calculation</p>
+                        </div>
+                        <div class="border-l-4 border-red-500 pl-4">
+                            <h4 class="font-semibold text-gray-900">Risk Adjustment Calculator</h4>
+                            <p class="text-sm text-gray-600">Enhancement: <code class="bg-gray-100 px-2 py-1 rounded">risk_adjustments.py</code></p>
+                            <p class="text-xs text-gray-500 mt-1">Confidence level and cost of capital methodologies</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Database Schema Updates -->
+                <div>
+                    <h3 class="text-lg font-semibold text-gray-900 mb-4">Database Schema Updates</h3>
+                    <div class="space-y-4">
+                        <div class="border-l-4 border-purple-500 pl-4">
+                            <h4 class="font-semibold text-gray-900">Contract Boundary Tracking</h4>
+                            <p class="text-sm text-gray-600">New fields in <code class="bg-gray-100 px-2 py-1 rounded">InsuranceContract</code></p>
+                            <div class="text-xs text-gray-500 mt-1 space-y-1">
+                                <div>• boundary_determination_method</div>
+                                <div>• substantive_rights_assessment</div>
+                                <div>• coverage_period_end_date</div>
+                            </div>
+                        </div>
+                        <div class="border-l-4 border-indigo-500 pl-4">
+                            <h4 class="font-semibold text-gray-900">Measurement Model Metadata</h4>
+                            <p class="text-sm text-gray-600">New table: <code class="bg-gray-100 px-2 py-1 rounded">MeasurementModelAssessment</code></p>
+                            <div class="text-xs text-gray-500 mt-1 space-y-1">
+                                <div>• eligibility_criteria_met</div>
+                                <div>• assessment_date</div>
+                                <div>• override_reason</div>
+                            </div>
+                        </div>
+                        <div class="border-l-4 border-pink-500 pl-4">
+                            <h4 class="font-semibold text-gray-900">Estimate Change Tracking</h4>
+                            <p class="text-sm text-gray-600">New table: <code class="bg-gray-100 px-2 py-1 rounded">EstimateChangeLog</code></p>
+                            <div class="text-xs text-gray-500 mt-1 space-y-1">
+                                <div>• change_type (financial/non-financial)</div>
+                                <div>• attribution_method</div>
+                                <div>• impact_on_csm</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Compliance Checklist -->
+        <div class="bg-white rounded-lg shadow-lg p-6 mb-8">
+            <h2 class="text-2xl font-semibold text-gray-900 mb-6">
+                <i class="fas fa-clipboard-check text-blue-500 mr-2"></i>
+                IFRS 17 Compliance Checklist
+            </h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Recognition & Measurement -->
+                <div>
+                    <h3 class="text-lg font-semibold text-gray-900 mb-4 border-b pb-2">Recognition & Measurement</h3>
+                    <div class="space-y-3">
+                        <label class="flex items-center">
+                            <input type="checkbox" class="mr-3 text-blue-600" checked disabled>
+                            <span class="text-sm">Contract identification (17.10-17.12)</span>
+                        </label>
+                        <label class="flex items-center">
+                            <input type="checkbox" class="mr-3 text-blue-600">
+                            <span class="text-sm">Contract boundaries (17.34)</span>
+                        </label>
+                        <label class="flex items-center">
+                            <input type="checkbox" class="mr-3 text-blue-600">
+                            <span class="text-sm">Portfolio aggregation (17.14-17.24)</span>
+                        </label>
+                        <label class="flex items-center">
+                            <input type="checkbox" class="mr-3 text-blue-600" checked disabled>
+                            <span class="text-sm">Initial recognition (17.25)</span>
+                        </label>
+                        <label class="flex items-center">
+                            <input type="checkbox" class="mr-3 text-blue-600">
+                            <span class="text-sm">Initial measurement (17.32-17.33)</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Measurement Models -->
+                <div>
+                    <h3 class="text-lg font-semibold text-gray-900 mb-4 border-b pb-2">Measurement Models</h3>
+                    <div class="space-y-3">
+                        <label class="flex items-center">
+                            <input type="checkbox" class="mr-3 text-blue-600" checked disabled>
+                            <span class="text-sm">GMM implementation (17.29-17.71)</span>
+                        </label>
+                        <label class="flex items-center">
+                            <input type="checkbox" class="mr-3 text-blue-600">
+                            <span class="text-sm">PAA eligibility (17.53-17.59)</span>
+                        </label>
+                        <label class="flex items-center">
+                            <input type="checkbox" class="mr-3 text-blue-600">
+                            <span class="text-sm">VFA eligibility (17.71-17.77)</span>
+                        </label>
+                        <label class="flex items-center">
+                            <input type="checkbox" class="mr-3 text-blue-600">
+                            <span class="text-sm">Model selection documentation</span>
+                        </label>
+                        <label class="flex items-center">
+                            <input type="checkbox" class="mr-3 text-blue-600">
+                            <span class="text-sm">Subsequent measurement (17.40-17.52)</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Components & Calculations -->
+                <div>
+                    <h3 class="text-lg font-semibold text-gray-900 mb-4 border-b pb-2">Components & Calculations</h3>
+                    <div class="space-y-3">
+                        <label class="flex items-center">
+                            <input type="checkbox" class="mr-3 text-blue-600" checked disabled>
+                            <span class="text-sm">Fulfillment cash flows (17.32)</span>
+                        </label>
+                        <label class="flex items-center">
+                            <input type="checkbox" class="mr-3 text-blue-600">
+                            <span class="text-sm">Discount rates (17.36)</span>
+                        </label>
+                        <label class="flex items-center">
+                            <input type="checkbox" class="mr-3 text-blue-600">
+                            <span class="text-sm">Risk adjustment (17.37)</span>
+                        </label>
+                        <label class="flex items-center">
+                            <input type="checkbox" class="mr-3 text-blue-600" checked disabled>
+                            <span class="text-sm">CSM calculation (17.38-17.39)</span>
+                        </label>
+                        <label class="flex items-center">
+                            <input type="checkbox" class="mr-3 text-blue-600" checked disabled>
+                            <span class="text-sm">Onerous contracts (17.47-17.52)</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Resource Requirements -->
+        <div class="bg-white rounded-lg shadow-lg p-6 mb-8">
+            <h2 class="text-2xl font-semibold text-gray-900 mb-6">
+                <i class="fas fa-users text-orange-500 mr-2"></i>
+                Resource Requirements & Timeline
+            </h2>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <!-- Team Structure -->
+                <div>
+                    <h3 class="text-lg font-semibold text-gray-900 mb-4">Recommended Team Structure</h3>
+                    <div class="space-y-4">
+                        <div class="flex items-center p-4 bg-blue-50 rounded-lg">
+                            <div class="bg-blue-500 text-white rounded-full w-10 h-10 flex items-center justify-center mr-4">
+                                <i class="fas fa-user-tie"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold text-gray-900">IFRS 17 Technical Lead</h4>
+                                <p class="text-sm text-gray-600">Actuarial expertise, IFRS 17 specialist</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center p-4 bg-green-50 rounded-lg">
+                            <div class="bg-green-500 text-white rounded-full w-10 h-10 flex items-center justify-center mr-4">
+                                <i class="fas fa-code"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold text-gray-900">Senior Python Developer</h4>
+                                <p class="text-sm text-gray-600">Django, financial calculations, testing</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center p-4 bg-yellow-50 rounded-lg">
+                            <div class="bg-yellow-500 text-white rounded-full w-10 h-10 flex items-center justify-center mr-4">
+                                <i class="fas fa-chart-line"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold text-gray-900">Actuarial Analyst</h4>
+                                <p class="text-sm text-gray-600">Model validation, testing, documentation</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center p-4 bg-purple-50 rounded-lg">
+                            <div class="bg-purple-500 text-white rounded-full w-10 h-10 flex items-center justify-center mr-4">
+                                <i class="fas fa-shield-alt"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold text-gray-900">QA/Compliance Specialist</h4>
+                                <p class="text-sm text-gray-600">Testing, validation, audit preparation</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Timeline & Milestones -->
+                <div>
+                    <h3 class="text-lg font-semibold text-gray-900 mb-4">Key Milestones & Timeline</h3>
+                    <div class="space-y-4">
+                        <div class="flex items-center">
+                            <div class="bg-blue-500 text-white rounded-full w-8 h-8 flex items-center justify-center text-sm font-bold mr-4">4</div>
+                            <div class="flex-1">
+                                <h4 class="font-semibold text-gray-900">Week 4: Foundation Complete</h4>
+                                <p class="text-sm text-gray-600">Cash flow boundaries & model classification</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center">
+                            <div class="bg-green-500 text-white rounded-full w-8 h-8 flex items-center justify-center text-sm font-bold mr-4">8</div>
+                            <div class="flex-1">
+                                <h4 class="font-semibold text-gray-900">Week 8: Core Calculations</h4>
+                                <p class="text-sm text-gray-600">Discount rates & risk adjustments enhanced</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center">
+                            <div class="bg-yellow-500 text-white rounded-full w-8 h-8 flex items-center justify-center text-sm font-bold mr-4">12</div>
+                            <div class="flex-1">
+                                <h4 class="font-semibold text-gray-900">Week 12: Advanced Features</h4>
+                                <p class="text-sm text-gray-600">Modifications & estimate changes</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center">
+                            <div class="bg-purple-500 text-white rounded-full w-8 h-8 flex items-center justify-center text-sm font-bold mr-4">16</div>
+                            <div class="flex-1">
+                                <h4 class="font-semibold text-gray-900">Week 16: Full Compliance</h4>
+                                <p class="text-sm text-gray-600">Cohort grouping & transition methods</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-6 p-4 bg-gray-50 rounded-lg">
+                        <h4 class="font-semibold text-gray-900 mb-2">Estimated Investment</h4>
+                        <div class="grid grid-cols-2 gap-4 text-sm">
+                            <div>
+                                <span class="text-gray-600">Development Time:</span>
+                                <span class="font-semibold ml-2">16 weeks</span>
+                            </div>
+                            <div>
+                                <span class="text-gray-600">Team Size:</span>
+                                <span class="font-semibold ml-2">4 people</span>
+                            </div>
+                            <div>
+                                <span class="text-gray-600">Testing Phase:</span>
+                                <span class="font-semibold ml-2">4 weeks</span>
+                            </div>
+                            <div>
+                                <span class="text-gray-600">Documentation:</span>
+                                <span class="font-semibold ml-2">2 weeks</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Next Steps -->
+        <div class="bg-gradient-to-r from-blue-500 to-purple-600 rounded-lg shadow-lg p-6 text-white">
+            <h2 class="text-2xl font-semibold mb-4">
+                <i class="fas fa-rocket mr-2"></i>
+                Immediate Next Steps
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="bg-white bg-opacity-20 rounded-lg p-4">
+                    <h3 class="font-semibold mb-2">1. Team Assembly</h3>
+                    <p class="text-sm opacity-90">Recruit IFRS 17 technical lead and assign development resources</p>
+                </div>
+                <div class="bg-white bg-opacity-20 rounded-lg p-4">
+                    <h3 class="font-semibold mb-2">2. Environment Setup</h3>
+                    <p class="text-sm opacity-90">Create development branch and establish testing framework</p>
+                </div>
+                <div class="bg-white bg-opacity-20 rounded-lg p-4">
+                    <h3 class="font-semibold mb-2">3. Phase 1 Kickoff</h3>
+                    <p class="text-sm opacity-90">Begin cash flow boundary determination implementation</p>
+                </div>
+            </div>
+            <div class="mt-6 text-center">
+                <button class="bg-white text-blue-600 px-6 py-3 rounded-lg font-semibold hover:bg-gray-100 transition-colors">
+                    Download Detailed Implementation Plan
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Add interactivity for checkboxes
+        document.querySelectorAll('input[type="checkbox"]:not([disabled])').forEach(checkbox => {
+            checkbox.addEventListener('change', function() {
+                const label = this.parentElement;
+                if (this.checked) {
+                    label.classList.add('opacity-75');
+                } else {
+                    label.classList.remove('opacity-75');
+                }
+            });
+        });
+
+        // Progress tracking
+        function updateComplianceProgress() {
+            const checkboxes = document.querySelectorAll('input[type="checkbox"]');
+            const checkedBoxes = document.querySelectorAll('input[type="checkbox"]:checked');
+            const progress = (checkedBoxes.length / checkboxes.length) * 100;
+            
+            console.log(`Current compliance: ${progress.toFixed(1)}%`);
+        }
+
+        // Initialize progress tracking
+        updateComplianceProgress();
+    </script>
+</body>
+</html>

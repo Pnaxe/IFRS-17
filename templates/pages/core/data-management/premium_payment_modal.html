@@ -1,0 +1,11 @@
+{% extends "components/modal.html" %}
+
+{% block modal_id %}premium-payment-modal{% endblock %}
+{% block modal_title %}Premium Payment Details{% endblock %}
+
+{% block modal_content %}
+    <div id="premium-payment-modal-content">
+        {% include "components/overlay-loading-spinner.html" %}
+        <!-- {% include "pages/core/data-management/forms/premium_payment_form.html" %} -->
+    </div>
+{% endblock %}

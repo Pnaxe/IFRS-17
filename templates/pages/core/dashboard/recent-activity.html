@@ -1,0 +1,288 @@
+{% extends "layouts/core_layout.html" %}
+{% load static %}
+
+{% block title %}Recent Activity{% endblock %}
+
+{% block sidebar_title %}Dashboard{% endblock %}
+
+{% block sidebar %}
+    {% include "sidebars/dashboard.html" %}
+{% endblock %}
+
+{% block extra_css %}
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{% endblock %}
+
+{% block content %}
+    <div class="flex flex-col flex-1 overflow-y-auto max-w-full max-h-full p-2">
+        <div class="bg-white flex-1 flex flex-col shadow overflow-hidden sm:rounded-sm max-w-full max-h-full">
+
+            {% if error_message %}
+                <div class="bg-red-50 border border-red-200 rounded-sm p-4 m-4">
+                    <div class="flex">
+                        <div class="flex-shrink-0">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-red-400" viewBox="0 0 20 20"
+                                 fill="currentColor">
+                                <path fill-rule="evenodd"
+                                      d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"
+                                      clip-rule="evenodd"></path>
+                            </svg>
+                        </div>
+                        <div class="ml-3">
+                            <h3 class="text-sm font-medium text-red-800">Error Loading Activity</h3>
+                            <div class="mt-2 text-sm text-red-700">{{ error_message }}</div>
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+
+            <div class="p-4">
+                <h3 class="text-lg leading-6 font-medium text-gray-900">
+                    Recent Activity
+                </h3>
+                <p class="mt-1 max-w-2xl text-sm text-gray-500">
+                    Track system events, valuation runs, and data quality checks
+                </p>
+            </div>
+
+            <!-- Activity Statistics -->
+            <div class="p-4 border-t border-gray-200">
+                <h3 class="text-lg leading-6 font-medium text-gray-900">Activity Summary</h3>
+                <div class="mt-4 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
+                    <!-- Total Activities Card -->
+                    <div class="bg-white overflow-hidden border border-gray-200 rounded-sm">
+                        <div class="px-4 py-5 sm:p-6">
+                            <div class="flex items-center">
+                                <div class="flex-shrink-0 bg-indigo-500 rounded-md p-3">
+                                    <svg class="h-6 w-6 text-white" xmlns="http://www.w3.org/2000/svg" fill="none"
+                                         viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                              d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
+                                    </svg>
+                                </div>
+                                <div class="ml-5 w-0 flex-1">
+                                    <dl>
+                                        <dt class="text-sm font-medium text-gray-500 truncate">Total Activities</dt>
+                                        <dd>
+                                            <div class="text-lg font-medium text-gray-900">{{ activity_stats.total_activities|default:"0"|floatformat:"0g" }}</div>
+                                        </dd>
+                                    </dl>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- This Week Card -->
+                    <div class="bg-white overflow-hidden border border-gray-200 rounded-sm">
+                        <div class="px-4 py-5 sm:p-6">
+                            <div class="flex items-center">
+                                <div class="flex-shrink-0 bg-green-500 rounded-md p-3">
+                                    <svg class="h-6 w-6 text-white" xmlns="http://www.w3.org/2000/svg" fill="none"
+                                         viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                              d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                                    </svg>
+                                </div>
+                                <div class="ml-5 w-0 flex-1">
+                                    <dl>
+                                        <dt class="text-sm font-medium text-gray-500 truncate">This Week</dt>
+                                        <dd>
+                                            <div class="text-lg font-medium text-gray-900">{{ activity_stats.this_week|default:"0"|floatformat:"0g" }}</div>
+                                        </dd>
+                                    </dl>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Valuation Runs Card -->
+                    <div class="bg-white overflow-hidden border border-gray-200 rounded-sm">
+                        <div class="px-4 py-5 sm:p-6">
+                            <div class="flex items-center">
+                                <div class="flex-shrink-0 bg-purple-500 rounded-md p-3">
+                                    <svg class="h-6 w-6 text-white" xmlns="http://www.w3.org/2000/svg" fill="none"
+                                         viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                              d="M8 7V3M16 7V3M7 11H17M5 21H19C20.1046 21 21 20.1046 21 19V7C21 5.89543 20.1046 5 19 5H5C3.89543 5 3 5.89543 3 7V19C3 20.1046 3.89543 21 5 21Z"></path>
+                                    </svg>
+                                </div>
+                                <div class="ml-5 w-0 flex-1">
+                                    <dl>
+                                        <dt class="text-sm font-medium text-gray-500 truncate">Valuation Runs</dt>
+                                        <dd>
+                                            <div class="text-lg font-medium text-gray-900">{{ activity_stats.valuation_runs|default:"0"|floatformat:"0g" }}</div>
+                                        </dd>
+                                    </dl>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Data Issues Card -->
+                    <div class="bg-white overflow-hidden border border-gray-200 rounded-sm">
+                        <div class="px-4 py-5 sm:p-6">
+                            <div class="flex items-center">
+                                <div class="flex-shrink-0 bg-red-500 rounded-md p-3">
+                                    <svg class="h-6 w-6 text-white" xmlns="http://www.w3.org/2000/svg" fill="none"
+                                         viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                              d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16c-.77.833.192 2.5 1.732 2.5z"></path>
+                                    </svg>
+                                </div>
+                                <div class="ml-5 w-0 flex-1">
+                                    <dl>
+                                        <dt class="text-sm font-medium text-gray-500 truncate">Data Issues</dt>
+                                        <dd>
+                                            <div class="text-lg font-medium text-gray-900">{{ activity_stats.data_issues|default:"0"|floatformat:"0g" }}</div>
+                                        </dd>
+                                    </dl>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Contract Updates Card -->
+                    <div class="bg-white overflow-hidden border border-gray-200 rounded-sm">
+                        <div class="px-4 py-5 sm:p-6">
+                            <div class="flex items-center">
+                                <div class="flex-shrink-0 bg-yellow-500 rounded-md p-3">
+                                    <svg class="h-6 w-6 text-white" xmlns="http://www.w3.org/2000/svg" fill="none"
+                                         viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                              d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                                    </svg>
+                                </div>
+                                <div class="ml-5 w-0 flex-1">
+                                    <dl>
+                                        <dt class="text-sm font-medium text-gray-500 truncate">Contract Updates</dt>
+                                        <dd>
+                                            <div class="text-lg font-medium text-gray-900">{{ activity_stats.contract_updates|default:"0"|floatformat:"0g" }}</div>
+                                        </dd>
+                                    </dl>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Activities List -->
+            <div class="p-2 border-t border-gray-200 flex-1 flex flex-col overflow-hidden max-h-full max-w-full">
+{#                <h3 class="text-lg leading-6 font-medium text-gray-900">Recent Activities</h3>#}
+{#                <p class="mt-1 max-w-2xl text-sm text-gray-500">Latest system events and user actions</p>#}
+                <div class="mt-4 bg-white flex-1 overflow-y-auto border border-gray-200 rounded-sm">
+                    {% if page_obj.object_list %}
+                        <ul class="divide-y divide-gray-200">
+                            {% for activity in page_obj.object_list %}
+                                <li class="px-4 py-4 hover:bg-gray-50">
+                                    <div class="flex items-center space-x-4">
+                                        <div class="flex-shrink-0">
+                                            {% if activity.icon == 'check-circle' %}
+                                                <svg class="h-6 w-6 text-green-500" xmlns="http://www.w3.org/2000/svg"
+                                                     fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                                          stroke-width="2"
+                                                          d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                                </svg>
+                                            {% elif activity.icon == 'x-circle' %}
+                                                <svg class="h-6 w-6 text-red-500" xmlns="http://www.w3.org/2000/svg"
+                                                     fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                                          stroke-width="2"
+                                                          d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                                </svg>
+                                            {% elif activity.icon == 'clock' %}
+                                                <svg class="h-6 w-6 text-yellow-500" xmlns="http://www.w3.org/2000/svg"
+                                                     fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                                          stroke-width="2"
+                                                          d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                                </svg>
+                                            {% elif activity.icon == 'exclamation-triangle' %}
+                                                <svg class="h-6 w-6 text-orange-500" xmlns="http://www.w3.org/2000/svg"
+                                                     fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                                          stroke-width="2"
+                                                          d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16c-.77.833.192 2.5 1.732 2.5z"></path>
+                                                </svg>
+                                            {% elif activity.icon == 'refresh' %}
+                                                <svg class="h-6 w-6 text-blue-500" xmlns="http://www.w3.org/2000/svg"
+                                                     fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                                          stroke-width="2"
+                                                          d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                                                </svg>
+                                            {% elif activity.icon == 'shield-check' %}
+                                                <svg class="h-6 w-6 text-green-500" xmlns="http://www.w3.org/2000/svg"
+                                                     fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                                          stroke-width="2"
+                                                          d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
+                                                </svg>
+                                            {% else %}
+                                                <svg class="h-6 w-6 text-gray-500" xmlns="http://www.w3.org/2000/svg"
+                                                     fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                                          stroke-width="2"
+                                                          d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                                </svg>
+                                            {% endif %}
+                                        </div>
+                                        <div class="flex-1 min-w-0">
+                                            <div class="flex items-center justify-between">
+                                                <p class="text-sm font-medium text-gray-900 truncate">
+                                                    {% if activity.url %}
+                                                        <a href="{{ activity.url }}"
+                                                           class="hover:text-indigo-600">{{ activity.description }}</a>
+                                                    {% else %}
+                                                        {{ activity.description }}
+                                                    {% endif %}
+                                                </p>
+                                                <div class="ml-2 flex-shrink-0 flex">
+                                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full 
+                                            {% if activity.status == 'COMPLETED' %}bg-green-100 text-green-800
+                                            {% elif activity.status == 'FAILED' %}bg-red-100 text-red-800
+                                            {% elif activity.status == 'RUNNING' or activity.status == 'PENDING' %}bg-yellow-100 text-yellow-800
+                                            {% elif activity.status == 'PASSED' %}bg-green-100 text-green-800
+                                            {% elif activity.status == 'UPDATED' %}bg-blue-100 text-blue-800
+                                            {% else %}bg-gray-100 text-gray-800{% endif %}">
+                                            {{ activity.status }}
+                                        </span>
+                                                </div>
+                                            </div>
+                                            <div class="mt-2 flex items-center text-sm text-gray-500">
+                                                <p class="truncate">{{ activity.details }}</p>
+                                                <span class="mx-2">•</span>
+                                                <p class="flex-shrink-0">
+                                                    {% if activity.user %}
+                                                        by
+                                                        {{ activity.user.get_full_name|default:activity.user.username }}
+                                                    {% endif %}
+                                                </p>
+                                                <span class="mx-2">•</span>
+                                                <p class="flex-shrink-0">{{ activity.timestamp|timesince }} ago</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    {% else %}
+                        <div class="text-center py-12">
+                            <svg class="mx-auto h-12 w-12 text-gray-400" xmlns="http://www.w3.org/2000/svg" fill="none"
+                                 viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                            <h3 class="mt-2 text-sm font-medium text-gray-900">No recent activity</h3>
+                            <p class="mt-1 text-sm text-gray-500">Activity will appear here as system events occur.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+            <div>
+                {% include "components/pagination-simple.html" %}
+            </div>
+        </div>
+    </div>
+{% endblock %}

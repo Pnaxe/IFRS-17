@@ -1,0 +1,457 @@
+{% extends "layouts/core_layout.html" %}
+
+{% block title %}Enterprise Valuations - Transition Reports{% endblock %}
+
+{% block sidebar %}
+    {% include "sidebars/reports.html" %}
+{% endblock %}
+
+{% block content %}
+    <div class="flex flex-col flex-1  overflow-y-auto max-w-full max-h-full p-2">
+        <div class="bg-white flex flex-col flex-1 shadow overflow-hidden max-h-full max-w-full rounded-sm">
+            <div class="flex justify-between px-4 py-5 sm:px-6">
+
+                <div>
+                    <h3 class="text-lg leading-6 font-medium text-gray-900">
+                        Transition Impact Reports
+                    </h3>
+                    <p class="mt-1 max-w-2xl text-sm text-gray-500">
+                        IFRS 4 to IFRS 17 Transition Analysis
+                        {% if transition_date %}
+                        <br><span class="font-medium">Transition Date: {{ transition_date|date:"F d, Y" }}</span>
+                        {% endif %}
+                    </p>
+                </div>
+
+                <div class="flex space-x-2">
+                    <a href="{% url 'reports:transition_reports_generate' %}"
+                       class="flex items-center gap-2 text-sm px-3 py-1.5 bg-indigo-600 text-white rounded">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                             class="h-4 w-4" viewBox="0 0 16 16">
+                            <path d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5z"></path>
+                            <path d="M7.646 11.854a.5.5 0 0 0 .708 0l3-3a.5.5 0 0 0-.708-.708L8.5 10.293V1.5a.5.5 0 0 0-1 0v8.793L5.354 8.146a.5.5 0 1 0-.708.708l3 3z"></path>
+                        </svg>
+                        Perform Transition
+                    </a>
+                    <a href="{% url 'reports:transition_reports_export' %}" class="flex items-center gap-2 text-sm px-3 py-1.5 bg-secondary-600 text-white rounded">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                             class="h-4 w-4" viewBox="0 0 16 16">
+                            <path d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5z"></path>
+                            <path d="M7.646 11.854a.5.5 0 0 0 .708 0l3-3a.5.5 0 0 0-.708-.708L8.5 10.293V1.5a.5.5 0 0 0-1 0v8.793L5.354 8.146a.5.5 0 1 0-.708.708l3 3z"></path>
+                        </svg>
+                        Export
+                    </a>
+                    <a href="{% url 'reports:transition_reports_export_pdf' %}"
+                       class="flex items-center gap-2 text-sm px-3 py-1.5 bg-white border border-gray-300 rounded">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                             class="h-4 w-4" viewBox="0 0 16 16">
+                            <path d="M5 4a.5.5 0 0 0 0 1h6a.5.5 0 0 0 0-1H5zm-.5 2.5A.5.5 0 0 1 5 6h6a.5.5 0 0 1 0 1H5a.5.5 0 0 1-.5-.5zM5 8a.5.5 0 0 0 0 1h6a.5.5 0 0 0 0-1H5zm0 2a.5.5 0 0 0 0 1h3a.5.5 0 0 0 0-1H5z"></path>
+                            <path d="M2 2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V2zm10-1H4a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1z"></path>
+                        </svg>
+                        Print
+                    </a>
+                </div>
+            </div>
+
+            <!-- Tabbed interface for PAA transition aspects -->
+            <div class="border-b border-gray-200">
+                <div class="flex space-x-4">
+                    <button type="button" data-tab="liability-transition-tab"
+                            class="tab-button px-4 py-2 text-sm font-medium text-indigo-600 border-b-2 border-indigo-600 active">
+                        Liability Transition
+                    </button>
+                    <button type="button" data-tab="ra-transition-tab"
+                            class="tab-button px-4 py-2 text-sm font-medium text-gray-500 hover:text-gray-700">
+                        Risk Adjustment
+                    </button>
+                    <button type="button" data-tab="equity-impact-tab"
+                            class="tab-button px-4 py-2 text-sm font-medium text-gray-500 hover:text-gray-700">
+                        Equity Impact
+                    </button>
+                    <button type="button" data-tab="disclosure-tab"
+                            class="tab-button px-4 py-2 text-sm font-medium text-gray-500 hover:text-gray-700">
+                        All Accounts
+                    </button>
+                </div>
+            </div>
+
+            <div class="py-4 max-h-full max-w-full overflow-hidden flex-1 flex flex-col">
+
+                <!-- Liability Transition Tab -->
+                <div id="liability-transition-tab"
+                     class="tab-content max-h-full max-w-full overflow-hidden flex-1 flex flex-col">
+                    <h3 class="text-md font-bold text-gray-900 mb-3 px-4">Liability Transition from IFRS 4 to IFRS
+                        17{% if transition_date %} (Transition Date: {{ transition_date|date:"F d, Y" }}){% endif %}</h3>
+
+                    <div class="overflow-auto relative max-h-full max-w-full flex-1">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50 sticky top-0 z-10">
+                            <tr>
+                                <th scope="col"
+                                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Code
+                                </th>
+                                <th scope="col"
+                                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Account Name
+                                </th>
+                                {#                                <th scope="col"#}
+                                {#                                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">#}
+                                {#                                    Account Type#}
+                                {#                                </th>#}
+                                <th scope="col"
+                                    class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    IFRS 4 Balance
+                                </th>
+                                <th scope="col"
+                                    class="text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Transition Adjustment
+                                </th>
+                                <th scope="col"
+                                    class="text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    IFRS 17 Balance
+                                </th>
+                                {#                                <th scope="col"#}
+                                {#                                    class="text-right text-xs font-medium text-gray-500 uppercase tracking-wider">#}
+                                {#                                    % of Total#}
+                                {#                                </th>#}
+                                {#                                <th scope="col"#}
+                                {#                                    class="text-right text-xs font-medium text-gray-500 uppercase tracking-wider">#}
+                                {#                                    Entries#}
+                                {#                                </th>#}
+                            </tr>
+                            </thead>
+                            <tbody class="bg-white divide-y divide-gray-200">
+                            {% if transition_data.liability_impact %}
+                                {% for account in transition_data.liability_impact %}
+                                    <tr class="hover:bg-gray-50">
+                                        <td class="text-sm text-end font-medium text-gray-900">
+                                            <a href="{% url "reports:chart_of_accounts_detail" account.id %}?from_transition=1"
+                                               class="text-indigo-600 hover:text-indigo-700 font-semibold hover:font-bold">
+                                                {{ account.account_code }}
+                                            </a>
+                                        </td>
+                                        <td class="text-sm text-gray-900 text-start">
+                                            <a href="{% url "reports:chart_of_accounts_detail" account.id %}?from_transition=1"
+                                               class="text-indigo-600 hover:text-indigo-700 font-semibold hover:font-bold">
+                                                {{ account.account_name | upper}}
+                                            </a>
+                                        </td>
+                                        {#                                        <td class="text-sm text-gray-900 text-end">{{ account.account_type }}</td>#}
+                                        <td class="text-sm text-gray-900 text-right">{{ account.ifrs4_balance|floatformat:"0g" }}</td>
+                                        <td class="text-sm text-gray-900 text-right">{{ account.adjustment|floatformat:"0g" }}</td>
+                                        <td class="text-sm text-gray-900 text-right">{{ account.ifrs17_balance|floatformat:"0g" }}</td>
+                                        {#                                        <td class="text-sm text-gray-500 text-right">{{ account.percentage_of_total|floatformat:"1g" }}%</td>#}
+                                        {#                                        <td class="text-sm text-gray-500 text-right">{{ account.ledger_entries_count }}</td>#}
+                                    </tr>
+
+                                {% endfor %}
+                                <tr class="bg-gray-300 border-t-2 border-gray-300 sticky bottom-0">
+                                    <td colspan="2" class="text-sm font-bold text-gray-900">Total Impact</td>
+                                    <td class="text-sm font-bold text-gray-900 text-right">{{ transition_data.liability_ifrs4_total |floatformat:"0g" }}</td>
+                                    <td class="text-sm font-bold text-gray-900 text-right">{{ transition_data.liability_adjustment_total |floatformat:"0g" }}</td>
+                                    <td class="text-sm font-bold text-gray-900 text-right">{{ transition_data.liability_ifrs17_total |floatformat:"0g" }}</td>
+                                    {#                                    <td class="text-sm font-bold text-gray-900 text-right">100.0%</td>#}
+                                    {#                                    <td class="text-sm font-bold text-gray-900 text-right">{{ transition_data.equity_impact.summary.total_ledger_entries }}</td>#}
+                                </tr>
+                            {% else %}
+                                <tr>
+                                    <td colspan="6" class="text-center py-4 text-gray-500">No equity impact data
+                                        available
+                                    </td>
+                                </tr>
+                            {% endif %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {#                    <div class="text-sm text-gray-700 px-4">#}
+                    {#                        <p>This table shows the transition from IFRS 4 to IFRS 17 for Champions Insurance's general#}
+                    {#                            insurance portfolio (Motor, Fire, Engineering), with limited CSM recognition and risk#}
+                    {#                            adjustments for short-term contracts.</p>#}
+                    {#                    </div>#}
+                </div>
+
+
+                <!-- Risk Adjustment Transition Tab -->
+                <div id="ra-transition-tab"
+                     class="tab-content hidden max-h-full max-w-full overflow-hidden flex-1 flex flex-col">
+                    <h3 class="text-md font-bold text-gray-900 mb-3 px-4">Risk Adjustment for Non-Financial Risk{% if transition_date %} (Transition Date: {{ transition_date|date:"F d, Y" }}){% endif %}</h3>
+                    <div class="overflow-auto relative mb-4 max-h-full max-w-full flex-1">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50 sticky top-0 z-50">
+                            <tr>
+                                <th scope="col"
+                                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Risk Category
+                                </th>
+                                <th scope="col"
+                                    class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    LRC Risk Adjustment
+                                </th>
+                                <th scope="col"
+                                    class="text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    LIC Risk Adjustment
+                                </th>
+                                <th scope="col"
+                                    class="text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Confidence Level
+                                </th>
+                                <th scope="col"
+                                    class="text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Total
+                                </th>
+                            </tr>
+                            </thead>
+                            <tbody class="bg-white divide-y divide-gray-200">
+                            {% if transition_data.risk_adjustment %}
+                                <tr>
+                                    <td class="text-sm font-medium text-gray-900">Total Risk Adjustment</td>
+                                    <td class="text-sm text-gray-900 text-right">{{ transition_data.risk_adjustment.lrc_portion|floatformat:0 }}</td>
+                                    <td class="text-sm text-gray-900 text-right">{{ transition_data.risk_adjustment.lic_portion|floatformat:0 }}</td>
+                                    <td class="text-sm text-gray-900 text-right">{{ transition_data.risk_adjustment.confidence_level|floatformat:0 }}%</td>
+                                    <td class="text-sm text-gray-900 text-right">{{ transition_data.risk_adjustment.total|floatformat:0 }}</td>
+                                </tr>
+                            {% else %}
+                                <tr>
+                                    <td colspan="5" class="text-center py-4 text-gray-500">No risk adjustment data
+                                        available
+                                    </td>
+                                </tr>
+                            {% endif %}
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="text-sm text-gray-700 px-4">
+                        <p>The risk adjustment represents compensation for non-financial risk related to premium
+                            adequacy, claims development, and expense volatility. All adjustments are calibrated to a
+                            75% confidence level appropriate for general insurance business.</p>
+                    </div>
+                </div>
+
+                <!-- Equity Impact Tab -->
+                <div id="disclosure-tab"
+                     class=" tab-content hidden  max-h-full max-w-full overflow-hidden flex-1 flex flex-col">
+                    <h3 class="text-md font-bold text-gray-900 mb-3 px-4">Impact of IFRS 17 Transition{% if transition_date %} (Transition Date: {{ transition_date|date:"F d, Y" }}){% endif %}</h3>
+                    <div class="overflow-auto relative max-h-full max-w-full flex-1">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50 sticky top-0 z-10">
+                            <tr>
+                                <th scope="col"
+                                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Code
+                                </th>
+                                <th scope="col"
+                                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Account Name
+                                </th>
+                                <th scope="col"
+                                    class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    IFRS 4 Balance
+                                </th>
+                                <th scope="col"
+                                    class="text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Transition Adjustment
+                                </th>
+                                <th scope="col"
+                                    class="text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    IFRS 17 Balance
+                                </th>
+                                {#                                <th scope="col"#}
+                                {#                                    class="text-right text-xs font-medium text-gray-500 uppercase tracking-wider">#}
+                                {#                                    % of Total#}
+                                {#                                </th>#}
+                                {#                                <th scope="col"#}
+                                {#                                    class="text-right text-xs font-medium text-gray-500 uppercase tracking-wider">#}
+                                {#                                    Entries#}
+                                {#                                </th>#}
+                            </tr>
+                            </thead>
+                            <tbody class="bg-white divide-y divide-gray-200">
+                            {% if transition_data.account_breakdown %}
+                                {% for account in transition_data.account_breakdown %}
+                                    <tr class="hover:bg-gray-50">
+                                       <td class="text-sm text-end font-medium text-gray-900">
+                                            <a href="{% url "reports:chart_of_accounts_detail" account.id %}?from_transition=1"
+                                               class="text-indigo-600 hover:text-indigo-700 font-semibold hover:font-bold">
+                                                {{ account.account_code }}
+                                            </a>
+                                        </td>
+                                        <td class="text-sm text-gray-900 text-start">
+                                            <a href="{% url "reports:chart_of_accounts_detail" account.id %}?from_transition=1"
+                                               class="text-indigo-600 hover:text-indigo-700 font-semibold hover:font-bold">
+                                                {{ account.account_name | upper}}
+                                            </a>
+                                        </td>
+                                        <td class="text-sm text-gray-900 text-right">{{ account.ifrs4_balance|floatformat:"0g" }}</td>
+                                        <td class="text-sm text-gray-900 text-right">{{ account.adjustment|floatformat:"0g" }}</td>
+                                        <td class="text-sm text-gray-900 text-right">{{ account.ifrs17_balance|floatformat:"0g" }}</td>
+                                        {#                                        <td class="text-sm text-gray-500 text-right">{{ account.percentage_of_total|floatformat:"1g" }}%</td>#}
+                                        {#                                        <td class="text-sm text-gray-500 text-right">{{ account.ledger_entries_count }}</td>#}
+                                    </tr>
+                                {% endfor %}
+                                <tr class="bg-gray-300 border-t-2 border-gray-300 sticky bottom-0">
+                                    <td colspan="2" class="text-sm font-bold text-gray-900">Total Impact</td>
+                                    <td class="text-sm font-bold text-gray-900 text-right">{{ transition_data.total_ifrs4_balance |floatformat:"0g" }}</td>
+                                    <td class="text-sm font-bold text-gray-900 text-right">{{ transition_data.total_adjustments |floatformat:"0g" }}</td>
+                                    <td class="text-sm font-bold text-gray-900 text-right">{{ transition_data.total_ifrs17_balance |floatformat:"0g" }}</td>
+                                    {#                                    <td class="text-sm font-bold text-gray-900 text-right">100.0%</td>#}
+                                    {#                                    <td class="text-sm font-bold text-gray-900 text-right">{{ transition_data.equity_impact.summary.total_ledger_entries }}</td>#}
+                                </tr>
+                            {% else %}
+                                <tr>
+                                    <td colspan="6" class="text-center py-4 text-gray-500">No equity impact data
+                                        available
+                                    </td>
+                                </tr>
+                            {% endif %}
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="text-sm text-gray-700 px-4">
+                        {% if transition_data.paa_disclosure %}
+                            <p>The transition to IFRS 17 under PAA results in
+                                a {{ transition_data.paa_disclosure.equity_percent_change|floatformat:1 }}% {{ transition_data.paa_disclosure.equity_change_direction }}
+                                in equity primarily due to risk adjustment recognition and loss component adjustments.
+                                The {{ transition_data.paa_disclosure.equity_change_direction }} reflects risk
+                                compensation and liability adequacy adjustments not previously recognized under IFRS
+                                4.</p>
+                        {% else %}
+                            {#                            <p>Select a measurement period to view transition impact analysis.</p>#}
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- PAA Disclosure Tab -->
+                <div id="equity-impact-tab"
+                     class="tab-content hidden max-h-full max-w-full overflow-hidden flex-1 flex flex-col">
+                    <h3 class="text-md font-bold text-gray-900 mb-3 px-4">Equity Impact of IFRS 17 Transition{% if transition_date %} (Transition Date: {{ transition_date|date:"F d, Y" }}){% endif %}</h3>
+                    <div class="overflow-auto relative max-h-full max-w-full flex-1">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50 sticky top-0 z-10">
+                            <tr>
+                                <th scope="col"
+                                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Code
+                                </th>
+                                <th scope="col"
+                                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Account Name
+                                </th>
+                                {#                                <th scope="col"#}
+                                {#                                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">#}
+                                {#                                    Account Type#}
+                                {#                                </th>#}
+                                <th scope="col"
+                                    class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    IFRS 4 Balance
+                                </th>
+                                <th scope="col"
+                                    class="text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Transition Adjustment
+                                </th>
+                                <th scope="col"
+                                    class="text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    IFRS 17 Balance
+                                </th>
+                                {#                                <th scope="col"#}
+                                {#                                    class="text-right text-xs font-medium text-gray-500 uppercase tracking-wider">#}
+                                {#                                    % of Total#}
+                                {#                                </th>#}
+                                {#                                <th scope="col"#}
+                                {#                                    class="text-right text-xs font-medium text-gray-500 uppercase tracking-wider">#}
+                                {#                                    Entries#}
+                                {#                                </th>#}
+                            </tr>
+                            </thead>
+                            <tbody class="bg-white divide-y divide-gray-200">
+                            {% if transition_data.equity_impact %}
+                                {% for account in transition_data.equity_impact %}
+                                    <tr class="hover:bg-gray-50">
+                                    <td class="text-sm text-end font-medium text-gray-900">
+                                            <a href="{% url "reports:chart_of_accounts_detail" account.id %}?from_transition=1"
+                                               class="text-indigo-600 hover:text-indigo-700 font-semibold hover:font-bold">
+                                                {{ account.account_code }}
+                                            </a>
+                                        </td>
+                                        <td class="text-sm text-gray-900 text-start">
+                                            <a href="{% url "reports:chart_of_accounts_detail" account.id %}?from_transition=1"
+                                               class="text-indigo-600 hover:text-indigo-700 font-semibold hover:font-bold">
+                                                {{ account.account_name | upper}}
+                                            </a>
+                                        </td>
+                                        {#                                        <td class="text-sm text-gray-900 text-end">{{ account.account_type }}</td>#}
+                                        <td class="text-sm text-gray-900 text-right">{{ account.ifrs4_balance|floatformat:"0g" }}</td>
+                                        <td class="text-sm text-gray-900 text-right">{{ account.adjustment|floatformat:"0g" }}</td>
+                                        <td class="text-sm text-gray-900 text-right">{{ account.ifrs17_balance|floatformat:"0g" }}</td>
+                                        {#                                        <td class="text-sm text-gray-500 text-right">{{ account.percentage_of_total|floatformat:"1g" }}%</td>#}
+                                        {#                                        <td class="text-sm text-gray-500 text-right">{{ account.ledger_entries_count }}</td>#}
+                                    </tr>
+
+                                {% endfor %}
+                                <tr class="bg-gray-300 border-t-2 border-gray-300 sticky bottom-0">
+                                    <td colspan="2" class="text-sm font-bold text-gray-900">Total Impact</td>
+                                    <td class="text-sm font-bold text-gray-900 text-right">{{ transition_data.equity_ifrs4_total |floatformat:"0g" }}</td>
+                                    <td class="text-sm font-bold text-gray-900 text-right">{{ transition_data.equity_adjustment_total |floatformat:"0g" }}</td>
+                                    <td class="text-sm font-bold text-gray-900 text-right">{{ transition_data.equity_ifrs17_total |floatformat:"0g" }}</td>
+                                    {#                                    <td class="text-sm font-bold text-gray-900 text-right">100.0%</td>#}
+                                    {#                                    <td class="text-sm font-bold text-gray-900 text-right">{{ transition_data.equity_impact.summary.total_ledger_entries }}</td>#}
+                                </tr>
+                            {% else %}
+                                <tr>
+                                    <td colspan="6" class="text-center py-4 text-gray-500">No equity impact data
+                                        available
+                                    </td>
+                                </tr>
+                            {% endif %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="text-sm text-gray-700 px-4">
+                        <p>This analysis provides key insights into the transition impacts for Champions Insurance's
+                            short-term general insurance business, supporting both regulatory compliance and stakeholder
+                            communication.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="hidden z-30"></div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // Get all tab buttons and tab content
+            const tabButtons = document.querySelectorAll('.tab-button');
+            const tabContents = document.querySelectorAll('.tab-content');
+
+            // Add click event listener to each tab button
+            tabButtons.forEach(button => {
+                button.addEventListener('click', function () {
+                    const targetTab = this.dataset.tab;
+
+                    // Remove active class from all buttons
+                    tabButtons.forEach(btn => {
+                        btn.classList.remove('active', 'text-indigo-600', 'border-indigo-600');
+                        btn.classList.add('text-gray-500');
+                        btn.classList.remove('border-b-2');
+                    });
+
+                    // Add active class to clicked button
+                    this.classList.add('active', 'text-indigo-600', 'border-indigo-600', 'border-b-2');
+                    this.classList.remove('text-gray-500');
+
+                    // Hide all tab contents
+                    tabContents.forEach(content => {
+                        content.classList.add('hidden');
+                    });
+
+                    // Show target tab content
+                    const targetContent = document.getElementById(targetTab);
+                    if (targetContent) {
+                        targetContent.classList.remove('hidden');
+                    }
+                });
+            })
+        });
+    </script>
+{% endblock %}

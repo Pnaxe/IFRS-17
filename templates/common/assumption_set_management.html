@@ -1,0 +1,377 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Assumption Set Management{% endblock %}
+
+{% block extra_css %}
+<style>
+    .validation-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.25rem 0.75rem;
+        border-radius: 0.375rem;
+        font-size: 0.875rem;
+        font-weight: 500;
+    }
+    
+    .validation-status.valid {
+        background-color: #dcfce7;
+        color: #166534;
+    }
+    
+    .validation-status.invalid {
+        background-color: #fef2f2;
+        color: #dc2626;
+    }
+    
+    .assumption-card {
+        border: 1px solid #e5e7eb;
+        border-radius: 0.5rem;
+        padding: 1.5rem;
+        margin-bottom: 1rem;
+        background: white;
+    }
+    
+    .assumption-card.invalid {
+        border-left: 4px solid #dc2626;
+    }
+    
+    .assumption-card.valid {
+        border-left: 4px solid #16a34a;
+    }
+    
+    .error-list {
+        background-color: #fef2f2;
+        border: 1px solid #fecaca;
+        border-radius: 0.375rem;
+        padding: 1rem;
+        margin-top: 1rem;
+    }
+    
+    .error-item {
+        color: #dc2626;
+        font-size: 0.875rem;
+        margin-bottom: 0.5rem;
+    }
+    
+    .error-item:last-child {
+        margin-bottom: 0;
+    }
+    
+    .fix-button {
+        background-color: #2563eb;
+        color: white;
+        border: none;
+        padding: 0.5rem 1rem;
+        border-radius: 0.375rem;
+        cursor: pointer;
+        font-size: 0.875rem;
+        transition: background-color 0.2s;
+    }
+    
+    .fix-button:hover {
+        background-color: #1d4ed8;
+    }
+    
+    .fix-button:disabled {
+        background-color: #9ca3af;
+        cursor: not-allowed;
+    }
+    
+    .summary-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1rem;
+        margin-top: 1rem;
+    }
+    
+    .summary-item {
+        background-color: #f9fafb;
+        padding: 1rem;
+        border-radius: 0.375rem;
+        text-align: center;
+    }
+    
+    .summary-count {
+        font-size: 1.5rem;
+        font-weight: bold;
+        color: #374151;
+    }
+    
+    .summary-label {
+        font-size: 0.875rem;
+        color: #6b7280;
+        margin-top: 0.25rem;
+    }
+    
+    .loading {
+        opacity: 0.6;
+        pointer-events: none;
+    }
+    
+    .spinner {
+        display: inline-block;
+        width: 1rem;
+        height: 1rem;
+        border: 2px solid #f3f4f6;
+        border-top: 2px solid #2563eb;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+    }
+    
+    @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8">
+    <div class="mb-8">
+        <h1 class="text-3xl font-bold text-gray-900 mb-2">Assumption Set Management</h1>
+        <p class="text-gray-600">Manage and validate assumption sets for IFRS 17 valuations</p>
+    </div>
+    
+    <!-- Summary Statistics -->
+    <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6 mb-8">
+        <h2 class="text-xl font-semibold text-gray-900 mb-4">Overview</h2>
+        <div class="summary-grid">
+            <div class="summary-item">
+                <div class="summary-count">{{ assumption_sets|length }}</div>
+                <div class="summary-label">Total Assumption Sets</div>
+            </div>
+            <div class="summary-item">
+                <div class="summary-count text-green-600">
+                    {% for item in assumption_sets %}{% if item.is_valid %}{{ forloop.counter0|add:1 }}{% endif %}{% empty %}0{% endfor %}
+                </div>
+                <div class="summary-label">Valid Sets</div>
+            </div>
+            <div class="summary-item">
+                <div class="summary-count text-red-600">
+                    {% for item in assumption_sets %}{% if not item.is_valid %}{{ forloop.counter0|add:1 }}{% endif %}{% empty %}0{% endfor %}
+                </div>
+                <div class="summary-label">Invalid Sets</div>
+            </div>
+            <div class="summary-item">
+                <div class="summary-count">{{ categories|length }}</div>
+                <div class="summary-label">Categories Available</div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Assumption Sets List -->
+    <div class="space-y-6">
+        {% for item in assumption_sets %}
+        <div class="assumption-card {% if item.is_valid %}valid{% else %}invalid{% endif %}" data-assumption-set-id="{{ item.assumption_set.id }}">
+            <div class="flex justify-between items-start mb-4">
+                <div>
+                    <h3 class="text-lg font-semibold text-gray-900">{{ item.assumption_set.name }}</h3>
+                    <p class="text-sm text-gray-600">{{ item.assumption_set.code }} • {{ item.assumption_set.get_set_type_display }}</p>
+                    <p class="text-sm text-gray-500">Effective: {{ item.assumption_set.assumption_date }}</p>
+                </div>
+                <div class="flex items-center gap-3">
+                    <span class="validation-status {% if item.is_valid %}valid{% else %}invalid{% endif %}">
+                        {% if item.is_valid %}
+                            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
+                            </svg>
+                            Valid
+                        {% else %}
+                            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path>
+                            </svg>
+                            Invalid
+                        {% endif %}
+                    </span>
+                    {% if not item.is_valid %}
+                    <button class="fix-button" onclick="fixAssumptionSet({{ item.assumption_set.id }})">
+                        <span class="button-text">Fix Issues</span>
+                        <span class="spinner hidden"></span>
+                    </button>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Assumption Counts -->
+            <div class="grid grid-cols-2 md:grid-cols-5 gap-4 mb-4">
+                <div class="text-center">
+                    <div class="text-lg font-semibold {% if item.summary.counts.mortality_tables > 0 %}text-green-600{% else %}text-red-600{% endif %}">
+                        {{ item.summary.counts.mortality_tables }}
+                    </div>
+                    <div class="text-xs text-gray-500">Mortality</div>
+                </div>
+                <div class="text-center">
+                    <div class="text-lg font-semibold {% if item.summary.counts.lapse_assumptions > 0 %}text-green-600{% else %}text-red-600{% endif %}">
+                        {{ item.summary.counts.lapse_assumptions }}
+                    </div>
+                    <div class="text-xs text-gray-500">Lapse</div>
+                </div>
+                <div class="text-center">
+                    <div class="text-lg font-semibold {% if item.summary.counts.expense_assumptions > 0 %}text-green-600{% else %}text-red-600{% endif %}">
+                        {{ item.summary.counts.expense_assumptions }}
+                    </div>
+                    <div class="text-xs text-gray-500">Expense</div>
+                </div>
+                <div class="text-center">
+                    <div class="text-lg font-semibold {% if item.summary.counts.discount_curves > 0 %}text-green-600{% else %}text-red-600{% endif %}">
+                        {{ item.summary.counts.discount_curves }}
+                    </div>
+                    <div class="text-xs text-gray-500">Discount</div>
+                </div>
+                <div class="text-center">
+                    <div class="text-lg font-semibold {% if item.summary.counts.risk_adjustments > 0 %}text-green-600{% else %}text-red-600{% endif %}">
+                        {{ item.summary.counts.risk_adjustments }}
+                    </div>
+                    <div class="text-xs text-gray-500">Risk Adj.</div>
+                </div>
+            </div>
+            
+            <!-- Validation Errors -->
+            {% if item.errors %}
+            <div class="error-list">
+                <h4 class="font-semibold text-red-800 mb-2">Validation Errors:</h4>
+                {% for error in item.errors %}
+                <div class="error-item">• {{ error }}</div>
+                {% endfor %}
+            </div>
+            {% endif %}
+            
+            <!-- Missing Assumptions -->
+            {% if item.summary.missing %}
+            <div class="mt-3 p-3 bg-yellow-50 border border-yellow-200 rounded">
+                <h4 class="font-semibold text-yellow-800 mb-1">Missing Assumptions:</h4>
+                <p class="text-sm text-yellow-700">{{ item.summary.missing|join:", " }}</p>
+            </div>
+            {% endif %}
+            
+            <!-- Action Results (hidden by default) -->
+            <div class="action-results hidden mt-4 p-3 border rounded"></div>
+        </div>
+        {% empty %}
+        <div class="text-center py-12">
+            <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            <h3 class="mt-2 text-sm font-medium text-gray-900">No assumption sets found</h3>
+            <p class="mt-1 text-sm text-gray-500">Get started by creating your first assumption set.</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Success/Error Messages -->
+<div id="message-container" class="fixed top-4 right-4 z-50"></div>
+
+<script>
+function showMessage(message, type = 'success') {
+    const container = document.getElementById('message-container');
+    const messageDiv = document.createElement('div');
+    messageDiv.className = `p-4 rounded-lg shadow-lg mb-2 ${type === 'success' ? 'bg-green-100 text-green-800 border border-green-200' : 'bg-red-100 text-red-800 border border-red-200'}`;
+    messageDiv.innerHTML = `
+        <div class="flex items-center">
+            <span>${message}</span>
+            <button onclick="this.parentElement.parentElement.remove()" class="ml-4 text-lg">&times;</button>
+        </div>
+    `;
+    container.appendChild(messageDiv);
+    
+    // Auto-remove after 5 seconds
+    setTimeout(() => {
+        if (messageDiv.parentElement) {
+            messageDiv.remove();
+        }
+    }, 5000);
+}
+
+function fixAssumptionSet(assumptionSetId) {
+    const card = document.querySelector(`[data-assumption-set-id="${assumptionSetId}"]`);
+    const button = card.querySelector('.fix-button');
+    const buttonText = button.querySelector('.button-text');
+    const spinner = button.querySelector('.spinner');
+    const resultsDiv = card.querySelector('.action-results');
+    
+    // Show loading state
+    button.disabled = true;
+    buttonText.textContent = 'Fixing...';
+    spinner.classList.remove('hidden');
+    card.classList.add('loading');
+    
+    fetch('{% url "common:fix_assumption_set_ajax" %}', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': '{{ csrf_token }}'
+        },
+        body: JSON.stringify({
+            assumption_set_id: assumptionSetId,
+            create_missing: true
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showMessage(data.message, 'success');
+            
+            // Show results
+            let resultsHtml = '<h4 class="font-semibold text-green-800 mb-2">Fix Results:</h4>';
+            
+            if (data.changes.created.length > 0) {
+                resultsHtml += '<p class="text-sm text-green-700 mb-1"><strong>Created:</strong> ' + data.changes.created.join(', ') + '</p>';
+            }
+            
+            if (data.changes.linked.length > 0) {
+                resultsHtml += '<p class="text-sm text-green-700 mb-1"><strong>Linked:</strong> ' + data.changes.linked.join(', ') + '</p>';
+            }
+            
+            if (data.errors_remaining && data.errors_remaining.length > 0) {
+                resultsHtml += '<p class="text-sm text-yellow-700 mt-2"><strong>Remaining Issues:</strong></p>';
+                data.errors_remaining.forEach(error => {
+                    resultsHtml += '<p class="text-sm text-yellow-600">• ' + error + '</p>';
+                });
+            }
+            
+            resultsDiv.innerHTML = resultsHtml;
+            resultsDiv.classList.remove('hidden');
+            resultsDiv.className = resultsDiv.className.replace(/bg-\w+-\d+/, 'bg-green-50');
+            resultsDiv.className = resultsDiv.className.replace(/border-\w+-\d+/, 'border-green-200');
+            
+            // Update card status if fully fixed
+            if (!data.errors_remaining || data.errors_remaining.length === 0) {
+                card.classList.remove('invalid');
+                card.classList.add('valid');
+                button.style.display = 'none';
+                
+                // Update validation status
+                const statusSpan = card.querySelector('.validation-status');
+                statusSpan.className = 'validation-status valid';
+                statusSpan.innerHTML = `
+                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
+                    </svg>
+                    Valid
+                `;
+            }
+        } else {
+            showMessage(data.message, 'error');
+            resultsDiv.innerHTML = '<p class="text-sm text-red-700">' + data.message + '</p>';
+            resultsDiv.classList.remove('hidden');
+            resultsDiv.className = resultsDiv.className.replace(/bg-\w+-\d+/, 'bg-red-50');
+            resultsDiv.className = resultsDiv.className.replace(/border-\w+-\d+/, 'border-red-200');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showMessage('An error occurred while fixing the assumption set', 'error');
+    })
+    .finally(() => {
+        // Reset button state
+        button.disabled = false;
+        buttonText.textContent = 'Fix Issues';
+        spinner.classList.add('hidden');
+        card.classList.remove('loading');
+    });
+}
+</script>
+{% endblock %}

@@ -1,0 +1,55 @@
+<form id="validation-session-form"
+      class="p-2"
+        {% if object %}
+      hx-post="{% url 'data_management:validation_sessions_update' pk=object.pk %}"
+        {% else %}
+      hx-post="{% url 'data_management:validation_sessions_create' %}"
+        {% endif %}
+      hx-target="#validation-session-modal-content"
+      hx-indicator="#form-indicator"
+      hx-swap="innerHTML"
+      novalidate
+      hx-disabled-elt="#validation-session-form *">
+    {% csrf_token %}
+    <div class="p-2">
+        {% include "components/form/form-errors.html" %}
+        
+        <!-- Session Name and Validation Type -->
+        <div class="grid grid-cols-2 gap-4">
+            {% include "components/form/field.html" with field=form.session_name %}
+            {% include "components/form/field.html" with field=form.validation_type %}
+        </div>
+        
+        <!-- Validation Scope and Target Portfolio -->
+        <div class="grid grid-cols-2 gap-4">
+            {% include "components/form/field.html" with field=form.validation_scope %}
+            {% include "components/form/field.html" with field=form.target_portfolio %}
+        </div>
+        
+        <!-- Target Product Type and Cohort Group -->
+        <div class="grid grid-cols-2 gap-4">
+            {% include "components/form/field.html" with field=form.target_product_type %}
+            {% include "components/form/field.html" with field=form.target_cohort_group %}
+        </div>
+        
+        <!-- Target Business Unit (full width) -->
+        {% include "components/form/field.html" with field=form.target_business_unit %}
+        
+        <!-- Contract Number Range -->
+        <div class="grid grid-cols-2 gap-4">
+            {% include "components/form/field.html" with field=form.contract_number_from %}
+            {% include "components/form/field.html" with field=form.contract_number_to %}
+        </div>
+        
+        <!-- Inception Date Range -->
+        <div class="grid grid-cols-2 gap-4">
+            {% include "components/form/field.html" with field=form.inception_date_from %}
+            {% include "components/form/field.html" with field=form.inception_date_to %}
+        </div>
+    </div>
+    <div class="p-2 absolute bottom-0 left-0 right-0 pt-4 border-t border-gray-300 flex items-center justify-end">
+        {% include "components/form/submit-btn.html" %}
+    </div>
+</form>
+
+{% include "components/overlay-loading-spinner.html" with overlay_id="form-indicator" %}

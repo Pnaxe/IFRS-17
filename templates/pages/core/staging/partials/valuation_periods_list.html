@@ -1,0 +1,280 @@
+{% load mathfilters %}
+  <!-- Search and filter section -->
+  {% if filter %}
+  {% include "components/filter_form.html" with filter=filter filter_url="staging:valuation_period_list" target_id="valuation-periods-list-container" %}
+{% endif %}
+{% if periods %}
+    <div class="overflow-x-auto relative flex-grow">
+        <table class="min-w-full divide-y divide-gray-200">
+            <thead class="bg-gray-50 sticky top-0 z-10">
+            <tr>
+                <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    Actions
+                </th>
+                <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    Period
+                </th>
+                <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    Year
+                </th>
+                <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    Period Type
+                </th>
+                <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    Dates
+                </th>
+                <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    Status
+                </th>
+                <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    Active
+                </th>
+                <th scope="col" class="text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    IFRS4 Balances
+                </th>
+            </tr>
+            </thead>
+            <tbody class="bg-white divide-y divide-gray-200">
+            {% for period in periods %}
+                <tr class="hover:bg-gray-50 transition-colors">
+                    <td class="whitespace-nowrap text-sm">
+                        <div class="flex items-center gap-4">
+                            <a href="{% url 'staging:valuation_period_detail' period.id %}"
+                               class="text-indigo-600 cursor-pointer inline-flex font-semibold items-center gap-2 hover:text-indigo-900">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                                     class="bi bi-box-arrow-up-right" viewBox="0 0 16 16">
+                                    <path fill-rule="evenodd"
+                                          d="M8.636 3.5a.5.5 0 0 0-.5-.5H1.5A1.5 1.5 0 0 0 0 4.5v10A1.5 1.5 0 0 0 1.5 16h10a1.5 1.5 0 0 0 1.5-1.5V7.864a.5.5 0 0 0-1 0V14.5a.5.5 0 0 1-.5.5h-10a.5.5 0 0 1-.5-.5v-10a.5.5 0 0 1 .5-.5h6.636a.5.5 0 0 0 .5-.5"></path>
+                                    <path fill-rule="evenodd"
+                                          d="M16 .5a.5.5 0 0 0-.5-.5h-5a.5.5 0 0 0 0 1h3.793L6.146 9.146a.5.5 0 1 0 .708.708L15 1.707V5.5a.5.5 0 0 0 1 0z"></path>
+                                </svg>
+                                View
+                            </a>
+                            <form method="post" action="{% url 'staging:run_calculation' period.id %}">
+                                {% csrf_token %}
+                                <button type="submit"
+                                        class="text-indigo-600 cursor-pointer inline-flex font-semibold items-center gap-2 hover:text-indigo-900">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                                         class="bi bi-calculator" viewBox="0 0 16 16">
+                                        <path d="M12 1a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1zM4 0a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V2a2 2 0 0 0-2-2z"></path>
+                                        <path d="M4 2.5a.5.5 0 0 1 .5-.5h7a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-.5.5h-7a.5.5 0 0 1-.5-.5zm0 4a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5zm0 3a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5zm0 3a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5zm3-6a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5zm0 3a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5zm0 3a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5zm3-6a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5zm0 3a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v4a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5z"></path>
+                                    </svg>
+                                    Run
+                                </button>
+                            </form>
+
+                        </div>
+
+                    </td>
+                    <td class="whitespace-nowrap">
+                        <div class="flex items-center">
+                            <div class="text-sm font-medium text-gray-900">
+                                <a href="{% url 'staging:valuation_period_detail' period.id %}"
+                                   class="text-indigo-600 cursor-pointer font-semibold hover:text-indigo-900">
+                                    {{ period }}
+                                </a>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="whitespace-nowrap">
+                        <div class="text-sm text-gray-900">
+                            {{ period.year }}
+                        </div>
+                    </td>
+                    <td class="whitespace-nowrap">
+                        <div class="text-sm text-gray-900">
+                            {% if period.is_year_end %}
+                                <span class="font-semibold text-indigo-600">Year-End</span>
+                                <span class="text-gray-500 text-xs ml-1">(Full Year)</span>
+                            {% elif period.month %}
+                                {% if period.month == 1 %}Jan
+                                {% elif period.month == 2 %}Feb
+                                {% elif period.month == 3 %}Mar
+                                {% elif period.month == 4 %}Apr
+                                {% elif period.month == 5 %}May
+                                {% elif period.month == 6 %}Jun
+                                {% elif period.month == 7 %}Jul
+                                {% elif period.month == 8 %}Aug
+                                {% elif period.month == 9 %}Sep
+                                {% elif period.month == 10 %}Oct
+                                {% elif period.month == 11 %}Nov
+                                {% elif period.month == 12 %}Dec
+                                {% endif %}
+                                <span class="text-gray-500 text-xs ml-1">(Month)</span>
+                            {% elif period.quarter %}
+                                Q{{ period.quarter }}
+                                <span class="text-gray-500 text-xs ml-1">(Quarter)</span>
+                            {% else %}
+                                <span class="text-gray-400 italic">—</span>
+                            {% endif %}
+                        </div>
+                    </td>
+                    <td class="whitespace-nowrap">
+                        <div class="text-sm text-gray-500">
+                            {{ period.period_start|date:"d M" }} - {{ period.period_end|date:"d M, Y" }}
+                        </div>
+                    </td>
+                    <td class="whitespace-nowrap">
+                        <div class="flex items-center gap-2">
+                            <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full
+                                {% if period.status == 'DRAFT' %}
+                                    bg-gray-100 text-gray-800
+                                {% elif period.status == 'REVIEW' %}
+                                    bg-yellow-100 text-yellow-800
+                                {% elif period.status == 'APPROVED' %}
+                                    bg-blue-100 text-blue-800
+                                {% elif period.status == 'FINALIZED' %}
+                                    bg-green-100 text-green-800
+                                {% endif %}">
+                                {{ period.get_status_display }}
+                            </span>
+                            <div class="relative inline-block text-left">
+                                <button type="button"
+                                        class="inline-flex items-center px-2 py-1 text-xs font-medium text-gray-700 bg-white border border-gray-300 rounded-sm shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                                        onclick="toggleStatusDropdown('status-dropdown-{{ period.id }}')">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z"></path>
+                                    </svg>
+                                </button>
+                                <div id="status-dropdown-{{ period.id }}" 
+                                     class="hidden absolute right-0 mt-2 w-48 rounded-md shadow-lg bg-white ring-1 ring-black ring-opacity-5 z-10">
+                                    <div class="py-1" role="menu">
+                                        <form method="post" 
+                                              action="{% url 'staging:valuation_period_update_status' period.id %}"
+                                              hx-post="{% url 'staging:valuation_period_update_status' period.id %}"
+                                              hx-target="#valuation-periods-list-container"
+                                              hx-swap="innerHTML"
+                                              hx-indicator="#overlay-loading-spinner"
+                                              class="inline">
+                                            {% csrf_token %}
+                                            <button type="submit" name="status" value="DRAFT"
+                                                    class="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 {% if period.status == 'DRAFT' %}bg-gray-50 font-semibold{% endif %}"
+                                                    role="menuitem">
+                                                Draft
+                                            </button>
+                                        </form>
+                                        <form method="post" 
+                                              action="{% url 'staging:valuation_period_update_status' period.id %}"
+                                              hx-post="{% url 'staging:valuation_period_update_status' period.id %}"
+                                              hx-target="#valuation-periods-list-container"
+                                              hx-swap="innerHTML"
+                                              hx-indicator="#overlay-loading-spinner"
+                                              class="inline">
+                                            {% csrf_token %}
+                                            <button type="submit" name="status" value="REVIEW"
+                                                    class="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 {% if period.status == 'REVIEW' %}bg-gray-50 font-semibold{% endif %}"
+                                                    role="menuitem">
+                                                Under Review
+                                            </button>
+                                        </form>
+                                        <form method="post" 
+                                              action="{% url 'staging:valuation_period_update_status' period.id %}"
+                                              hx-post="{% url 'staging:valuation_period_update_status' period.id %}"
+                                              hx-target="#valuation-periods-list-container"
+                                              hx-swap="innerHTML"
+                                              hx-indicator="#overlay-loading-spinner"
+                                              class="inline">
+                                            {% csrf_token %}
+                                            <button type="submit" name="status" value="APPROVED"
+                                                    class="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 {% if period.status == 'APPROVED' %}bg-gray-50 font-semibold{% endif %}"
+                                                    role="menuitem">
+                                                Approved
+                                            </button>
+                                        </form>
+                                        <form method="post" 
+                                              action="{% url 'staging:valuation_period_update_status' period.id %}"
+                                              hx-post="{% url 'staging:valuation_period_update_status' period.id %}"
+                                              hx-target="#valuation-periods-list-container"
+                                              hx-swap="innerHTML"
+                                              hx-indicator="#overlay-loading-spinner"
+                                              class="inline">
+                                            {% csrf_token %}
+                                            <button type="submit" name="status" value="FINALIZED"
+                                                    class="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 {% if period.status == 'FINALIZED' %}bg-gray-50 font-semibold{% endif %}"
+                                                    role="menuitem">
+                                                Finalized
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="whitespace-nowrap">
+                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full
+                            {% if period.is_active %}
+                                bg-green-100 text-green-800
+                            {% else %}
+                                bg-red-100 text-red-800
+                            {% endif %}">
+                            {% if period.is_active %}Active{% else %}Inactive{% endif %}
+                        </span>
+                    </td>
+                    <td class="whitespace-nowrap text-right text-sm text-gray-500">
+                        {{ period.ifrs4balances_set.count|default:0 }}
+                    </td>
+                </tr>
+            {% endfor %}
+            {% if object_list.count < 40 %}
+                {% include 'components/empty_rows.html' with empty_cols=8 empty_rows=30|sub:object_list.count %}
+            {% endif %}
+            </tbody>
+        </table>
+    </div>
+{% else %}
+    <div class="py-12 text-center text-gray-500">
+        <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+             aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+        </svg>
+        <h3 class="mt-2 text-sm font-medium text-gray-900">No valuation periods found.</h3>
+        <p class="mt-1 text-sm text-gray-500">Get started by creating a new valuation period.</p>
+        <div class="mt-6">
+            <button type="button"
+                    hx-get="{% url 'staging:valuation_period_create' %}"
+                    hx-target="#valuation-period-modal-content"
+                    hx-indicator="#form-indicator"
+                    hx-swap="innerHTML"
+                    onclick="modal.show()"
+                    class="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                <svg class="-ml-1 mr-2 h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"
+                     fill="currentColor" aria-hidden="true">
+                    <path fill-rule="evenodd"
+                          d="M10 3a1 1 0 00-1 1v5H4a1 1 0 100 2h5v5a1 1 0 102 0v-5h5a1 1 0 100-2h-5V4a1 1 0 00-1-1z"
+                          clip-rule="evenodd"></path>
+                </svg>
+                New Valuation Period
+            </button>
+        </div>
+    </div>
+{% endif %}
+
+<!-- Pagination -->
+{% include "components/pagination.html" with overlay_loading_spinner="#overlay-loading-spinner" page_obj=page_obj paginator=paginator htmx_target="#valuation-periods-list-container" htmx_url="staging:valuation_period_list" %}
+{% include "components/overlay-loading-spinner.html" %}
+
+<script>
+function toggleStatusDropdown(dropdownId) {
+    const dropdown = document.getElementById(dropdownId);
+    if (dropdown) {
+        // Close all other dropdowns
+        document.querySelectorAll('[id^="status-dropdown-"]').forEach(d => {
+            if (d.id !== dropdownId) {
+                d.classList.add('hidden');
+            }
+        });
+        // Toggle current dropdown
+        dropdown.classList.toggle('hidden');
+    }
+}
+
+// Close dropdowns when clicking outside
+document.addEventListener('click', function(event) {
+    if (!event.target.closest('[id^="status-dropdown-"]') && !event.target.closest('button[onclick*="toggleStatusDropdown"]')) {
+        document.querySelectorAll('[id^="status-dropdown-"]').forEach(d => {
+            d.classList.add('hidden');
+        });
+    }
+});
+</script>

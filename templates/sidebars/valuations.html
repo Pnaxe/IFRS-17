@@ -1,0 +1,87 @@
+{% load active_link_tags %}
+
+<nav class="mb-5 px-2 space-y-1">
+    <!-- Product Lines -->
+    {#    <a href="{% url 'valuations:dashboard' %}" class="{% active_link 'valuations:dashboard' 'bg-indigo-600' strict=True %} group flex items-center px-2 py-2 text-sm font-medium rounded-sm text-gray-50 hover:bg-gray-50/20 text-white">#}
+    {#        <svg class="mr-3 h-6 w-6 text-white group-hover:text-white/50" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">#}
+    {#            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>#}
+    {#        </svg>#}
+    {#       Dashboard#}
+    {#    </a>#}
+
+    <a href="{% url 'valuations:dashboard' %}"
+       class="{% active_link 'valuations:dashboard' 'bg-indigo-600' strict=True %} group flex items-center px-2 py-2 text-sm font-medium rounded-sm text-gray-50 hover:bg-gray-50/20 text-white">
+        <svg class="mr-3 h-6 w-6 text-white group-hover:text-white/50" xmlns="http://www.w3.org/2000/svg" fill="none"
+             viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+        </svg>
+        Dashboard
+    </a>
+</nav>
+<div class="px-4 text-sm font-medium text-gray-500 uppercase tracking-wider">
+    Valuations
+</div>
+<nav class="mt-5 px-2 space-y-1">
+    <a href="{% url 'valuations:valuation_runs' %}"
+       class="{% active_link 'valuations:valuation_runs'  'bg-indigo-600 hover:bg-indigo-700 text-white' 'text-gray-50 hover:bg-gray-50/20' %} group flex items-center px-2 py-2 text-sm font-medium rounded-sm">
+        <svg class="mr-3 h-6 w-6 text-gray-200 group-hover:text-gray-50" xmlns="http://www.w3.org/2000/svg" fill="none"
+             viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
+        </svg>
+        Valuation Runs
+    </a>
+
+    <!-- Measurement Periods -->
+    <a href="{% url 'valuations:measurement_periods' %}"
+       class="{% active_link 'valuations:measurement_periods' 'bg-indigo-600 hover:bg-indigo-700 text-white' 'text-gray-50 hover:bg-gray-50/20' %} group flex items-center px-2 py-2 text-sm font-medium rounded-sm">
+        <svg class="mr-3 h-6 w-6 text-gray-200 group-hover:text-gray-50" xmlns="http://www.w3.org/2000/svg" fill="none"
+             viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M8 7V3M16 7V3M7 11H17M5 21H19C20.1046 21 21 20.1046 21 19V7C21 5.89543 20.1046 5 19 5H5C3.89543 5 3 5.89543 3 7V19C3 20.1046 3.89543 21 5 21Z"></path>
+        </svg>
+        Measurement Periods
+    </a>
+</nav>
+
+
+<div class="px-4 text-sm font-medium text-gray-500 uppercase tracking-wider mt-8">
+    Model Management
+</div>
+<nav class="mt-5 px-2 space-y-1">
+    <!-- PAA Configurations -->
+    <a href="{% url 'valuations:paa_configurations' %}"
+       class="{% active_link 'valuations:paa_configurations' 'bg-indigo-600' %} group flex items-center px-2 py-2 text-sm font-medium rounded-sm text-gray-50 hover:bg-gray-50/20 text-white">
+        <svg class="mr-3 h-6 w-6 text-gray-200 group-hover:text-gray-50" xmlns="http://www.w3.org/2000/svg" fill="none"
+             viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+        </svg>
+        PAA Configurations
+    </a>
+
+    <!-- GMM Parameter -->
+    <a href="{% url 'valuations:gmm_parameters' %}"
+       class="{% active_link 'valuations:gmm_parameters' 'bg-indigo-600' %} group flex items-center px-2 py-2 text-sm font-medium rounded-sm text-gray-50 hover:bg-gray-50/20 text-white">
+        <svg class="mr-3 h-6 w-6 text-gray-200 group-hover:text-gray-50" xmlns="http://www.w3.org/2000/svg" fill="none"
+             viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 100 4m0-4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 100 4m0-4v2m0-6V4"></path>
+        </svg>
+        GMM Parameter
+    </a>
+
+    <!-- VFA Setting -->
+    <a href="{% url 'valuations:vfa_settings' %}"
+       class="{% active_link 'valuations:vfa_settings' 'bg-indigo-600' %} group flex items-center px-2 py-2 text-sm font-medium rounded-sm text-gray-50 hover:bg-gray-50/20 text-white">
+        <svg class="mr-3 h-6 w-6 text-gray-200 group-hover:text-gray-50" xmlns="http://www.w3.org/2000/svg" fill="none"
+             viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4"></path>
+        </svg>
+        VFA Setting
+    </a>
+</nav>
+

@@ -1,0 +1,482 @@
+{% extends "layouts/core_layout.html" %}
+{% load dictionary_tags %}
+
+{% block title %}Enterprise Valuations{% endblock %}
+
+{% block sidebar %}
+    {% include "sidebars/reports.html" %}
+{% endblock %}
+
+{% block content %}
+    <div class="flex flex-col flex-1  overflow-y-auto max-w-full max-h-full p-2">
+        <div class="bg-white flex flex-col flex-1 shadow overflow-hidden max-h-full max-w-full rounded-sm">
+            <div class="flex justify-between px-4 py-5 sm:px-6">
+                <div>
+                    <h3 class="text-lg leading-6 font-medium text-gray-900">
+                        Reconciliation Reports
+                    </h3>
+                    <p class="mt-1 max-w-2xl text-sm text-gray-500">
+                        IFRS 17 Liability and CSM Reconciliations by Portfolio
+                        {% if valuation_run %} - {{ valuation_run.run_name }}{% endif %}
+                        {% if reporting_date %}As of {{ reporting_date|date:"F d, Y" }}{% endif %}
+                        {% if currency %}| {{ currency.code }}{% endif %}
+                    </p>
+                </div>
+                <div class="flex space-x-2">
+                    <button onclick="window.print()" class="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50">
+                        <svg class="-ml-1 mr-2 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path>
+                        </svg>
+                        Print
+                    </button>
+                </div>
+            </div>
+
+            <!-- Filters -->
+            <div class="bg-gray-50 border-t border-gray-200 px-4 py-4">
+                <form method="get" class="grid grid-cols-1 md:grid-cols-5 gap-4">
+                    <div>
+                        <label for="valuation_run" class="block text-sm font-medium text-gray-700 mb-1">Valuation Run</label>
+                        <select id="valuation_run" name="valuation_run" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+                            <option value="">Latest Completed Run</option>
+                            {% for run in valuation_runs %}
+                                <option value="{{ run.id }}" {% if request.GET.valuation_run == run.id|stringformat:"s" or valuation_run.id == run.id %}selected{% endif %}>{{ run.run_name }} - {{ run.valuation_date|date:"Y-m-d" }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div>
+                        <label for="reporting_date" class="block text-sm font-medium text-gray-700 mb-1">Reporting Date</label>
+                        <input type="date" id="reporting_date" name="reporting_date" value="{% if reporting_date %}{{ reporting_date }}{% else %}{{ request.GET.reporting_date }}{% endif %}" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+                    </div>
+                    <div>
+                        <label for="business_unit" class="block text-sm font-medium text-gray-700 mb-1">Business Unit</label>
+                        <select id="business_unit" name="business_unit" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+                            <option value="">All Business Units</option>
+                            {% for unit in business_units %}
+                                <option value="{{ unit.id }}" {% if request.GET.business_unit == unit.id|stringformat:"s" %}selected{% endif %}>{{ unit.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div>
+                        <label for="currency" class="block text-sm font-medium text-gray-700 mb-1">Currency</label>
+                        <select id="currency" name="currency" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+                            <option value="">All Currencies</option>
+                            {% for curr in currencies %}
+                                <option value="{{ curr.id }}" {% if request.GET.currency == curr.id|stringformat:"s" %}selected{% endif %}>{{ curr.code }} - {{ curr.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="flex items-end">
+                        <button type="submit" class="w-full px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
+                            Apply Filters
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Summary Section -->
+            {% if reconciliation %}
+            <div class="px-4 py-4 border-b border-gray-200">
+                <div class="grid grid-cols-1 md:grid-cols-5 gap-4">
+                    <div class="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                        <div class="text-sm text-blue-600 font-medium">LRC Balance</div>
+                        <div class="text-lg font-bold text-blue-900">{% if currency %}{{ currency.symbol }}{% else %}${% endif %}{{ reconciliation.lrc.closing_balance|floatformat:2|default:"0.00" }}</div>
+                    </div>
+                    <div class="bg-green-50 border border-green-200 rounded-lg p-4">
+                        <div class="text-sm text-green-600 font-medium">LIC Balance</div>
+                        <div class="text-lg font-bold text-green-900">{% if currency %}{{ currency.symbol }}{% else %}${% endif %}{{ reconciliation.lic.closing_balance|floatformat:2|default:"0.00" }}</div>
+                    </div>
+                    <div class="bg-purple-50 border border-purple-200 rounded-lg p-4">
+                        <div class="text-sm text-purple-600 font-medium">CSM Balance</div>
+                        <div class="text-lg font-bold text-purple-900">{% if currency %}{{ currency.symbol }}{% else %}${% endif %}{{ reconciliation.csm.closing_balance|floatformat:2|default:"0.00" }}</div>
+                    </div>
+                    <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
+                        <div class="text-sm text-yellow-600 font-medium">Total Revenue</div>
+                        <div class="text-lg font-bold text-yellow-900">{% if currency %}{{ currency.symbol }}{% else %}${% endif %}{{ reconciliation.revenue.total_revenue|floatformat:2|default:"0.00" }}</div>
+                    </div>
+                    <div class="bg-red-50 border border-red-200 rounded-lg p-4">
+                        <div class="text-sm text-red-600 font-medium">Loss Component</div>
+                        <div class="text-lg font-bold text-red-900">{% if currency %}{{ currency.symbol }}{% else %}${% endif %}{{ reconciliation.loss_component.closing_balance|floatformat:2|default:"0.00" }}</div>
+                    </div>
+                </div>
+            </div>
+            {% elif not valuation_run %}
+            <div class="px-4 py-4 border-b border-gray-200">
+                <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
+                    <p class="text-sm text-yellow-800">No completed valuation runs found. Please run a valuation first.</p>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Tabbed interface for different reconciliations -->
+            <div class="border-b border-gray-200 ">
+                <div class="flex space-x-4">
+                    <button type="button" data-tab="lrc-tab"
+                            class="tab-button px-4 py-2 text-sm font-medium text-indigo-600 border-b-2 border-indigo-600 active">
+                        Liability for Remaining Coverage
+                    </button>
+                    <button type="button" data-tab="lic-tab" class="tab-button px-4 py-2 text-sm font-medium text-gray-500 hover:text-gray-700">
+                        Liability for Incurred Claims
+                    </button>
+                    <button type="button" data-tab="csm-tab" class="tab-button px-4 py-2 text-sm font-medium text-gray-500 hover:text-gray-700">
+                        CSM Reconciliation
+                    </button>
+                    <button type="button" data-tab="revenue-tab" class="tab-button px-4 py-2 text-sm font-medium text-gray-500 hover:text-gray-700">
+                        Revenue Reconciliation
+                    </button>
+                    <button type="button" data-tab="loss-tab" class="tab-button px-4 py-2 text-sm font-medium text-gray-500 hover:text-gray-700">
+                        Loss Component
+                    </button>
+                </div>
+            </div>
+
+            <div class="py-4 max-h-full max-w-full overflow-hidden flex-1 flex flex-col">
+                {% if portfolio_reconciliation %}
+                <!-- Liability for Remaining Coverage Reconciliation Tab-->
+                <div id="lrc-tab" class="tab-content max-h-full max-w-full overflow-hidden flex-1 flex flex-col">
+                    <h3 class="text-md font-bold text-gray-900 mb-3 px-4">Liability for Remaining Coverage Reconciliation</h3>
+                    <div class="overflow-auto relative mb-4 max-h-full max-w-full flex-1">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50 sticky top-0 z-50">
+                            <tr>
+                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Components</th>
+                                {% for portfolio in portfolios %}
+                                <th scope="col" class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">{{ portfolio.name|upper }}</th>
+                                {% endfor %}
+                                <th scope="col" class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Total</th>
+                            </tr>
+                            </thead>
+                            <tbody class="bg-white divide-y divide-gray-200">
+                            <tr>
+                                <td class="text-sm font-medium text-gray-900">Opening balance{% if valuation_run and valuation_run.measurement_period %} ({{ valuation_run.measurement_period.start_date|date:"M d, Y" }}){% endif %}</td>
+                                {% for item in portfolio_reconciliation_list %}
+                                <td class="text-sm text-gray-900 text-right">{% if item.portfolio.currency %}{{ item.portfolio.currency.symbol }}{% else %}${% endif %}{{ item.data.lrc.opening_balance|floatformat:2|default:"0.00" }}</td>
+                                {% endfor %}
+                                <td class="text-sm font-bold text-gray-900 text-right">{% if reconciliation %}{% if currency %}{{ currency.symbol }}{% else %}${% endif %}{{ reconciliation.lrc.opening_balance|floatformat:2|default:"0.00" }}{% else %}${% endif %}0.00</td>
+                            </tr>
+                            <tr>
+                                <td class="pl-10 text-sm font-medium text-gray-900">Premiums received</td>
+                                {% for item in portfolio_reconciliation_list %}
+                                <td class="text-sm text-gray-500 text-right">{% if item.portfolio.currency %}{{ item.portfolio.currency.symbol }}{% else %}${% endif %}{{ item.data.lrc.premiums_received|floatformat:2|default:"0.00" }}</td>
+                                {% endfor %}
+                                <td class="text-sm font-bold text-gray-500 text-right">{% if reconciliation %}{% if currency %}{{ currency.symbol }}{% else %}${% endif %}{{ reconciliation.lrc.premiums_received|floatformat:2|default:"0.00" }}{% else %}${% endif %}0.00</td>
+                            </tr>
+                            <tr>
+                                <td class="pl-10 text-sm font-medium text-gray-900">Acquisition cash flows</td>
+                                {% for item in portfolio_reconciliation_list %}
+                                <td class="text-sm text-gray-500 text-right">{% if item.portfolio.currency %}{{ item.portfolio.currency.symbol }}{% else %}${% endif %}{{ item.data.lrc.acquisition_cash_flows|floatformat:2|default:"0.00" }}</td>
+                                {% endfor %}
+                                <td class="text-sm font-bold text-gray-500 text-right">{% if reconciliation %}{% if currency %}{{ currency.symbol }}{% else %}${% endif %}{{ reconciliation.lrc.acquisition_cash_flows|floatformat:2|default:"0.00" }}{% else %}${% endif %}0.00</td>
+                            </tr>
+                            <tr>
+                                <td class="text-sm font-medium text-gray-900">Insurance revenue</td>
+                                {% for item in portfolio_reconciliation_list %}
+                                <td class="text-sm text-gray-900 text-right">{% if item.portfolio.currency %}{{ item.portfolio.currency.symbol }}{% else %}${% endif %}{{ item.data.lrc.insurance_revenue|floatformat:2|default:"0.00" }}</td>
+                                {% endfor %}
+                                <td class="text-sm font-bold text-gray-900 text-right">{% if reconciliation %}{% if currency %}{{ currency.symbol }}{% else %}${% endif %}{{ reconciliation.lrc.insurance_revenue|floatformat:2|default:"0.00" }}{% else %}${% endif %}0.00</td>
+                            </tr>
+                            <tr>
+                                <td class="text-sm font-medium text-gray-900">Insurance finance expenses</td>
+                                {% for item in portfolio_reconciliation_list %}
+                                <td class="text-sm text-gray-900 text-right">{% if item.portfolio.currency %}{{ item.portfolio.currency.symbol }}{% else %}${% endif %}{{ item.data.lrc.insurance_finance_expenses|floatformat:2|default:"0.00" }}</td>
+                                {% endfor %}
+                                <td class="text-sm font-bold text-gray-900 text-right">{% if reconciliation %}{% if currency %}{{ currency.symbol }}{% else %}${% endif %}{{ reconciliation.lrc.insurance_finance_expenses|floatformat:2|default:"0.00" }}{% else %}${% endif %}0.00</td>
+                            </tr>
+                            <tr class="bg-gray-100">
+                                <td class="text-sm font-bold text-gray-900">Closing balance{% if valuation_run and valuation_run.measurement_period %} ({{ valuation_run.measurement_period.end_date|date:"M d, Y" }}){% endif %}</td>
+                                {% for item in portfolio_reconciliation_list %}
+                                <td class="text-sm font-bold text-gray-900 text-right">{% if item.portfolio.currency %}{{ item.portfolio.currency.symbol }}{% else %}${% endif %}{{ item.data.lrc.closing_balance|floatformat:2|default:"0.00" }}</td>
+                                {% endfor %}
+                                <td class="text-sm font-bold text-gray-900 text-right">{% if reconciliation %}{% if currency %}{{ currency.symbol }}{% else %}${% endif %}{{ reconciliation.lrc.closing_balance|floatformat:2|default:"0.00" }}{% else %}${% endif %}0.00</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="text-sm text-gray-700 px-4">
+                        <p>The table above presents the reconciliation of the Liability for Remaining Coverage from the opening to the closing balance{% if valuation_run and valuation_run.measurement_period %} for {{ valuation_run.measurement_period.start_date|date:"F d, Y" }} to {{ valuation_run.measurement_period.end_date|date:"F d, Y" }}{% endif %}, showing the impact of various cash flows, insurance revenue recognition, and adjustments to the measurement of the liability.</p>
+                    </div>
+                </div>
+
+                <!-- Liability for Incurred Claims Reconciliation Tab-->
+                <div id="lic-tab" class="tab-content hidden max-h-full max-w-full overflow-hidden flex-1 flex flex-col">
+                    <h3 class="text-md font-bold text-gray-900 mb-3 px-4">Liability for Incurred Claims Reconciliation</h3>
+                    <div class="overflow-auto relative mb-4 max-h-full max-w-full flex-1">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50 sticky top-0 z-50">
+                            <tr>
+                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Components</th>
+                                {% for portfolio in portfolios %}
+                                <th scope="col" class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">{{ portfolio.name|upper }}</th>
+                                {% endfor %}
+                                <th scope="col" class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Total</th>
+                            </tr>
+                            </thead>
+                            <tbody class="bg-white divide-y divide-gray-200">
+                            <tr>
+                                <td class="text-sm font-medium text-gray-900">Opening balance{% if valuation_run and valuation_run.measurement_period %} ({{ valuation_run.measurement_period.start_date|date:"M d, Y" }}){% endif %}</td>
+                                {% for item in portfolio_reconciliation_list %}
+                                <td class="text-sm text-gray-900 text-right">{% if item.portfolio.currency %}{{ item.portfolio.currency.symbol }}{% else %}${% endif %}{{ item.data.lic.opening_balance|floatformat:2|default:"0.00" }}</td>
+                                {% endfor %}
+                                <td class="text-sm font-bold text-gray-900 text-right">{% if reconciliation %}{% if currency %}{{ currency.symbol }}{% else %}${% endif %}{{ reconciliation.lic.opening_balance|floatformat:2|default:"0.00" }}{% else %}${% endif %}0.00</td>
+                            </tr>
+                            <tr>
+                                <td class="text-sm font-medium text-gray-900">Incurred claims</td>
+                                {% for item in portfolio_reconciliation_list %}
+                                <td class="text-sm text-gray-900 text-right">{% if item.portfolio.currency %}{{ item.portfolio.currency.symbol }}{% else %}${% endif %}{{ item.data.lic.incurred_claims|floatformat:2|default:"0.00" }}</td>
+                                {% endfor %}
+                                <td class="text-sm font-bold text-gray-900 text-right">{% if reconciliation %}{% if currency %}{{ currency.symbol }}{% else %}${% endif %}{{ reconciliation.lic.incurred_claims|floatformat:2|default:"0.00" }}{% else %}${% endif %}0.00</td>
+                            </tr>
+                            <tr>
+                                <td class="text-sm font-medium text-gray-900">Claims paid</td>
+                                {% for item in portfolio_reconciliation_list %}
+                                <td class="text-sm text-gray-900 text-right">{% if item.portfolio.currency %}{{ item.portfolio.currency.symbol }}{% else %}${% endif %}{{ item.data.lic.claims_paid|floatformat:2|default:"0.00" }}</td>
+                                {% endfor %}
+                                <td class="text-sm font-bold text-gray-900 text-right">{% if reconciliation %}{% if currency %}{{ currency.symbol }}{% else %}${% endif %}{{ reconciliation.lic.claims_paid|floatformat:2|default:"0.00" }}{% else %}${% endif %}0.00</td>
+                            </tr>
+                            <tr>
+                                <td class="text-sm font-medium text-gray-900">Changes in risk adjustment</td>
+                                {% for item in portfolio_reconciliation_list %}
+                                <td class="text-sm text-gray-900 text-right">{% if item.portfolio.currency %}{{ item.portfolio.currency.symbol }}{% else %}${% endif %}{{ item.data.lic.changes_in_risk_adjustment|floatformat:2|default:"0.00" }}</td>
+                                {% endfor %}
+                                <td class="text-sm font-bold text-gray-900 text-right">{% if reconciliation %}{% if currency %}{{ currency.symbol }}{% else %}${% endif %}{{ reconciliation.lic.changes_in_risk_adjustment|floatformat:2|default:"0.00" }}{% else %}${% endif %}0.00</td>
+                            </tr>
+                            <tr>
+                                <td class="text-sm font-medium text-gray-900">Insurance finance income</td>
+                                {% for item in portfolio_reconciliation_list %}
+                                <td class="text-sm text-gray-900 text-right">{% if item.portfolio.currency %}{{ item.portfolio.currency.symbol }}{% else %}${% endif %}{{ item.data.lic.insurance_finance_income|floatformat:2|default:"0.00" }}</td>
+                                {% endfor %}
+                                <td class="text-sm font-bold text-gray-900 text-right">{% if reconciliation %}{% if currency %}{{ currency.symbol }}{% else %}${% endif %}{{ reconciliation.lic.insurance_finance_income|floatformat:2|default:"0.00" }}{% else %}${% endif %}0.00</td>
+                            </tr>
+                            <tr class="bg-gray-100">
+                                <td class="text-sm font-bold text-gray-900">Closing balance{% if valuation_run and valuation_run.measurement_period %} ({{ valuation_run.measurement_period.end_date|date:"M d, Y" }}){% endif %}</td>
+                                {% for item in portfolio_reconciliation_list %}
+                                <td class="text-sm font-bold text-gray-900 text-right">{% if item.portfolio.currency %}{{ item.portfolio.currency.symbol }}{% else %}${% endif %}{{ item.data.lic.closing_balance|floatformat:2|default:"0.00" }}</td>
+                                {% endfor %}
+                                <td class="text-sm font-bold text-gray-900 text-right">{% if reconciliation %}{% if currency %}{{ currency.symbol }}{% else %}${% endif %}{{ reconciliation.lic.closing_balance|floatformat:2|default:"0.00" }}{% else %}${% endif %}0.00</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="text-sm text-gray-700 px-4">
+                        <p>This reconciliation shows the movement in the Liability for Incurred Claims{% if valuation_run and valuation_run.measurement_period %} during {{ valuation_run.measurement_period.start_date|date:"F d, Y" }} to {{ valuation_run.measurement_period.end_date|date:"F d, Y" }}{% endif %}, including claims incurred, claims paid, and changes in risk adjustment reflecting the updated assessment of claim development patterns.</p>
+                    </div>
+                </div>
+
+                <!-- CSM Reconciliation Tab-->
+                <div id="csm-tab" class="tab-content hidden max-h-full max-w-full overflow-hidden flex-1 flex flex-col">
+                    <h3 class="text-md font-bold text-gray-900 mb-3 px-4">Contractual Service Margin (CSM) Reconciliation</h3>
+                    <div class="overflow-auto relative mb-4 max-h-full max-w-full flex-1">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50 sticky top-0 z-50">
+                            <tr>
+                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Components</th>
+                                {% for portfolio in portfolios %}
+                                <th scope="col" class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">{{ portfolio.name|upper }}</th>
+                                {% endfor %}
+                                <th scope="col" class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Total</th>
+                            </tr>
+                            </thead>
+                            <tbody class="bg-white divide-y divide-gray-200">
+                            <tr>
+                                <td class="text-sm font-medium text-gray-900">Opening balance{% if valuation_run and valuation_run.measurement_period %} ({{ valuation_run.measurement_period.start_date|date:"M d, Y" }}){% endif %}</td>
+                                {% for item in portfolio_reconciliation_list %}
+                                <td class="text-sm text-gray-900 text-right">{% if item.portfolio.currency %}{{ item.portfolio.currency.symbol }}{% else %}${% endif %}{{ item.data.csm.opening_balance|floatformat:2|default:"0.00" }}</td>
+                                {% endfor %}
+                                <td class="text-sm font-bold text-gray-900 text-right">{% if reconciliation %}{% if currency %}{{ currency.symbol }}{% else %}${% endif %}{{ reconciliation.csm.opening_balance|floatformat:2|default:"0.00" }}{% else %}${% endif %}0.00</td>
+                            </tr>
+                            <tr>
+                                <td class="text-sm font-medium text-gray-900">Interest accretion</td>
+                                {% for item in portfolio_reconciliation_list %}
+                                <td class="text-sm text-gray-900 text-right">{% if item.portfolio.currency %}{{ item.portfolio.currency.symbol }}{% else %}${% endif %}{{ item.data.csm.interest_accretion|floatformat:2|default:"0.00" }}</td>
+                                {% endfor %}
+                                <td class="text-sm font-bold text-gray-900 text-right">{% if reconciliation %}{% if currency %}{{ currency.symbol }}{% else %}${% endif %}{{ reconciliation.csm.interest_accretion|floatformat:2|default:"0.00" }}{% else %}${% endif %}0.00</td>
+                            </tr>
+                            <tr>
+                                <td class="text-sm font-medium text-gray-900">CSM released</td>
+                                {% for item in portfolio_reconciliation_list %}
+                                <td class="text-sm text-gray-900 text-right">{% if item.portfolio.currency %}{{ item.portfolio.currency.symbol }}{% else %}${% endif %}{{ item.data.csm.csm_released|floatformat:2|default:"0.00" }}</td>
+                                {% endfor %}
+                                <td class="text-sm font-bold text-gray-900 text-right">{% if reconciliation %}{% if currency %}{{ currency.symbol }}{% else %}${% endif %}{{ reconciliation.csm.csm_released|floatformat:2|default:"0.00" }}{% else %}${% endif %}0.00</td>
+                            </tr>
+                            <tr class="bg-gray-100">
+                                <td class="text-sm font-bold text-gray-900">Closing balance{% if valuation_run and valuation_run.measurement_period %} ({{ valuation_run.measurement_period.end_date|date:"M d, Y" }}){% endif %}</td>
+                                {% for item in portfolio_reconciliation_list %}
+                                <td class="text-sm font-bold text-gray-900 text-right">{% if item.portfolio.currency %}{{ item.portfolio.currency.symbol }}{% else %}${% endif %}{{ item.data.csm.closing_balance|floatformat:2|default:"0.00" }}</td>
+                                {% endfor %}
+                                <td class="text-sm font-bold text-gray-900 text-right">{% if reconciliation %}{% if currency %}{{ currency.symbol }}{% else %}${% endif %}{{ reconciliation.csm.closing_balance|floatformat:2|default:"0.00" }}{% else %}${% endif %}0.00</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="text-sm text-gray-700 px-4">
+                        <p>The CSM reconciliation shows how the unearned profit in insurance contracts evolved{% if valuation_run and valuation_run.measurement_period %} during {{ valuation_run.measurement_period.start_date|date:"F d, Y" }} to {{ valuation_run.measurement_period.end_date|date:"F d, Y" }}{% endif %}, including interest accretion, and the release of CSM to revenue as coverage is provided.</p>
+                    </div>
+                </div>
+
+                <!-- Revenue Reconciliation Tab-->
+                <div id="revenue-tab" class="tab-content hidden max-h-full max-w-full overflow-hidden flex-1 flex flex-col">
+                    <h3 class="text-md font-bold text-gray-900 mb-3 px-4">Insurance Revenue Reconciliation</h3>
+                    <div class="overflow-auto relative mb-4 max-h-full max-w-full flex-1">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50 sticky top-0 z-50">
+                            <tr>
+                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Revenue Components</th>
+                                {% for portfolio in portfolios %}
+                                <th scope="col" class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">{{ portfolio.name|upper }}</th>
+                                {% endfor %}
+                                <th scope="col" class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Total</th>
+                            </tr>
+                            </thead>
+                            <tbody class="bg-white divide-y divide-gray-200">
+                            <tr>
+                                <td class="text-sm font-medium text-gray-900">CSM released for services provided</td>
+                                {% for item in portfolio_reconciliation_list %}
+                                <td class="text-sm text-gray-900 text-right">{% if item.portfolio.currency %}{{ item.portfolio.currency.symbol }}{% else %}${% endif %}{{ item.data.revenue.csm_released|floatformat:2|default:"0.00" }}</td>
+                                {% endfor %}
+                                <td class="text-sm font-bold text-gray-900 text-right">{% if reconciliation %}{% if currency %}{{ currency.symbol }}{% else %}${% endif %}{{ reconciliation.revenue.csm_released|floatformat:2|default:"0.00" }}{% else %}${% endif %}0.00</td>
+                            </tr>
+                            <tr>
+                                <td class="text-sm font-medium text-gray-900">Risk adjustment released</td>
+                                {% for item in portfolio_reconciliation_list %}
+                                <td class="text-sm text-gray-900 text-right">{% if item.portfolio.currency %}{{ item.portfolio.currency.symbol }}{% else %}${% endif %}{{ item.data.revenue.risk_adjustment_released|floatformat:2|default:"0.00" }}</td>
+                                {% endfor %}
+                                <td class="text-sm font-bold text-gray-900 text-right">{% if reconciliation %}{% if currency %}{{ currency.symbol }}{% else %}${% endif %}{{ reconciliation.revenue.risk_adjustment_released|floatformat:2|default:"0.00" }}{% else %}${% endif %}0.00</td>
+                            </tr>
+                            <tr>
+                                <td class="text-sm font-medium text-gray-900">Expected claims and expenses recovered</td>
+                                {% for item in portfolio_reconciliation_list %}
+                                <td class="text-sm text-gray-900 text-right">{% if item.portfolio.currency %}{{ item.portfolio.currency.symbol }}{% else %}${% endif %}{{ item.data.revenue.expected_claims_recovered|floatformat:2|default:"0.00" }}</td>
+                                {% endfor %}
+                                <td class="text-sm font-bold text-gray-900 text-right">{% if reconciliation %}{% if currency %}{{ currency.symbol }}{% else %}${% endif %}{{ reconciliation.revenue.expected_claims_recovered|floatformat:2|default:"0.00" }}{% else %}${% endif %}0.00</td>
+                            </tr>
+                            <tr>
+                                <td class="text-sm font-medium text-gray-900">Experience adjustments</td>
+                                {% for item in portfolio_reconciliation_list %}
+                                <td class="text-sm text-gray-900 text-right">{% if item.portfolio.currency %}{{ item.portfolio.currency.symbol }}{% else %}${% endif %}{{ item.data.revenue.experience_adjustments|floatformat:2|default:"0.00" }}</td>
+                                {% endfor %}
+                                <td class="text-sm font-bold text-gray-900 text-right">{% if reconciliation %}{% if currency %}{{ currency.symbol }}{% else %}${% endif %}{{ reconciliation.revenue.experience_adjustments|floatformat:2|default:"0.00" }}{% else %}${% endif %}0.00</td>
+                            </tr>
+                            <tr class="bg-gray-100">
+                                <td class="text-sm font-bold text-gray-900">Total Insurance Revenue</td>
+                                {% for item in portfolio_reconciliation_list %}
+                                <td class="text-sm font-bold text-gray-900 text-right">{% if item.portfolio.currency %}{{ item.portfolio.currency.symbol }}{% else %}${% endif %}{{ item.data.revenue.total_revenue|floatformat:2|default:"0.00" }}</td>
+                                {% endfor %}
+                                <td class="text-sm font-bold text-gray-900 text-right">{% if reconciliation %}{% if currency %}{{ currency.symbol }}{% else %}${% endif %}{{ reconciliation.revenue.total_revenue|floatformat:2|default:"0.00" }}{% else %}${% endif %}0.00</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="text-sm text-gray-700 px-4">
+                        <p>Insurance revenue is recognized as the entity provides insurance contract services. This includes the release of CSM, risk adjustment, and recovery of expected claims and expenses for the coverage period.</p>
+                    </div>
+                </div>
+
+                <!-- Loss Component Tab-->
+                <div id="loss-tab" class="tab-content hidden max-h-full max-w-full overflow-hidden flex-1 flex flex-col">
+                    <h3 class="text-md font-bold text-gray-900 mb-3 px-4">Loss Component Reconciliation</h3>
+                    <div class="overflow-auto relative mb-4 max-h-full max-w-full flex-1">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50 sticky top-0 z-50">
+                            <tr>
+                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Loss Component</th>
+                                {% for portfolio in portfolios %}
+                                <th scope="col" class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">{{ portfolio.name|upper }}</th>
+                                {% endfor %}
+                                <th scope="col" class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Total</th>
+                            </tr>
+                            </thead>
+                            <tbody class="bg-white divide-y divide-gray-200">
+                            <tr>
+                                <td class="text-sm font-medium text-gray-900">Opening balance{% if valuation_run and valuation_run.measurement_period %} ({{ valuation_run.measurement_period.start_date|date:"M d, Y" }}){% endif %}</td>
+                                {% for item in portfolio_reconciliation_list %}
+                                <td class="text-sm text-gray-900 text-right">{% if item.portfolio.currency %}{{ item.portfolio.currency.symbol }}{% else %}${% endif %}{{ item.data.loss_component.opening_balance|floatformat:2|default:"0.00" }}</td>
+                                {% endfor %}
+                                <td class="text-sm font-bold text-gray-900 text-right">{% if reconciliation %}{% if currency %}{{ currency.symbol }}{% else %}${% endif %}{{ reconciliation.loss_component.opening_balance|floatformat:2|default:"0.00" }}{% else %}${% endif %}0.00</td>
+                            </tr>
+                            <tr>
+                                <td class="text-sm font-medium text-gray-900">Onerous contracts identified</td>
+                                {% for item in portfolio_reconciliation_list %}
+                                <td class="text-sm text-gray-900 text-right">{% if item.portfolio.currency %}{{ item.portfolio.currency.symbol }}{% else %}${% endif %}{{ item.data.loss_component.onerous_contracts|floatformat:2|default:"0.00" }}</td>
+                                {% endfor %}
+                                <td class="text-sm font-bold text-gray-900 text-right">{% if reconciliation %}{% if currency %}{{ currency.symbol }}{% else %}${% endif %}{{ reconciliation.loss_component.onerous_contracts|floatformat:2|default:"0.00" }}{% else %}${% endif %}0.00</td>
+                            </tr>
+                            <tr>
+                                <td class="text-sm font-medium text-gray-900">Unwinding of discount</td>
+                                {% for item in portfolio_reconciliation_list %}
+                                <td class="text-sm text-gray-900 text-right">{% if item.portfolio.currency %}{{ item.portfolio.currency.symbol }}{% else %}${% endif %}{{ item.data.loss_component.unwinding_discount|floatformat:2|default:"0.00" }}</td>
+                                {% endfor %}
+                                <td class="text-sm font-bold text-gray-900 text-right">{% if reconciliation %}{% if currency %}{{ currency.symbol }}{% else %}${% endif %}{{ reconciliation.loss_component.unwinding_discount|floatformat:2|default:"0.00" }}{% else %}${% endif %}0.00</td>
+                            </tr>
+                            <tr class="bg-gray-100">
+                                <td class="text-sm font-bold text-gray-900">Closing balance{% if valuation_run and valuation_run.measurement_period %} ({{ valuation_run.measurement_period.end_date|date:"M d, Y" }}){% endif %}</td>
+                                {% for item in portfolio_reconciliation_list %}
+                                <td class="text-sm font-bold text-gray-900 text-right">{% if item.portfolio.currency %}{{ item.portfolio.currency.symbol }}{% else %}${% endif %}{{ item.data.loss_component.closing_balance|floatformat:2|default:"0.00" }}</td>
+                                {% endfor %}
+                                <td class="text-sm font-bold text-gray-900 text-right">{% if reconciliation %}{% if currency %}{{ currency.symbol }}{% else %}${% endif %}{{ reconciliation.loss_component.closing_balance|floatformat:2|default:"0.00" }}{% else %}${% endif %}0.00</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="text-sm text-gray-700 px-4">
+                        <p>The loss component tracks the portion of the liability that relates to onerous contracts, where the present value of future cash flows exceeds the premiums collected, adjusted for risk.</p>
+                    </div>
+                </div>
+                {% else %}
+                <div class="px-4 py-8 text-center">
+                    <p class="text-gray-500">No portfolio reconciliation data available. Please select a valuation run with completed results.</p>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Notes Section -->
+            {% if reconciliation %}
+            <div class="px-4 py-4 border-t border-gray-200">
+                <h2 class="text-lg font-semibold text-gray-900 mb-4">Notes</h2>
+                <div class="text-sm text-gray-600 space-y-2">
+                    <p>• Reconciliation data is calculated from valuation run results{% if valuation_run %} ({{ valuation_run.run_name }}){% endif %}</p>
+                    <p>• Data is aggregated by portfolio from cohort group valuation results</p>
+                    <p>• Opening balances are derived from the previous measurement period's closing balances</p>
+                    <p>• Balances are filtered by{% if business_unit %} Business Unit: {{ business_unit.name }}{% endif %}{% if currency %} Currency: {{ currency.code }}{% endif %}</p>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Get all tab buttons and tab content
+    const tabButtons = document.querySelectorAll('.tab-button');
+    const tabContents = document.querySelectorAll('.tab-content');
+    
+    // Add click event listener to each tab button
+    tabButtons.forEach(button => {
+        button.addEventListener('click', function() {
+            const targetTab = this.dataset.tab;
+            
+            // Remove active class from all buttons
+            tabButtons.forEach(btn => {
+                btn.classList.remove('active', 'text-indigo-600', 'border-indigo-600');
+                btn.classList.add('text-gray-500');
+                btn.classList.remove('border-b-2');
+            });
+            
+            // Add active class to clicked button
+            this.classList.add('active', 'text-indigo-600', 'border-indigo-600', 'border-b-2');
+            this.classList.remove('text-gray-500');
+            
+            // Hide all tab contents
+            tabContents.forEach(content => {
+                content.classList.add('hidden');
+            });
+            
+            // Show target tab content
+            const targetContent = document.getElementById(targetTab);
+            if (targetContent) {
+                targetContent.classList.remove('hidden');
+            }
+        });
+    });
+});
+</script>
+{% endblock %}

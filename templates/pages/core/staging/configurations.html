@@ -1,0 +1,101 @@
+{% extends "layouts/core_layout.html" %}
+
+{% block title %}Configurations | Staging{% endblock %}
+
+{% block sidebar %}
+    {% include "sidebars/staging.html" %}
+{% endblock %}
+
+{% block content %}
+    <div class="flex flex-col flex-1 overflow-y-auto max-w-full max-h-full p-2">
+        <div class="flex justify-between items-center mb-6">
+            <div>
+                <h1 class="text-lg font-semibold text-gray-800">IFRS 17 Calculation Configurations</h1>
+                <p class="text-gray-600">Manage calculation parameters and settings for IFRS 17 valuations</p>
+            </div>
+
+            <div class="flex items-center">
+                <button hx-get="{% url 'staging:configuration_create' %}"
+                        hx-target="#configuration-modal-content"
+                        hx-swap="innerHTML"
+                        hx-indicator="#form-indicator"
+                        class="bg-indigo-600 w-40 whitespace-nowrap hover:bg-indigo-700 text-white font-medium py-1.5 px-4 gap-2 rounded-sm flex items-center justify-center shadow-sm"
+                        onclick="handleShow()">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                         class="bi bi-plus-lg"
+                         viewBox="0 0 16 16">
+                        <path fill-rule="evenodd"
+                              d="M8 2a.5.5 0 0 1 .5.5v5h5a.5.5 0 0 1 0 1h-5v5a.5.5 0 0 1-1 0v-5h-5a.5.5 0 0 1 0-1h5v-5A.5.5 0 0 1 8 2"></path>
+                    </svg>
+                    New Configuration
+                </button>
+            </div>
+        </div>
+
+        <!-- Search and filter section -->
+        <div class="bg-white rounded-sm shadow-md p-4">
+            <div class="flex gap-3 flex-col md:flex-row md:items-center md:justify-between">
+                <div class="w-full md:w-1/3 mb-4 md:mb-0">
+                    <div class="relative">
+                        <label for="configuration-search" class="sr-only">Search configurations</label>
+                        <input type="text" id="configuration-search" name="search" placeholder="Search configurations..."
+                               class="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                               hx-get="{% url 'staging:configuration_list' %}"
+                               hx-trigger="keyup changed delay:500ms"
+                               hx-target="#configurations-list-container"
+                               hx-indicator="#overlay-loading-spinner">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <svg class="h-5 w-5 text-gray-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"
+                                 fill="currentColor">
+                                <path fill-rule="evenodd"
+                                      d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z"
+                                      clip-rule="evenodd"></path>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+                <div class="w-full md:w-1/4">
+                    <label for="active-filter" class="sr-only">Filter by active status</label>
+                    <select id="active-filter" name="active"
+                            class="w-full py-2 px-3 border border-gray-300 bg-white rounded-sm shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+                            hx-get="{% url 'staging:configuration_list' %}"
+                            hx-trigger="change"
+                            hx-target="#configurations-list-container"
+                            hx-indicator="#overlay-loading-spinner">
+                        <option value="">All</option>
+                        <option value="ACTIVE">Active</option>
+                        <option value="INACTIVE">Inactive</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- Configurations list container -->
+        <div id="configurations-list-container"
+             class="bg-white relative flex-1 flex flex-col rounded-sm shadow-md overflow-hidden"
+             hx-get="{% url 'staging:configuration_list' %}"
+             hx-trigger="load"
+             hx-indicator="#overlay-loading-spinner">
+            {% include "components/overlay-loading-spinner.html" %}
+        </div>
+    </div>
+{% endblock %}
+
+{% block modals %}
+    {% include "pages/core/staging/modals/configuration_modal.html" with is_form=True modal_id="configuration-modal" modal_title="IFRS 17 Calculation Configuration" %}
+{% endblock %}
+
+{% block scripts %}
+    <script>
+        const modal = new Modal(document.getElementById('configuration-modal'), {
+            backdrop: 'static',
+            keyboard: false,
+            backdropClasses: 'bg-gray-900/50 fixed inset-0 z-40',
+        });
+
+        const handleShow = () => {
+            modal.show()
+        }
+    </script>
+{% endblock %}
+

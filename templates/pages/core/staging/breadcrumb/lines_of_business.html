@@ -1,0 +1,33 @@
+<div class="flex justify-between items-center mb-6">
+            <div>
+                <h1 class="text-lg font-semibold text-gray-800">Lines of Business</h1>
+                <p class="text-gray-600">Manage insurance lines of business and their configurations</p>
+            </div>
+
+            <!-- import / export buttons -->
+            <div class="flex items-center gap-2">
+                <button hx-get="{% url 'staging:lines_of_business_create' %}"
+                        hx-target="#line-of-business-modal-content"
+                        hx-swap="innerHTML"
+                        hx-indicator="#form-indicator"
+                        class="bg-indigo-600 cursor-pointer w-40 whitespace-nowrap hover:bg-indigo-700 text-white font-medium py-1.5 px-4 gap-2 rounded-sm flex items-center justify-center shadow-sm"
+                        onclick="modal.show()">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                         class="bi bi-plus-lg" viewBox="0 0 16 16">
+                        <path fill-rule="evenodd"
+                              d="M8 2a.5.5 0 0 1 .5.5v5h5a.5.5 0 0 1 0 1h-5v5a.5.5 0 0 1-1 0v-5h-5a.5.5 0 0 1 0-1h5v-5A.5.5 0 0 1 8 2"></path>
+                    </svg>
+                    Line of Business
+                </button>
+
+                <a id="export-lines-of-business-btn"
+                   href="{% url 'staging:line_of_business_list_export' %}"
+                   class="bg-green-600 cursor-pointer w-40 whitespace-nowrap hover:bg-green-700 text-white font-medium py-1.5 px-4 rounded-sm gap-2 flex items-center justify-center shadow-sm"
+                   title="Export filtered data to Excel">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-file-spreadsheet" viewBox="0 0 16 16">
+                    <path d="M2 2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2zm2-1a1 1 0 0 0-1 1v4h10V2a1 1 0 0 0-1-1zm9 6h-3v2h3zm0 3h-3v2h3zm0 3h-3v2h2a1 1 0 0 0 1-1zm-4 2v-2H6v2zm-4 0v-2H3v1a1 1 0 0 0 1 1zm-2-3h2v-2H3zm0-3h2V7H3zm3-2v2h3V7zm3 3H6v2h3z"/>
+                  </svg>
+                    Export
+                </a>
+            </div>
+        </div>

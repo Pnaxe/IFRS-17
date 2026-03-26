@@ -1,0 +1,164 @@
+{% load mathfilters %}
+{% if accounts %}
+    <div class="overflow-x-auto relative flex-grow">
+        <table class="min-w-full divide-y divide-gray-200">
+            <thead class="bg-gray-50 sticky top-0">
+            <tr>
+                <th scope="col"></th>
+                <th scope="col">Account Code</th>
+                <th scope="col">Account Name</th>
+                <th scope="col">Account Type</th>
+{#                <th scope="col">Currency</th>#}
+{#                <th scope="col">Parent Account</th>#}
+                <th scope="col">Debit Bal</th>
+                <th scope="col">Credit Bal</th>
+                <th scope="col">Component</th>
+                <th scope="col">IFRS4 Component</th>
+                <th scope="col">Status</th>
+            </tr>
+            </thead>
+            <tbody class="bg-white divide-y divide-gray-200">
+            {% for account in accounts %}
+                <tr>
+                    <td>
+                        <button class="text-indigo-600 cursor-pointer inline-flex font-bold items-center gap-2  hover:text-indigo-900 mr-3"
+                                hx-get="{% url 'reports:chart_of_accounts_update' account.id %}"
+                                hx-target="#chart-of-accounts-modal-content"
+                                hx-indicator="#form-indicator"
+                                hx-swap="innerHTML"
+                                onclick="modal.show()">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                                 class="bi bi-pencil-square" viewBox="0 0 16 16">
+                                <path d="M15.502 1.94a.5.5 0 0 1 0 .706L14.459 3.69l-2-2L13.502.646a.5.5 0 0 1 .707 0l1.293 1.293zm-1.75 2.456-2-2L4.939 9.21a.5.5 0 0 0-.121.196l-.805 2.414a.25.25 0 0 0 .316.316l2.414-.805a.5.5 0 0 0 .196-.12l6.813-6.814z"></path>
+                                <path fill-rule="evenodd"
+                                      d="M1 13.5A1.5 1.5 0 0 0 2.5 15h11a1.5 1.5 0 0 0 1.5-1.5v-6a.5.5 0 0 0-1 0v6a.5.5 0 0 1-.5.5h-11a.5.5 0 0 1-.5-.5v-11a.5.5 0 0 1 .5-.5H9a.5.5 0 0 0 0-1H2.5A1.5 1.5 0 0 0 1 2.5z"></path>
+                            </svg>
+                            Edit
+                        </button>
+                        <a href="{% url 'reports:chart_of_accounts_detail' account.id %}"
+                           class="text-indigo-600 cursor-pointer inline-flex font-bold items-center gap-2  hover:text-indigo-900">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                                 class="bi bi-eye" viewBox="0 0 16 16">
+                                <path d="M16 8s-3-5.5-8-5.5S0 8 0 8s3 5.5 8 5.5S16 8 16 8M1.173 8a13 13 0 0 1 1.66-2.043C4.12 4.668 5.88 3.5 8 3.5s3.879 1.168 5.168 2.457A13 13 0 0 1 14.828 8q-.086.13-.195.288c-.335.48-.83 1.12-1.465 1.755C11.879 11.332 10.119 12.5 8 12.5s-3.879-1.168-5.168-2.457A13 13 0 0 1 1.172 8z"></path>
+                                <path d="M8 5.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5M4.5 8a3.5 3.5 0 1 1 7 0 3.5 3.5 0 0 1-7 0"></path>
+                            </svg>
+                            View
+                        </a>
+                    </td>
+                    <td>
+                        <div class="flex items-center">
+                            <div class="text-sm font-medium text-gray-900">
+                                {{ account.account_code | upper }}
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="text-sm text-gray-900">
+                            {{ account.account_name | upper }}
+                        </div>
+                    </td>
+                    <td>
+                        {{ account.get_account_type_display|default:"N/A" | upper }}
+                    </td>
+{#                    <td>#}
+{#                        {{ account.currency |default:"N/A" | upper }}#}
+{#                    </td>#}
+{#                    <td>#}
+{#                        {{ account.parent_account|default:"N/A" | upper }}#}
+{#                    </td>#}
+                    {% if account.normal_balance == "DEBIT" %}
+                        {% if account.balance > 0 %}
+                            <td class="text-end">
+                                {{ account.currency.symbol | default:"" | upper }}
+                                {{ account.balance| default:0 | floatformat:"2g" }}
+                            </td>
+                            <td class="text-end"></td>
+                        {% else %}
+                            <td class="text-end"></td>
+                            <td class="text-end">
+                                {{ account.currency.symbol | default:"" | upper }}
+                                {{ account.balance | mul:-1 | default:0 | floatformat:"2g" }}
+                            </td>
+                        {% endif %}
+                    {% else %}
+{% if account.balance < 0 %}
+                            <td class="text-end">
+                                {{ account.currency.symbol | default:"" | upper }}
+                                {{ account.balance | mul:-1 | default:0 | floatformat:"2g" }}
+                            </td>
+                            <td class="text-end"></td>
+                        {% else %}
+                            <td class="text-end"></td>
+                            <td class="text-end">
+                                {{ account.currency.symbol | default:"" | upper }}
+                                {{ account.balance| default:0 | floatformat:"2g" }}
+                            </td>
+                        {% endif %}
+                    {% endif %}
+                    {#                    {% if account.normal_balance == "CREDIT" %}#}
+                    {#                        {% if account.balance > 0 %}#}
+                    {#                            <td class="text-end">#}
+                    {#                                {{ account.currency.symbol | default:"" | upper }}#}
+                    {#                                {{ account.balance| default:0 | floatformat:"2g" }}#}
+                    {#                            </td>#}
+                    {#                        {% else %}#}
+                    {#                            <td class="text-end"></td>#}
+                    {#                        {% endif %}#}
+                    {##}
+                    {#                    {% endif %}#}
+
+                    <td class="">
+                        {{ account.get_ifrs17_component_display | default:"N/A" | upper }}
+                    </td>
+                    <td class="">
+                        {{ account.get_ifrs4_component_display | default:"N/A" | upper }}
+                    </td>
+                    <td>
+                            <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full 
+                                {% if account.is_active %}
+                                    bg-green-100 text-green-800
+                                {% else %}
+                                    bg-red-100 text-red-800
+                                {% endif %}">
+                                {% if account.is_active %}Active{% else %}Inactive{% endif %}
+                            </span>
+                    </td>
+                </tr>
+            {% endfor %}
+            {% if object_list.count < 40 %}
+                {% include 'components/empty_rows.html' with empty_cols=10 empty_rows=30|sub:object_list.count %}
+            {% endif %}
+            </tbody>
+        </table>
+    </div>
+{% else %}
+    <div class="py-12 text-center text-gray-500">
+        <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+             aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
+        </svg>
+        <h3 class="mt-2 text-sm font-medium text-gray-900">No accounts found.</h3>
+        <p class="mt-1 text-sm text-gray-500">Get started by creating a new account.</p>
+        <div class="mt-6">
+            <button type="button" hx-get="{% url 'reports:chart_of_accounts_create' %}"
+                    hx-target="#chart-of-accounts-modal-content"
+                    hx-swap="innerHTML"
+                    hx-indicator="#form-indicator"
+                    onclick="modal.show()"
+                    class="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                <svg class="-ml-1 mr-2 h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"
+                     fill="currentColor" aria-hidden="true">
+                    <path fill-rule="evenodd"
+                          d="M10 3a1 1 0 00-1 1v5H4a1 1 0 100 2h5v5a1 1 0 102 0v-5h5a1 1 0 100-2h-5V4a1 1 0 00-1-1z"
+                          clip-rule="evenodd"></path>
+                </svg>
+                New Account
+            </button>
+        </div>
+    </div>
+{% endif %}
+
+<!-- Pagination -->
+{% include "components/pagination.html" with overlay_loading_spinner="#overlay-loading-spinner" page_obj=page_obj paginator=paginator htmx_target="#chart-of-accounts-list-container" htmx_url="reports:chart_of_accounts_list" %}
+{% include "components/overlay-loading-spinner.html" %}

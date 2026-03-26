@@ -1,0 +1,503 @@
+{% extends "layouts/core_layout.html" %}
+{% load mathfilters %}
+{% load widget_tweaks %}
+{% load enterprise_filters %}
+
+{% block title %}{{ measurement_period.period_name }} - Measurement Period Details{% endblock %}
+
+{% block sidebar %}
+    {% include "sidebars/valuations.html" %}
+{% endblock %}
+
+{% block content %}
+    <div class="flex-1 flex flex-col p-2 max-w-full max-h-full overflow-x-auto">
+        <!-- Header Section -->
+        <div class="bg-white rounded-sm shadow-sm border border-gray-200 p-4 mb-6">
+            <div class="flex justify-between items-start">
+                <div class="flex-1">
+                    <div class="flex items-center gap-4 mb-2">
+                    <div>
+                        <h1 class="text-base font-bold text-gray-900">{{ measurement_period.period_name }}</h1>
+                    <p class="text-gray-600 text-sm">{{ measurement_period.description|default:"No description available" }}</p>
+                    </div>
+                        <span class="px-3 py-1 text-xs font-medium rounded-full
+                            {% if measurement_period.status == 'ACTIVE' %}
+                                bg-green-100 text-green-800 border border-green-200
+                            {% elif measurement_period.status == 'CLOSED' %}
+                                bg-blue-100 text-blue-800 border border-blue-200
+                            {% elif measurement_period.status == 'PENDING' %}
+                                bg-yellow-100 text-yellow-800 border border-yellow-200
+                            {% else %}
+                                bg-gray-100 text-gray-800 border border-gray-200
+                            {% endif %}">
+                            {{ measurement_period.get_status_display|default:"Unknown" }}
+                        </span>
+                    </div>
+                    <!-- Key Metrics Cards -->
+                </div>
+                <!-- Action Buttons -->
+                <div class="flex items-center gap-3 ml-4">
+                    <a href="{% url 'valuations:measurement_periods' %}"
+                       class="inline-flex items-center px-4 py-2 border border-gray-300 rounded-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors">
+                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                  d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+                        </svg>
+                        Back to List
+                    </a>
+
+                    {% if measurement_period.status == 'DRAFT' or measurement_period.status == 'PENDING' %}
+                        <a href="{% url 'valuations:measurement_periods_update' measurement_period.id %}"
+                           class="inline-flex items-center px-4 py-2 border border-transparent rounded-lg text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors">
+                            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                            </svg>
+                            Edit Period
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 mt-6">
+                <div class="bg-gradient-to-r from-blue-50 to-blue-100 p-4 rounded-sm border border-blue-200">
+                    <div class="flex items-center">
+                        <div class="p-2 bg-blue-500 rounded-lg">
+                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                            </svg>
+                        </div>
+                        <div class="ml-4">
+                            <p class="text-sm font-medium text-blue-600">Start Date</p>
+                            <p class="text-base font-bold text-blue-900">{{ measurement_period.start_date|date:"d M, Y" }}</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-gradient-to-r from-green-50 to-green-100 p-4 rounded-sm border border-green-200">
+                    <div class="flex items-center">
+                        <div class="p-2 bg-green-500 rounded-lg">
+                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                            </svg>
+                        </div>
+                        <div class="ml-4">
+                            <p class="text-sm font-medium text-green-600">End Date</p>
+                            <p class="text-base font-bold text-green-900">{{ measurement_period.end_date|date:"d M, Y" }}</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-gradient-to-r from-purple-50 to-purple-100 p-4 rounded-sm border border-purple-200">
+                    <div class="flex items-center">
+                        <div class="p-2 bg-purple-500 rounded-lg">
+                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"></path>
+                            </svg>
+                        </div>
+                        <div class="ml-4">
+                            <p class="text-sm font-medium text-purple-600">Currency</p>
+                            <p class="text-base font-bold text-purple-900">{{ measurement_period.currency }}</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-gradient-to-r from-orange-50 to-orange-100 p-4 rounded-sm border border-orange-200">
+                    <div class="flex items-center">
+                        <div class="p-2 bg-orange-500 rounded-lg">
+                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                        </div>
+                        <div class="ml-4">
+                            <p class="text-sm font-medium text-orange-600">Period Type</p>
+                            <p class="text-base font-bold text-orange-900">{{ measurement_period.get_period_type_display }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabs Section -->
+        <div class="bg-white flex-1 rounded-sm shadow-sm border border-gray-200">
+
+            <!-- Main Content with Tabs -->
+            <div class="bg-white shadow-sm rounded-lg">
+                <!-- Tab Navigation -->
+            <!-- Tab Navigation -->
+            <div class="border-b border-gray-200">
+                <nav class="-mb-px flex space-x-8 px-6" aria-label="Tabs">
+                    <button onclick="showTab('overview')" id="tab-overview"
+                            class="tab-button border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm transition-colors">
+                        <div class="flex items-center">
+                            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                            </svg>
+                            Period Overview
+                        </div>
+                    </button>
+                    <button onclick="showTab('configuration')" id="tab-configuration"
+                            class="tab-button border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm transition-colors">
+                        <div class="flex items-center">
+                            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                            </svg>
+                            Configuration
+                        </div>
+                    </button>
+                    <button onclick="showTab('valuations')" id="tab-valuations"
+                            class="tab-button border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm transition-colors">
+                        <div class="flex items-center">
+                            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                            </svg>
+                            Valuation Runs
+                        </div>
+                    </button>
+                    <button onclick="showTab('comparisons')" id="tab-comparisons"
+                            class="tab-button border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm transition-colors">
+                        <div class="flex items-center">
+                            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
+                            </svg>
+                            Period Comparisons
+                        </div>
+                    </button>
+                    <button onclick="showTab('financial')" id="tab-financial"
+                            class="tab-button border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm transition-colors">
+                        <div class="flex items-center">
+                            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                            Financial
+                        </div>
+                    </button>
+                    <button onclick="showTab('lic-results')" id="tab-lic-results"
+                            class="tab-button border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm transition-colors">
+                        <div class="flex items-center">
+                            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                            </svg>
+                            LIC Results
+                        </div>
+                    </button>
+                    <button onclick="showTab('lrc-results')" id="tab-lrc-results"
+                            class="tab-button border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm transition-colors">
+                        <div class="flex items-center">
+                            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                            </svg>
+                            LRC Results
+                        </div>
+                    </button>
+                    <button onclick="showTab('income-statement')" id="tab-income-statement"
+                            class="tab-button border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm transition-colors">
+                        <div class="flex items-center">
+                            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
+                            </svg>
+                            Income Statement
+                        </div>
+                    </button>
+                </nav>
+            </div>
+
+            <!-- Tab Content -->
+            <div class="p-6">
+                <!-- Overview Tab -->
+                <div id="tab-content-overview" class="tab-content hidden">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <!-- Basic Information -->
+                        <div class="bg-white rounded-lg border border-gray-200 p-6">
+                            <h3 class="text-lg font-medium text-gray-900 mb-4">Basic Information</h3>
+                            <dl class="space-y-3">
+                                <div class="flex justify-between">
+                                    <dt class="text-sm font-medium text-gray-500">Period Code</dt>
+                                    <dd class="text-sm text-gray-900">{{ measurement_period.period_code }}</dd>
+                                </div>
+                                <div class="flex justify-between">
+                                    <dt class="text-sm font-medium text-gray-500">Period Name</dt>
+                                    <dd class="text-sm text-gray-900">{{ measurement_period.period_name }}</dd>
+                                </div>
+                                <div class="flex justify-between">
+                                    <dt class="text-sm font-medium text-gray-500">Status</dt>
+                                    <dd class="text-sm">
+                                        <span class="px-2 py-1 text-xs font-medium rounded-full
+                                            {% if measurement_period.status == 'ACTIVE' %}
+                                                bg-green-100 text-green-800
+                                            {% elif measurement_period.status == 'CLOSED' %}
+                                                bg-blue-100 text-blue-800
+                                            {% elif measurement_period.status == 'PENDING' %}
+                                                bg-yellow-100 text-yellow-800
+                                            {% else %}
+                                                bg-gray-100 text-gray-800
+                                            {% endif %}">
+                                            {{ measurement_period.get_status_display }}
+                                        </span>
+                                    </dd>
+                                </div>
+                                <div class="flex justify-between">
+                                    <dt class="text-sm font-medium text-gray-500">Period Type</dt>
+                                    <dd class="text-sm text-gray-900">{{ measurement_period.get_period_type_display }}</dd>
+                                </div>
+                                <div class="flex justify-between">
+                                    <dt class="text-sm font-medium text-gray-500">Currency</dt>
+                                    <dd class="text-sm text-gray-900">{{ measurement_period.currency }}</dd>
+                                </div>
+                                <div class="flex justify-between">
+                                    <dt class="text-sm font-medium text-gray-500">Description</dt>
+                                    <dd class="text-sm text-gray-900">{{ measurement_period.description|default:"-" }}</dd>
+                                </div>
+                            </dl>
+                        </div>
+
+                        <!-- Date Information -->
+                        <div class="bg-white rounded-lg border border-gray-200 p-6">
+                            <h3 class="text-lg font-medium text-gray-900 mb-4">Date Information</h3>
+                            <dl class="space-y-3">
+                                <div class="flex justify-between">
+                                    <dt class="text-sm font-medium text-gray-500">Start Date</dt>
+                                    <dd class="text-sm text-gray-900">{{ measurement_period.start_date|date:"d M, Y" }}</dd>
+                                </div>
+                                <div class="flex justify-between">
+                                    <dt class="text-sm font-medium text-gray-500">End Date</dt>
+                                    <dd class="text-sm text-gray-900">{{ measurement_period.end_date|date:"d M, Y" }}</dd>
+                                </div>
+                                <div class="flex justify-between">
+                                    <dt class="text-sm font-medium text-gray-500">Duration</dt>
+                                    <dd class="text-sm text-gray-900">{{ measurement_period.start_date|timesince:measurement_period.end_date }}</dd>
+                                </div>
+                                <div class="flex justify-between">
+                                    <dt class="text-sm font-medium text-gray-500">Financial Year</dt>
+                                    <dd class="text-sm text-gray-900">{{ measurement_period.financial_year|default:"-" }}</dd>
+                                </div>
+                                <div class="flex justify-between">
+                                    <dt class="text-sm font-medium text-gray-500">Financial Quarter</dt>
+                                    <dd class="text-sm text-gray-900">{{ measurement_period.financial_quarter|default:"-" }}</dd>
+                                </div>
+                                <div class="flex justify-between">
+                                    <dt class="text-sm font-medium text-gray-500">Created</dt>
+                                    <dd class="text-sm text-gray-900">{{ measurement_period.created_at|date:"d M, Y H:i" }}</dd>
+                                </div>
+                            </dl>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Configuration Tab -->
+                <div id="tab-content-configuration" class="tab-content hidden">
+                    <div class="bg-white rounded-lg border border-gray-200 p-6">
+                        <h3 class="text-lg font-medium text-gray-900 mb-4">Period Configuration</h3>
+                        {% if measurement_period.configuration_json %}
+                            <div class="space-y-4">
+                                <div class="bg-gray-50 rounded-lg p-4">
+                                    <h4 class="text-sm font-semibold text-gray-700 mb-3">Configuration Used for Calculation</h4>
+                                    <dl class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                        {% for key, value in measurement_period.configuration_json.items %}
+                                            <div class="flex justify-between border-b pb-2">
+                                                <dt class="text-sm font-medium text-gray-600">{{ key|title|replace:"_":" " }}</dt>
+                                                <dd class="text-sm text-gray-900">
+                                                    {% if value %}
+                                                        {{ value }}
+                                                    {% else %}
+                                                        <span class="text-gray-400">N/A</span>
+                                                    {% endif %}
+                                                </dd>
+                                            </div>
+                                        {% endfor %}
+                                    </dl>
+                                </div>
+                            </div>
+                        {% else %}
+                            <p class="text-gray-500 text-sm">No configuration data stored for this period. Configuration is stored when a valuation period calculation is run.</p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Valuation Runs Tab -->
+                <div id="tab-content-valuations" class="tab-content hidden">
+                    <div class="bg-white rounded-lg border border-gray-200 p-6">
+                        <h3 class="text-lg font-medium text-gray-900 mb-4">Valuation Runs</h3>
+                        <p class="text-gray-500 text-sm">Valuation runs associated with this measurement period will be displayed here.</p>
+                    </div>
+                </div>
+
+                <!-- Comparisons Tab -->
+                <div id="tab-content-comparisons" class="tab-content hidden">
+                    <div class="bg-white rounded-lg border border-gray-200 p-6">
+                        <h3 class="text-lg font-medium text-gray-900 mb-4">Period Comparisons</h3>
+                        <p class="text-gray-500 text-sm">Comparison data with other measurement periods will be displayed here.</p>
+                    </div>
+                </div>
+
+                <!-- Financial Tab -->
+                <div id="tab-content-financial" class="tab-content hidden">
+                    <div class="bg-white rounded-lg border border-gray-200 p-6">
+                        <h3 class="text-lg font-medium text-gray-900 mb-4">Financial Information</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            {% if latest_profit_loss %}
+                                <div class="bg-gray-50 rounded-lg p-4">
+                                    <h4 class="text-sm font-semibold text-gray-700 mb-3">Latest Profit & Loss</h4>
+                                    <dl class="space-y-2">
+                                        <div class="flex justify-between">
+                                            <dt class="text-sm text-gray-600">Statement Date</dt>
+                                            <dd class="text-sm text-gray-900">{{ latest_profit_loss.statement_date|date:"d M, Y" }}</dd>
+                                        </div>
+                                        <div class="flex justify-between">
+                                            <dt class="text-sm text-gray-600">Total Revenue</dt>
+                                            <dd class="text-sm text-gray-900">{{ latest_profit_loss.total_revenue|default:"N/A" }}</dd>
+                                        </div>
+                                    </dl>
+                                </div>
+                            {% endif %}
+                            {% if latest_balance_sheet %}
+                                <div class="bg-gray-50 rounded-lg p-4">
+                                    <h4 class="text-sm font-semibold text-gray-700 mb-3">Latest Balance Sheet</h4>
+                                    <dl class="space-y-2">
+                                        <div class="flex justify-between">
+                                            <dt class="text-sm text-gray-600">Statement Date</dt>
+                                            <dd class="text-sm text-gray-900">{{ latest_balance_sheet.statement_date|date:"d M, Y" }}</dd>
+                                        </div>
+                                        <div class="flex justify-between">
+                                            <dt class="text-sm text-gray-600">Total Assets</dt>
+                                            <dd class="text-sm text-gray-900">{{ latest_balance_sheet.total_assets|default:"N/A" }}</dd>
+                                        </div>
+                                    </dl>
+                                </div>
+                            {% endif %}
+                        </div>
+                        {% if not latest_profit_loss and not latest_balance_sheet %}
+                            <p class="text-gray-500 text-sm">No financial statements available for this period.</p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- LIC Results Tab -->
+                <div id="tab-content-lic-results" class="tab-content hidden">
+                    <div class="bg-white rounded-lg border border-gray-200 p-6">
+                        <h3 class="text-lg font-medium text-gray-900 mb-4">Liability for Incurred Claims (LIC) Results</h3>
+                        <p class="text-gray-500 text-sm">LIC calculation results for this measurement period will be displayed here.</p>
+                        {% if valuation_runs %}
+                            <div class="mt-4 space-y-4">
+                                {% for run in valuation_runs %}
+                                    {% if run.total_lic %}
+                                        <div class="bg-gray-50 rounded-lg p-4">
+                                            <div class="flex justify-between items-center">
+                                                <div>
+                                                    <h4 class="text-sm font-semibold text-gray-700">{{ run.run_name }}</h4>
+                                                    <p class="text-xs text-gray-500">{{ run.valuation_date|date:"d M, Y" }}</p>
+                                                </div>
+                                                <div class="text-right">
+                                                    <p class="text-sm font-medium text-gray-900">Total LIC: {{ run.total_lic|default:"N/A" }}</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    {% endif %}
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- LRC Results Tab -->
+                <div id="tab-content-lrc-results" class="tab-content hidden">
+                    <div class="bg-white rounded-lg border border-gray-200 p-6">
+                        <h3 class="text-lg font-medium text-gray-900 mb-4">Liability for Remaining Coverage (LRC) Results</h3>
+                        <p class="text-gray-500 text-sm">LRC calculation results for this measurement period will be displayed here.</p>
+                        {% if valuation_runs %}
+                            <div class="mt-4 space-y-4">
+                                {% for run in valuation_runs %}
+                                    {% if run.total_lrc %}
+                                        <div class="bg-gray-50 rounded-lg p-4">
+                                            <div class="flex justify-between items-center">
+                                                <div>
+                                                    <h4 class="text-sm font-semibold text-gray-700">{{ run.run_name }}</h4>
+                                                    <p class="text-xs text-gray-500">{{ run.valuation_date|date:"d M, Y" }}</p>
+                                                </div>
+                                                <div class="text-right">
+                                                    <p class="text-sm font-medium text-gray-900">Total LRC: {{ run.total_lrc|default:"N/A" }}</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    {% endif %}
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Income Statement Tab -->
+                <div id="tab-content-income-statement" class="tab-content hidden">
+                    <div class="bg-white rounded-lg border border-gray-200 p-6">
+                        <h3 class="text-lg font-medium text-gray-900 mb-4">Income Statement</h3>
+                        {% if latest_profit_loss %}
+                            <div class="bg-gray-50 rounded-lg p-4">
+                                <h4 class="text-sm font-semibold text-gray-700 mb-4">Income Statement Details</h4>
+                                <dl class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <div class="flex justify-between">
+                                        <dt class="text-sm text-gray-600">Statement Date</dt>
+                                        <dd class="text-sm text-gray-900">{{ latest_profit_loss.statement_date|date:"d M, Y" }}</dd>
+                                    </div>
+                                    <div class="flex justify-between">
+                                        <dt class="text-sm text-gray-600">Total Revenue</dt>
+                                        <dd class="text-sm text-gray-900">{{ latest_profit_loss.total_revenue|default:"N/A" }}</dd>
+                                    </div>
+                                    <div class="flex justify-between">
+                                        <dt class="text-sm text-gray-600">Total Expenses</dt>
+                                        <dd class="text-sm text-gray-900">{{ latest_profit_loss.total_expenses|default:"N/A" }}</dd>
+                                    </div>
+                                    <div class="flex justify-between">
+                                        <dt class="text-sm text-gray-600">Net Income</dt>
+                                        <dd class="text-sm text-gray-900">{{ latest_profit_loss.net_income|default:"N/A" }}</dd>
+                                    </div>
+                                </dl>
+                            </div>
+                        {% else %}
+                            <p class="text-gray-500 text-sm">No income statement data available for this period.</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    </div>
+    <script>
+        function showTab(tabName) {
+            // Hide all tab contents
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.add('hidden');
+            });
+
+            // Show selected tab content
+            document.getElementById('tab-content-' + tabName).classList.remove('hidden');
+
+            // Update active tab styling
+            document.querySelectorAll('.tab-button').forEach(button => {
+                button.classList.remove('border-indigo-500', 'text-indigo-600');
+                button.classList.add('border-transparent', 'text-gray-500');
+            });
+
+            // Add active styling to clicked tab
+            document.getElementById('tab-' + tabName).classList.add('border-indigo-500', 'text-indigo-600');
+            document.getElementById('tab-' + tabName).classList.remove('border-transparent', 'text-gray-500');
+        }
+
+        // Show overview tab by default
+        document.addEventListener('DOMContentLoaded', function() {
+            showTab('overview');
+        });
+    </script>
+{% endblock %}

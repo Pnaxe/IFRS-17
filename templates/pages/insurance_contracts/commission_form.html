@@ -1,0 +1,173 @@
+{% load form_extras %}
+
+<form hx-post="{% if commission %}{% url 'data_management:commission_update' commission.id %}{% else %}{% url 'data_management:commission_create' %}{% endif %}"
+      hx-target="#commission-form-container"
+      hx-swap="outerHTML"
+      hx-indicator="#loading-spinner">
+    
+    {% csrf_token %}
+    
+    <!-- Display form errors -->
+    {% if form.non_field_errors %}
+        <div class="alert alert-danger" role="alert">
+            {{ form.non_field_errors }}
+        </div>
+    {% endif %}
+
+    <div class="row">
+        <!-- Contract Selection -->
+        <div class="col-md-6 mb-3">
+            {% include "components/form/field.html" with field=form.contract %}
+        </div>
+
+        <!-- Commission Type -->
+        <div class="col-md-6 mb-3">
+            {% include "components/form/field.html" with field=form.commission_type %}
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Base Amount -->
+        <div class="col-md-4 mb-3">
+            {% include "components/form/field.html" with field=form.base_amount %}
+        </div>
+
+        <!-- Commission Rate -->
+        <div class="col-md-4 mb-3">
+            {% include "components/form/field.html" with field=form.commission_rate %}
+        </div>
+
+        <!-- Commission Amount -->
+        <div class="col-md-4 mb-3">
+            {% include "components/form/field.html" with field=form.commission_amount %}
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Paid Amount -->
+        <div class="col-md-6 mb-3">
+            {% include "components/form/field.html" with field=form.paid_amount %}
+        </div>
+
+        <!-- Payment Status -->
+        <div class="col-md-6 mb-3">
+            {% include "components/form/field.html" with field=form.payment_status %}
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Due Date -->
+        <div class="col-md-6 mb-3">
+            {% include "components/form/field.html" with field=form.due_date %}
+        </div>
+
+        <!-- Payment Date -->
+        <div class="col-md-6 mb-3">
+            {% include "components/form/field.html" with field=form.payment_date %}
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Payee Name -->
+        <div class="col-md-6 mb-3">
+            {% include "components/form/field.html" with field=form.payee_name %}
+        </div>
+
+        <!-- Payee Code -->
+        <div class="col-md-6 mb-3">
+            {% include "components/form/field.html" with field=form.payee_code %}
+        </div>
+    </div>
+
+    <!-- Reference Number -->
+    <div class="mb-3">
+        {% include "components/form/field.html" with field=form.reference_number %}
+    </div>
+
+    <!-- Notes -->
+    <div class="mb-3">
+        {% include "components/form/field.html" with field=form.notes %}
+    </div>
+
+    <!-- Form Actions -->
+    <div class="d-flex justify-content-end gap-2">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+            Cancel
+        </button>
+        <button type="submit" class="btn btn-primary">
+            {% if commission %}Update Commission{% else %}Create Commission{% endif %}
+        </button>
+    </div>
+
+    <!-- Loading Spinner -->
+    <div id="loading-spinner" class="htmx-indicator">
+        <div class="d-flex justify-content-center">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+        </div>
+    </div>
+</form>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Auto-calculate commission amount when base amount or rate changes
+    const baseAmountField = document.getElementById('id_base_amount');
+    const commissionRateField = document.getElementById('id_commission_rate');
+    const commissionAmountField = document.getElementById('id_commission_amount');
+
+    function calculateCommissionAmount() {
+        if (baseAmountField && commissionRateField && commissionAmountField) {
+            const baseAmount = parseFloat(baseAmountField.value) || 0;
+            const commissionRate = parseFloat(commissionRateField.value) || 0;
+            const calculatedAmount = (baseAmount * commissionRate / 100).toFixed(2);
+            
+            if (baseAmount > 0 && commissionRate > 0) {
+                commissionAmountField.value = calculatedAmount;
+            }
+        }
+    }
+
+    if (baseAmountField) {
+        baseAmountField.addEventListener('input', calculateCommissionAmount);
+    }
+    
+    if (commissionRateField) {
+        commissionRateField.addEventListener('input', calculateCommissionAmount);
+    }
+
+    // Update payment status based on paid amount
+    const paidAmountField = document.getElementById('id_paid_amount');
+    const paymentStatusField = document.getElementById('id_payment_status');
+
+    function updatePaymentStatus() {
+        if (paidAmountField && paymentStatusField && commissionAmountField) {
+            const paidAmount = parseFloat(paidAmountField.value) || 0;
+            const commissionAmount = parseFloat(commissionAmountField.value) || 0;
+            
+            if (paidAmount === 0) {
+                paymentStatusField.value = 'pending';
+            } else if (paidAmount >= commissionAmount) {
+                paymentStatusField.value = 'paid';
+            } else if (paidAmount > 0 && paidAmount < commissionAmount) {
+                paymentStatusField.value = 'partially_paid';
+            }
+        }
+    }
+
+    if (paidAmountField) {
+        paidAmountField.addEventListener('input', updatePaymentStatus);
+    }
+
+    // Set payment date when payment status is set to paid
+    if (paymentStatusField) {
+        paymentStatusField.addEventListener('change', function() {
+            const paymentDateField = document.getElementById('id_payment_date');
+            if (paymentDateField && this.value === 'paid' && !paymentDateField.value) {
+                const today = new Date().toISOString().split('T')[0];
+                paymentDateField.value = today;
+            }
+        });
+    }
+});
+</script>

@@ -1,0 +1,43 @@
+<form hx-post="{% if object %}{% url 'enterprise_valuations:credit-spread-update' pk=object.pk %}{% else %}{% url 'enterprise_valuations:credit-spread-create' %}{% endif %}"
+      hx-target="#credit-spread-modal-content"
+      hx-swap="innerHTML"
+      class="space-y-6">
+    {% csrf_token %}
+    
+    <!-- Form Errors -->
+    {% include "components/form-errors.html" with form=form %}
+    
+    <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
+        <!-- Code -->
+        {% include "components/field.html" with field=form.code label="Code" required=True help_text="Unique identifier for the credit spread" %}
+        
+        <!-- Name -->
+        {% include "components/field.html" with field=form.name label="Name" required=True help_text="Display name for the credit spread" %}
+        
+        <!-- Description -->
+        <div class="sm:col-span-2">
+            {% include "components/field.html" with field=form.description label="Description" help_text="Optional description of the credit spread" %}
+        </div>
+        
+        <!-- Spread Date -->
+        {% include "components/field.html" with field=form.spread_date label="Spread Date" required=True help_text="Date for which the credit spread is valid" %}
+        
+        <!-- Currency -->
+        {% include "components/field.html" with field=form.currency label="Currency" required=True help_text="Currency in which the spread is denominated" %}
+        
+        <!-- Credit Rating -->
+        {% include "components/field.html" with field=form.credit_rating label="Credit Rating" required=True help_text="Credit rating for the spread" %}
+        
+        <!-- Sector -->
+        {% include "components/field.html" with field=form.sector label="Sector" help_text="Industry sector for the credit spread" %}
+        
+        <!-- Issuer -->
+        {% include "components/field.html" with field=form.issuer label="Issuer" help_text="Issuer of the credit instrument" %}
+    </div>
+    
+    <!-- Submit Button -->
+    {% include "components/submit-btn.html" with text="Save Credit Spread" %}
+    
+    <!-- Loading Spinner -->
+    {% include "components/overlay-loading-spinner.html" %}
+</form>

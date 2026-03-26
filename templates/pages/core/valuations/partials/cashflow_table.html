@@ -1,0 +1,78 @@
+{% if show_contract_select %}
+    <div class="p-6">
+        <h3 class="text-lg font-medium text-gray-900 mb-4">Generate Cashflows</h3>
+        <form hx-post="{% url 'enterprise_valuations:generate_cashflows' %}" hx-target="#cashflow-list">
+            <div class="space-y-4">
+                <div>
+                    <label for="contract_id" class="block text-sm font-medium text-gray-700">Select Contract</label>
+                    <select id="contract_id" name="contract_id" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
+                        <option value="">-- Select Contract --</option>
+                        {% for contract in contracts %}
+                            <option value="{{ contract.id }}">{{ contract.contract_number }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="flex items-center">
+                    <input type="checkbox" id="generate_all" name="generate_all" class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded">
+                    <label for="generate_all" class="ml-2 block text-sm text-gray-900">Generate for all contracts</label>
+                </div>
+                <div class="flex justify-end">
+                    <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2 px-4 rounded-md shadow-sm">
+                        Generate
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+{% else %}
+    <div class="p-6">
+        {% if all_contracts %}
+            <div class="mb-4">
+                <h3 class="text-lg font-medium text-gray-900">Generation Complete</h3>
+                <p class="mt-1 text-sm text-gray-500">Generated cashflows for {{ contract_count }} contracts ({{ cashflow_count }} cashflows)</p>
+            </div>
+        {% else %}
+            <div class="mb-4">
+                <h3 class="text-lg font-medium text-gray-900">Contract: {{ contract.contract_number }}</h3>
+                <p class="mt-1 text-sm text-gray-500">Generated {{ cashflows|length }} cashflows</p>
+            </div>
+        {% endif %}
+
+        {% if cashflows %}
+            <table class="min-w-full divide-y divide-gray-200">
+                <thead class="bg-gray-50">
+                <tr>
+                    {% if all_contracts %}
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Contract</th>
+                    {% endif %}
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Type</th>
+                    <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Amount</th>
+                    <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Present Value</th>
+                </tr>
+                </thead>
+                <tbody class="bg-white divide-y divide-gray-200">
+                {% for cashflow in cashflows %}
+                    <tr>
+                        {% if all_contracts %}
+                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{{ cashflow.contract.contract_number }}</td>
+                        {% endif %}
+                        <td class="px-6 py-4 text-sm text-gray-500">{{ cashflow.cashflow_date }}</td>
+                        <td>
+                            <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full {% if cashflow.cashflow_type == 'PREMIUM' %}bg-green-100 text-green-800{% elif cashflow.cashflow_type == 'CLAIM' %}bg-red-100 text-red-800{% elif cashflow.cashflow_type == 'EXPENSE' %}bg-yellow-100 text-yellow-800{% endif %}">
+                                {{ cashflow.get_cashflow_type_display }}
+                            </span>
+                        </td>
+                        <td class="px-6 py-4 text-right text-sm text-gray-500">{{ cashflow.amount|floatformat:2 }}</td>
+                        <td class="px-6 py-4 text-right text-sm text-gray-500">{{ cashflow.present_value|floatformat:2 }}</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <div class="text-center py-8">
+                <p class="text-gray-500">No cashflows were generated.</p>
+            </div>
+        {% endif %}
+    </div>
+{% endif %}

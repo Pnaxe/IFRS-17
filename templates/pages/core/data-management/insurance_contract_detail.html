@@ -1,0 +1,1162 @@
+{% extends "layouts/core_layout.html" %}
+
+{% block title %}{{ contract.contract_number }} - Insurance Contract Details{% endblock %}
+
+{% block sidebar %}
+    {% include "sidebars/datamanagement.html" %}
+{% endblock %}
+
+{% block content %}
+    <div class="flex-1 flex flex-col p-2 max-w-full max-h-full overflow-x-auto">
+        <!-- Header Section -->
+        <div class="bg-white rounded-sm shadow-sm border border-gray-200 p-4 mb-6">
+            <div class="flex justify-between items-start">
+                <div class="flex-1">
+                    <div class="flex items-center gap-4 mb-2">
+                        <div>
+                            <h1 class="text-base font-bold text-gray-900">{{ contract.contract_number }}</h1>
+                            <p class="text-gray-600 text-sm">{{ contract.cohort_group.name | default:"No cohort group assigned" }}</p>
+                        </div>
+                        <span class="px-3 py-1 text-xs font-medium rounded-full
+                            {% if contract.contract_status == 'ACTIVE' %}
+                                bg-green-100 text-green-800 border border-green-200
+                            {% elif contract.contract_status == 'LAPSED' %}
+                                bg-red-100 text-red-800 border border-red-200
+                            {% elif contract.contract_status == 'SURRENDERED' %}
+                                bg-yellow-100 text-yellow-800 border border-yellow-200
+                            {% elif contract.contract_status == 'MATURED' %}
+                                bg-blue-100 text-blue-800 border border-blue-200
+                            {% elif contract.contract_status == 'DEATH_CLAIM' %}
+                                bg-gray-100 text-gray-800 border border-gray-200
+                            {% else %}
+                                bg-gray-100 text-gray-800 border border-gray-200
+                            {% endif %}">
+                            {{ contract.get_contract_status_display|default:"Unknown" }}
+                        </span>
+                    </div>
+                </div>
+                <!-- Action Buttons -->
+                <div class="flex items-center gap-3 ml-4">
+                    <a href="{% url 'data_management:insurance-contracts' %}"
+                       class="inline-flex items-center px-4 py-2 border border-gray-300 rounded-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors">
+                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                  d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+                        </svg>
+                        Back to List
+                    </a>
+
+                    <button hx-get="{% url 'data_management:insurance_contracts_update' pk=contract.pk %}"
+                            hx-target="#insurance-contract-modal-content"
+                            hx-swap="innerHTML"
+                            hx-indicator="#form-indicator"
+                            class="inline-flex items-center px-4 py-2 border border-transparent rounded-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors"
+                            onclick="modal.show()">
+                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                  d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                        </svg>
+                        Edit Contract
+                    </button>
+                </div>
+            </div>
+            <!-- Key Metrics Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 mt-6">
+                <div class="bg-gradient-to-r from-blue-50 to-blue-100 p-4 rounded-sm border border-blue-200">
+                    <div class="flex items-center">
+                        <div class="p-2 bg-blue-500 rounded-lg">
+                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"></path>
+                            </svg>
+                        </div>
+                        <div class="ml-4">
+                            <p class="text-sm font-medium text-blue-600">Sum Assured</p>
+                            <p class="text-base font-bold text-blue-900">{{ contract.contract_currency.code|default:"" }} {{ contract.sum_assured|default:"0"|floatformat:"2g" }}</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-gradient-to-r from-green-50 to-green-100 p-4 rounded-sm border border-green-200">
+                    <div class="flex items-center">
+                        <div class="p-2 bg-green-500 rounded-lg">
+                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
+                            </svg>
+                        </div>
+                        <div class="ml-4">
+                            <p class="text-sm font-medium text-green-600">Annual Premium</p>
+                            <p class="text-base font-bold text-green-900">{{ contract.contract_currency.code|default:"" }} {{ contract.annual_premium|default:"0"|floatformat:"2g" }}</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-gradient-to-r from-purple-50 to-purple-100 p-4 rounded-sm border border-purple-200">
+                    <div class="flex items-center">
+                        <div class="p-2 bg-purple-500 rounded-lg">
+                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                            </svg>
+                        </div>
+                        <div class="ml-4">
+                            <p class="text-sm font-medium text-purple-600">Premium Frequency</p>
+                            <p class="text-base font-bold text-purple-900">{{ contract.get_premium_frequency_display|default:"N/A" }}</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-gradient-to-r from-orange-50 to-orange-100 p-4 rounded-sm border border-orange-200">
+                    <div class="flex items-center">
+                        <div class="p-2 bg-orange-500 rounded-lg">
+                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                            </svg>
+                        </div>
+                        <div class="ml-4">
+                            <p class="text-sm font-medium text-orange-600">Policy Term</p>
+                            <p class="text-base font-bold text-orange-900">{{ contract.policy_term|default:"0"|floatformat:"0g" }}
+                                years</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabs Section -->
+        <div class="bg-white flex-1 rounded-sm shadow-sm border border-gray-200">
+            <!-- Tab Navigation -->
+            <div class="border-b border-gray-200">
+                <nav class="-mb-px flex space-x-8 px-6" aria-label="Tabs">
+                    <button onclick="showTab('overview')" id="tab-overview"
+                            class="tab-button border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm transition-colors">
+                        <div class="flex items-center">
+                            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                            </svg>
+                            Contract Overview
+                        </div>
+                    </button>
+                    <button onclick="showTab('insured')" id="tab-insured"
+                            class="tab-button border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm transition-colors">
+                        <div class="flex items-center">
+                            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+                            </svg>
+                            Insured Details
+                        </div>
+                    </button>
+                    <button onclick="showTab('ifrs17')" id="tab-ifrs17"
+                            class="tab-button border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm transition-colors">
+                        <div class="flex items-center">
+                            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                            </svg>
+                            IFRS 17 Details
+                        </div>
+                    </button>
+                    <button onclick="showTab('components')" id="tab-components"
+                            class="tab-button border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm transition-colors">
+                        <div class="flex items-center">
+                            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
+                            </svg>
+                            Components
+                        </div>
+                    </button>
+                    <button onclick="showTab('claims')" id="tab-claims"
+                            class="tab-button border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm transition-colors">
+                        <div class="flex items-center">
+                            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M12 9v3m0 0v3m0-3h3m-3 0H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                            <span>Claims</span>
+                            {% if contract.claims.count > 0 %}
+                                <span class="ml-2 px-2 py-1 text-xs font-medium bg-red-100 text-red-800 rounded-full">
+                                    {{ contract.claims.count }}
+                                </span>
+                            {% endif %}
+                        </div>
+                    </button>
+                    <button onclick="showTab('premiums')" id="tab-premiums"
+                            class="tab-button border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm transition-colors">
+                        <div class="flex items-center">
+                            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                            </svg>
+                            <span>Premiums</span>
+                            {% if contract.premium_payments.count > 0 %}
+                                <span class="ml-2 px-2 py-1 text-xs font-medium bg-green-100 text-green-800 rounded-full">
+                                    {{ contract.premium_payments.count }}
+                                </span>
+                            {% endif %}
+                        </div>
+                    </button>
+                    <button onclick="showTab('audit')" id="tab-audit"
+                            class="tab-button border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm transition-colors">
+                        <div class="flex items-center">
+                            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                            Audit Trail
+                        </div>
+                    </button>
+                </nav>
+            </div>
+
+            <!-- Tab Content -->
+            <div class="p-0">
+                <!-- Contract Overview Tab -->
+                <div id="content-overview" class="tab-content p-6">
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                        <!-- Contract Information -->
+                        <div class="space-y-6">
+                            <div>
+                                <h3 class="text-lg font-semibold text-gray-900 mb-4 flex items-center">
+                                    <svg class="w-5 h-5 mr-2 text-indigo-600" fill="none" stroke="currentColor"
+                                         viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                              d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                                    </svg>
+                                    Contract Information
+                                </h3>
+                                <div class="bg-gray-50 rounded-lg p-4 space-y-4">
+                                    <div class="grid grid-cols-2 gap-4">
+                                        <div>
+                                            <dt class="text-sm font-medium text-gray-500">Contract Number</dt>
+                                            <dd class="mt-1 text-sm text-gray-900 font-semibold">{{ contract.contract_number }}</dd>
+                                        </div>
+                                        <div>
+                                            <dt class="text-sm font-medium text-gray-500">Cohort Group</dt>
+                                            <dd class="mt-1 text-sm text-gray-900">
+                                                {% if contract.cohort_group %}
+                                                    <a href="{% url 'data_management:cohort_groups_detail' contract.cohort_group.id %}"
+                                                       class="text-indigo-600 hover:text-indigo-700 font-medium">
+                                                        {{ contract.cohort_group.name }}
+                                                    </a>
+                                                    <div class="text-xs text-gray-500">{{ contract.cohort_group.code }}</div>
+                                                {% else %}
+                                                    <span class="text-gray-400">N/A</span>
+                                                {% endif %}
+                                            </dd>
+                                        </div>
+                                        <div>
+                                            <dt class="text-sm font-medium text-gray-500">Inception Date</dt>
+                                            <dd class="mt-1 text-sm text-gray-900">{{ contract.inception_date|date:"M d, Y"|default:"N/A" }}</dd>
+                                        </div>
+                                        <div>
+                                            <dt class="text-sm font-medium text-gray-500">Issue Date</dt>
+                                            <dd class="mt-1 text-sm text-gray-900">{{ contract.issue_date|date:"M d, Y"|default:"N/A" }}</dd>
+                                        </div>
+                                        <div>
+                                            <dt class="text-sm font-medium text-gray-500">Maturity Date</dt>
+                                            <dd class="mt-1 text-sm text-gray-900">{{ contract.maturity_date|date:"M d, Y"|default:"N/A" }}</dd>
+                                        </div>
+                                        <div>
+                                            <dt class="text-sm font-medium text-gray-500">Contract Currency</dt>
+                                            <dd class="mt-1 text-sm text-gray-900">{{ contract.contract_currency.name|default:"N/A" }}
+                                                ({{ contract.contract_currency.code|default:"" }})
+                                            </dd>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Premium Information -->
+                            <div>
+                                <h3 class="text-lg font-semibold text-gray-900 mb-4 flex items-center">
+                                    <svg class="w-5 h-5 mr-2 text-green-600" fill="none" stroke="currentColor"
+                                         viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                              d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"></path>
+                                    </svg>
+                                    Premium Details
+                                </h3>
+                                <div class="bg-gray-50 rounded-lg p-4 space-y-4">
+                                    <div class="grid grid-cols-2 gap-4">
+                                        <div>
+                                            <dt class="text-sm font-medium text-gray-500">Modal Premium</dt>
+                                            <dd class="mt-1 text-sm text-gray-900 font-semibold">{{ contract.contract_currency.code|default:"" }} {{ contract.modal_premium|default:"0"|floatformat:2 }}</dd>
+                                        </div>
+                                        <div>
+                                            <dt class="text-sm font-medium text-gray-500">Single Premium</dt>
+                                            <dd class="mt-1 text-sm text-gray-900 font-semibold">{{ contract.contract_currency.code|default:"" }} {{ contract.single_premium|default:"0"|floatformat:2 }}</dd>
+                                        </div>
+                                        <div>
+                                            <dt class="text-sm font-medium text-gray-500">First Premium Due</dt>
+                                            <dd class="mt-1 text-sm text-gray-900">{{ contract.first_premium_due_date|date:"M d, Y"|default:"N/A" }}</dd>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Additional Information -->
+                        <div class="space-y-6">
+                            <!-- Policy Information -->
+                            <div>
+                                <h3 class="text-lg font-semibold text-gray-900 mb-4 flex items-center">
+                                    <svg class="w-5 h-5 mr-2 text-purple-600" fill="none" stroke="currentColor"
+                                         viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                              d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
+                                    </svg>
+                                    Policy Information
+                                </h3>
+                                <div class="bg-gray-50 rounded-lg p-4 space-y-4">
+                                    <div class="grid grid-cols-1 gap-4">
+                                        <div>
+                                            <dt class="text-sm font-medium text-gray-500">Policy Jurisdiction</dt>
+                                            <dd class="mt-1 text-sm text-gray-900">{{ contract.policy_jurisdiction.name|default:"N/A" }}</dd>
+                                        </div>
+                                        <div>
+                                            <dt class="text-sm font-medium text-gray-500">Last Valuation Date</dt>
+                                            <dd class="mt-1 text-sm text-gray-900">{{ contract.last_valuation_date|date:"M d, Y"|default:"N/A" }}</dd>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Status Information -->
+                            <div>
+                                <h3 class="text-lg font-semibold text-gray-900 mb-4 flex items-center">
+                                    <svg class="w-5 h-5 mr-2 text-orange-600" fill="none" stroke="currentColor"
+                                         viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                              d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                                    </svg>
+                                    Contract Status
+                                </h3>
+                                <div class="bg-gray-50 rounded-lg p-4">
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-sm font-medium text-gray-500">Current Status</span>
+                                        <span class="px-3 py-1 text-sm font-medium rounded-full
+                                            {% if contract.contract_status == 'ACTIVE' %}
+                                                bg-green-100 text-green-800 border border-green-200
+                                            {% elif contract.contract_status == 'LAPSED' %}
+                                                bg-red-100 text-red-800 border border-red-200
+                                            {% elif contract.contract_status == 'SURRENDERED' %}
+                                                bg-yellow-100 text-yellow-800 border border-yellow-200
+                                            {% elif contract.contract_status == 'MATURED' %}
+                                                bg-blue-100 text-blue-800 border border-blue-200
+                                            {% elif contract.contract_status == 'DEATH_CLAIM' %}
+                                                bg-gray-100 text-gray-800 border border-gray-200
+                                            {% else %}
+                                                bg-gray-100 text-gray-800 border border-gray-200
+                                            {% endif %}">
+                                            {{ contract.get_contract_status_display|default:"Unknown" }}
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Insured Details Tab -->
+                <div id="content-insured" class="tab-content hidden p-6">
+                    <div class="max-w-4xl">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-6 flex items-center">
+                            <svg class="w-5 h-5 mr-2 text-indigo-600" fill="none" stroke="currentColor"
+                                 viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+                            </svg>
+                            Insured Person Information
+                        </h3>
+                        <div class="bg-gray-50 rounded-lg p-6">
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                                <div class="bg-white p-4 rounded-lg shadow-sm">
+                                    <dt class="text-sm font-medium text-gray-500 mb-2">Date of Birth</dt>
+                                    <dd class="text-lg font-semibold text-gray-900">{{ contract.date_of_birth|date:"M d, Y"|default:"N/A" }}</dd>
+                                </div>
+                                <div class="bg-white p-4 rounded-lg shadow-sm">
+                                    <dt class="text-sm font-medium text-gray-500 mb-2">Current Age</dt>
+                                    <dd class="text-lg font-semibold text-gray-900">{{ contract.current_age|default:"N/A" }}
+                                        years
+                                    </dd>
+                                </div>
+                                <div class="bg-white p-4 rounded-lg shadow-sm">
+                                    <dt class="text-sm font-medium text-gray-500 mb-2">Age at Entry</dt>
+                                    <dd class="text-lg font-semibold text-gray-900">{{ contract.insured_age_at_entry|default:"N/A" }}
+                                        years
+                                    </dd>
+                                </div>
+                                <div class="bg-white p-4 rounded-lg shadow-sm">
+                                    <dt class="text-sm font-medium text-gray-500 mb-2">Gender</dt>
+                                    <dd class="text-lg font-semibold text-gray-900">{{ contract.get_insured_gender_display|default:"N/A" }}</dd>
+                                </div>
+                                <div class="bg-white p-4 rounded-lg shadow-sm">
+                                    <dt class="text-sm font-medium text-gray-500 mb-2">Smoking Status</dt>
+                                    <dd class="text-lg font-semibold text-gray-900">
+                                        <span class="px-2 py-1 text-sm rounded-full
+                                            {% if contract.insured_smoking_status == 'NON_SMOKER' %}
+                                                bg-green-100 text-green-800
+                                            {% elif contract.insured_smoking_status == 'SMOKER' %}
+                                                bg-red-100 text-red-800
+                                            {% else %}
+                                                bg-gray-100 text-gray-800
+                                            {% endif %}">
+                                            {{ contract.get_insured_smoking_status_display|default:"N/A" }}
+                                        </span>
+                                    </dd>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- IFRS 17 Details Tab -->
+                <div id="content-ifrs17" class="tab-content hidden p-6">
+                    <div class="space-y-6">
+                        <!-- Measurement Model -->
+                        <div>
+                            <h3 class="text-lg font-semibold text-gray-900 mb-4 flex items-center">
+                                <svg class="w-5 h-5 mr-2 text-indigo-600" fill="none" stroke="currentColor"
+                                     viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                          d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                                </svg>
+                                IFRS 17 Measurement Model
+                            </h3>
+                            <div class="bg-gray-50 rounded-lg p-6">
+                                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                                    <div class="bg-white p-4 rounded-lg shadow-sm">
+                                        <dt class="text-sm font-medium text-gray-500 mb-2">Measurement Model</dt>
+                                        <dd class="text-sm text-gray-900">
+                                            <span class="px-3 py-1 text-sm font-semibold rounded-full
+                                                {% if measurement_model_info.is_general_model %}
+                                                    bg-blue-100 text-blue-800 border border-blue-200
+                                                {% elif measurement_model_info.is_paa %}
+                                                    bg-green-100 text-green-800 border border-green-200
+                                                {% elif measurement_model_info.is_vfa %}
+                                                    bg-purple-100 text-purple-800 border border-purple-200
+                                                {% else %}
+                                                    bg-gray-100 text-gray-800 border border-gray-200
+                                                {% endif %}">
+                                                {% if measurement_model_info.model == 'GENERAL' %}
+                                                    General Model (GMM)
+                                                {% elif measurement_model_info.model == 'PAA' %}
+                                                    Premium Allocation Approach
+                                                {% elif measurement_model_info.model == 'VFA' %}
+                                                    Variable Fee Approach
+                                                {% else %}
+                                                    {{ measurement_model_info.model|default:"Not Set" }}
+                                                {% endif %}
+                                            </span>
+                                        </dd>
+                                    </div>
+                                    <div class="bg-white p-4 rounded-lg shadow-sm">
+                                        <dt class="text-sm font-medium text-gray-500 mb-2">Profitability Group</dt>
+                                        <dd class="text-lg font-semibold text-gray-900">{{ grouping_info.profitability_group|default:"N/A" }}</dd>
+                                    </div>
+                                    <div class="bg-white p-4 rounded-lg shadow-sm">
+                                        <dt class="text-sm font-medium text-gray-500 mb-2">Annual Cohort</dt>
+                                        <dd class="text-lg font-semibold text-gray-900">{{ grouping_info.annual_cohort|default:"N/A" }}</dd>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Components Tab -->
+                <div id="content-components" class="tab-content hidden p-6">
+                    <div class="space-y-8">
+                        <!-- Contract Boundaries -->
+                        {% if contract_boundary %}
+                            <div>
+                                <h3 class="text-lg font-semibold text-gray-900 mb-4 flex items-center">
+                                    <svg class="w-5 h-5 mr-2 text-blue-600" fill="none" stroke="currentColor"
+                                         viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                              d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
+                                    </svg>
+                                    Contract Boundary
+                                </h3>
+                                <div class="bg-white border border-gray-200 rounded-lg p-6">
+                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                        <div>
+                                            <h4 class="text-sm font-medium text-gray-500 mb-2">Boundary Period</h4>
+                                            <div class="space-y-2">
+                                                <div class="flex justify-between">
+                                                    <span class="text-sm text-gray-600">Start Date:</span>
+                                                    <span class="text-sm font-medium text-gray-900">{{ contract_boundary.boundary_start_date|date:"M d, Y" }}</span>
+                                                </div>
+                                                <div class="flex justify-between">
+                                                    <span class="text-sm text-gray-600">End Date:</span>
+                                                    <span class="text-sm font-medium text-gray-900">{{ contract_boundary.boundary_end_date|date:"M d, Y" }}</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        
+                                        <div>
+                                            <h4 class="text-sm font-medium text-gray-500 mb-2">Substantive Rights</h4>
+                                            <div class="space-y-2">
+                                                <div class="flex justify-between">
+                                                    <span class="text-sm text-gray-600">Has Substantive Rights:</span>
+                                                    <span class="text-sm font-medium">
+                                                        {% if contract_boundary.has_substantive_rights %}
+                                                            <span class="px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800">Yes</span>
+                                                        {% else %}
+                                                            <span class="px-2 py-1 text-xs font-semibold rounded-full bg-gray-100 text-gray-800">No</span>
+                                                        {% endif %}
+                                                    </span>
+                                                </div>
+                                                <div class="flex justify-between">
+                                                    <span class="text-sm text-gray-600">Reassessment Frequency:</span>
+                                                    <span class="text-sm font-medium text-gray-900">{{ contract_boundary.get_reassessment_frequency_display }}</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        
+                                        <div>
+                                            <h4 class="text-sm font-medium text-gray-500 mb-2">Cash Flow Inclusion</h4>
+                                            <div class="space-y-2">
+                                                <div class="flex justify-between">
+                                                    <span class="text-sm text-gray-600">Premiums After Boundary:</span>
+                                                    <span class="text-sm font-medium">
+                                                        {% if contract_boundary.includes_premiums_after_boundary %}
+                                                            <span class="px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800">Included</span>
+                                                        {% else %}
+                                                            <span class="px-2 py-1 text-xs font-semibold rounded-full bg-red-100 text-red-800">Excluded</span>
+                                                        {% endif %}
+                                                    </span>
+                                                </div>
+                                                <div class="flex justify-between">
+                                                    <span class="text-sm text-gray-600">Claims After Boundary:</span>
+                                                    <span class="text-sm font-medium">
+                                                        {% if contract_boundary.includes_claims_after_boundary %}
+                                                            <span class="px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800">Included</span>
+                                                        {% else %}
+                                                            <span class="px-2 py-1 text-xs font-semibold rounded-full bg-red-100 text-red-800">Excluded</span>
+                                                        {% endif %}
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        
+                                        <div>
+                                            <h4 class="text-sm font-medium text-gray-500 mb-2">Assessment Details</h4>
+                                            <div class="space-y-2">
+                                                <div class="flex justify-between">
+                                                    <span class="text-sm text-gray-600">Assessment Date:</span>
+                                                    <span class="text-sm font-medium text-gray-900">{{ contract_boundary.assessment_date|date:"M d, Y" }}</span>
+                                                </div>
+                                                {% if contract_boundary.assessment_reason %}
+                                                <div class="mt-3">
+                                                    <span class="text-sm text-gray-600">Assessment Reason:</span>
+                                                    <p class="text-sm text-gray-900 mt-1">{{ contract_boundary.assessment_reason }}</p>
+                                                </div>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        {% else %}
+                            <div>
+                                <h3 class="text-lg font-semibold text-gray-900 mb-4 flex items-center">
+                                    <svg class="w-5 h-5 mr-2 text-blue-600" fill="none" stroke="currentColor"
+                                         viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                              d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
+                                    </svg>
+                                    Contract Boundary
+                                </h3>
+                                <div class="bg-gray-50 border border-gray-200 rounded-lg p-6 text-center">
+                                    <svg class="w-12 h-12 text-gray-400 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                                    </svg>
+                                    <p class="text-gray-500 text-sm">No contract boundary has been defined for this contract.</p>
+                                </div>
+                            </div>
+                        {% endif %}
+
+                        <!-- Coverage Units -->
+                        {% if coverage_units %}
+                            <div>
+                                <h3 class="text-lg font-semibold text-gray-900 mb-4 flex items-center">
+                                    <svg class="w-5 h-5 mr-2 text-green-600" fill="none" stroke="currentColor"
+                                         viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                              d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                                    </svg>
+                                    Coverage Units
+                                </h3>
+                                <div class="bg-white border border-gray-200 rounded-lg overflow-hidden">
+                                    <div class="overflow-x-auto">
+                                        <table class="min-w-full divide-y divide-gray-200">
+                                            <thead class="bg-gray-50">
+                                            <tr>
+                                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                                    Period
+                                                </th>
+                                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                                    Units
+                                                </th>
+                                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                                    Unit Type
+                                                </th>
+                                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                                    Coverage Amount
+                                                </th>
+                                            </tr>
+                                            </thead>
+                                            <tbody class="bg-white divide-y divide-gray-200">
+                                            {% for unit in coverage_units %}
+                                                <tr class="hover:bg-gray-50">
+                                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                                                        {{ unit.period_start|date:"M d, Y" }}
+                                                        - {{ unit.period_end|date:"M d, Y" }}
+                                                    </td>
+                                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 font-semibold">{{ unit.units|floatformat:2 }}</td>
+                                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ unit.get_unit_type_display }}</td>
+                                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 font-semibold">
+                                                        {{ contract.contract_currency.code|default:"" }} {{ unit.coverage_amount|default:"0"|floatformat:2 }}
+                                                    </td>
+                                                </tr>
+                                            {% endfor %}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endif %}
+
+                        <!-- Liability Components -->
+                        {% if liability_components %}
+                            <div>
+                                <h3 class="text-lg font-semibold text-gray-900 mb-4 flex items-center">
+                                    <svg class="w-5 h-5 mr-2 text-purple-600" fill="none" stroke="currentColor"
+                                         viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                              d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
+                                    </svg>
+                                    Liability Components
+                                </h3>
+                                <div class="bg-white border border-gray-200 rounded-lg overflow-hidden">
+                                    <div class="overflow-x-auto">
+                                        <table class="min-w-full divide-y divide-gray-200">
+                                            <thead class="bg-gray-50">
+                                            <tr>
+                                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                                    Valuation Date
+                                                </th>
+                                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                                    Total LRC
+                                                </th>
+                                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                                    Total LIC
+                                                </th>
+                                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                                    CSM
+                                                </th>
+                                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                                    Risk Adjustment
+                                                </th>
+                                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                                    Total Liability
+                                                </th>
+                                            </tr>
+                                            </thead>
+                                            <tbody class="bg-white divide-y divide-gray-200">
+                                            {% for component in liability_components %}
+                                                <tr class="hover:bg-gray-50">
+                                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 font-medium">
+                                                        {{ component.valuation_date|date:"M d, Y" }}
+                                                    </td>
+                                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                                                        {{ contract.contract_currency.code|default:"" }} {{ component.total_lrc|default:"0.00"|floatformat:2 }}
+                                                    </td>
+                                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                                                        {{ contract.contract_currency.code|default:"" }} {{ component.total_lic|default:"0.00"|floatformat:2 }}
+                                                    </td>
+                                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                                                        {{ contract.contract_currency.code|default:"" }} {{ component.closing_csm|default:"0.00"|floatformat:2 }}
+                                                    </td>
+                                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                                                        {{ contract.contract_currency.code|default:"" }} {{ component.risk_adjustment|default:"0.00"|floatformat:2 }}
+                                                    </td>
+                                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 font-semibold">
+                                                        {{ contract.contract_currency.code|default:"" }} {{ component.total_liability|default:"0.00"|floatformat:2 }}
+                                                    </td>
+                                                </tr>
+                                            {% endfor %}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endif %}
+
+                        <!-- Contract Modifications -->
+                        {% if contract_modifications %}
+                            <div>
+                                <h3 class="text-lg font-semibold text-gray-900 mb-4 flex items-center">
+                                    <svg class="w-5 h-5 mr-2 text-orange-600" fill="none" stroke="currentColor"
+                                         viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                              d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                                    </svg>
+                                    Contract Modifications
+                                </h3>
+                                <div class="bg-white border border-gray-200 rounded-lg overflow-hidden">
+                                    <div class="overflow-x-auto">
+                                        <table class="min-w-full divide-y divide-gray-200">
+                                            <thead class="bg-gray-50">
+                                            <tr>
+                                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                                    Date
+                                                </th>
+                                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                                    Type
+                                                </th>
+                                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                                    Description
+                                                </th>
+                                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                                    Financial Impact
+                                                </th>
+                                            </tr>
+                                            </thead>
+                                            <tbody class="bg-white divide-y divide-gray-200">
+                                            {% for modification in contract_modifications %}
+                                                <tr class="hover:bg-gray-50">
+                                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ modification.modification_date|date:"M d, Y" }}</td>
+                                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ modification.get_modification_type_display }}</td>
+                                                    <td class="px-6 py-4 text-sm text-gray-900">{{ modification.description|default:"N/A" }}</td>
+                                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 font-semibold">
+                                                        {{ contract.contract_currency.code|default:"" }} {{ modification.financial_impact|default:"0"|floatformat:2 }}
+                                                    </td>
+                                                </tr>
+                                            {% endfor %}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endif %}
+
+                        <!-- Investment Components -->
+                        {% if investment_components %}
+                            <div>
+                                <h3 class="text-lg font-semibold text-gray-900 mb-4 flex items-center">
+                                    <svg class="w-5 h-5 mr-2 text-indigo-600" fill="none" stroke="currentColor"
+                                         viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                              d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
+                                    </svg>
+                                    Investment Components
+                                </h3>
+                                <div class="bg-white border border-gray-200 rounded-lg overflow-hidden">
+                                    <div class="overflow-x-auto">
+                                        <table class="min-w-full divide-y divide-gray-200">
+                                            <thead class="bg-gray-50">
+                                            <tr>
+                                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                                    Component Name
+                                                </th>
+                                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                                    Value
+                                                </th>
+                                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                                    Valuation Date
+                                                </th>
+                                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                                    Is Distinct
+                                                </th>
+                                            </tr>
+                                            </thead>
+                                            <tbody class="bg-white divide-y divide-gray-200">
+                                            {% for component in investment_components %}
+                                                <tr class="hover:bg-gray-50">
+                                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 font-medium">{{ component.component_name }}</td>
+                                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 font-semibold">
+                                                        {{ contract.contract_currency.code|default:"" }} {{ component.component_value|default:"0"|floatformat:2 }}
+                                                    </td>
+                                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ component.valuation_date|date:"M d, Y" }}</td>
+                                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                                                        {% if component.is_distinct %}
+                                                            <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">Yes</span>
+                                                        {% else %}
+                                                            <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-gray-100 text-gray-800">No</span>
+                                                        {% endif %}
+                                                    </td>
+                                                </tr>
+                                            {% endfor %}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endif %}
+
+                        <!-- Discretionary Participation Features -->
+                        {% if dpf_component %}
+                            <div>
+                                <h3 class="text-lg font-semibold text-gray-900 mb-4 flex items-center">
+                                    <svg class="w-5 h-5 mr-2 text-red-600" fill="none" stroke="currentColor"
+                                         viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                              d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                                    </svg>
+                                    Discretionary Participation Features
+                                </h3>
+                                <div class="bg-white border border-gray-200 rounded-lg p-6">
+                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                        <div>
+                                            <dt class="text-sm font-medium text-gray-500 mb-2">Direct Participation</dt>
+                                            <dd class="text-lg font-semibold text-gray-900">
+                                                {% if dpf_component.has_direct_participation %}
+                                                    <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">Yes</span>
+                                                {% else %}
+                                                    <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-gray-100 text-gray-800">No</span>
+                                                {% endif %}
+                                            </dd>
+                                        </div>
+                                        <div>
+                                            <dt class="text-sm font-medium text-gray-500 mb-2">Participation Rate</dt>
+                                            <dd class="text-lg font-semibold text-gray-900">{{ dpf_component.participation_rate|default:"0.0000"|floatformat:4 }}</dd>
+                                        </div>
+                                        <div>
+                                            <dt class="text-sm font-medium text-gray-500 mb-2">Variable Fee Basis</dt>
+                                            <dd class="text-lg font-semibold text-gray-900">{{ dpf_component.get_variable_fee_basis_display|default:"N/A" }}</dd>
+                                        </div>
+                                        <div>
+                                            <dt class="text-sm font-medium text-gray-500 mb-2">Minimum Guarantee</dt>
+                                            <dd class="text-lg font-semibold text-gray-900">
+                                                {% if dpf_component.has_minimum_guarantee %}
+                                                    <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-blue-100 text-blue-800">{{ dpf_component.minimum_guarantee_rate|default:"0.0000"|floatformat:4 }}</span>
+                                                {% else %}
+                                                    <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-gray-100 text-gray-800">None</span>
+                                                {% endif %}
+                                            </dd>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Claims Tab -->
+                <div id="content-claims" class="tab-content hidden p-6">
+                    <div class="max-w-6xl">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-6 flex items-center">
+                            <svg class="w-5 h-5 mr-2 text-red-600" fill="none" stroke="currentColor"
+                                 viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M12 9v3m0 0v3m0-3h3m-3 0H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                            Claims Information
+                        </h3>
+                        
+                        {% if contract.claims.exists %}
+                            <div class="bg-white shadow overflow-hidden sm:rounded-md">
+                                <ul class="divide-y divide-gray-200">
+                                    {% for claim in contract.claims.all %}
+                                        <li class="px-6 py-4 hover:bg-gray-50">
+                                            <div class="flex items-center justify-between">
+                                                <div class="flex items-center">
+                                                    <div class="flex-shrink-0">
+                                                        <div class="w-10 h-10 bg-red-100 rounded-full flex items-center justify-center">
+                                                            <svg class="w-5 h-5 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v3m0 0v3m0-3h3m-3 0H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                                            </svg>
+                                                        </div>
+                                                    </div>
+                                                    <div class="ml-4">
+                                                        <div class="text-sm font-medium text-gray-900">
+                                                            Claim #{{ claim.claim_id|default:claim.id }}
+                                                        </div>
+                                                        <div class="text-sm text-gray-500">
+                                                            {{ claim.claim_status_display|default:"General Claim" }} - {{ claim.claim_date|date:"M d, Y" }}
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="flex items-center space-x-4">
+                                                    <div class="text-right">
+                                                        <div class="text-sm font-medium text-gray-900">
+                                                            {{ claim.claim_amount|default:"0.00"|floatformat:2 }} {{ contract.currency_code }}
+                                                        </div>
+                                                        <div class="text-sm text-gray-500">
+                                                            Status: 
+                                                            <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full 
+                                                                {% if claim.claim_status == 'SETTLED' %}bg-green-100 text-green-800
+                                                                {% elif claim.claim_status == 'APPROVED' %}bg-blue-100 text-blue-800
+                                                                {% elif claim.claim_status == 'INVESTIGATING' %}bg-yellow-100 text-yellow-800
+                                                                {% elif claim.claim_status == 'REJECTED' %}bg-red-100 text-red-800
+                                                                {% else %}bg-gray-100 text-gray-800{% endif %}">
+                                                                {{ claim.claim_status_display|default:claim.claim_status }}
+                                                            </span>
+                                                        </div>
+                                                    </div>
+                                                    <div class="flex-shrink-0">
+                                                        <a href="{% url 'data_management:claims_detail' claim.id %}" 
+                                                           class="text-indigo-600 hover:text-indigo-900 text-sm font-medium">
+                                                            View Details
+                                                        </a>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                            
+                            <!-- Claims Summary -->
+                            <div class="mt-6 bg-gray-50 rounded-lg p-6">
+                                <h4 class="text-md font-semibold text-gray-900 mb-4">Claims Summary</h4>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                    <div class="bg-white p-4 rounded-lg shadow-sm">
+                                        <dt class="text-sm font-medium text-gray-500">Total Claims</dt>
+                                        <dd class="mt-1 text-2xl font-semibold text-gray-900">{{ contract.claims.count }}</dd>
+                                    </div>
+                                    <div class="bg-white p-4 rounded-lg shadow-sm">
+                                        <dt class="text-sm font-medium text-gray-500">Total Reported Amount</dt>
+                                        <dd class="mt-1 text-2xl font-semibold text-gray-900">
+                                            0.00 {{ contract.currency_code }}
+                                        </dd>
+                                    </div>
+                                </div>
+                            </div>
+                        {% else %}
+                            <div class="text-center py-12">
+                                <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v3m0 0v3m0-3h3m-3 0H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
+                                <h3 class="mt-2 text-sm font-medium text-gray-900">No claims</h3>
+                                <p class="mt-1 text-sm text-gray-500">No claims have been recorded for this contract.</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Premiums Tab -->
+                <div id="content-premiums" class="tab-content hidden p-6">
+                    <div class="max-w-6xl">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-6 flex items-center">
+                            <svg class="w-5 h-5 mr-2 text-green-600" fill="none" stroke="currentColor"
+                                 viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"></path>
+                            </svg>
+                            Premium Payments Information
+                        </h3>
+                        
+                        {% if contract.premium_payments.exists %}
+                            <div class="bg-white shadow overflow-hidden sm:rounded-md">
+                                <ul class="divide-y divide-gray-200">
+                                    {% for payment in contract.premium_payments.all %}
+                                        <li class="px-6 py-4 hover:bg-gray-50">
+                                            <div class="flex items-center justify-between">
+                                                <div class="flex items-center">
+                                                    <div class="flex-shrink-0">
+                                                        <div class="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center">
+                                                            <svg class="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"></path>
+                                                            </svg>
+                                                        </div>
+                                                    </div>
+                                                    <div class="ml-4">
+                                                        <div class="text-sm font-medium text-gray-900">
+                                                            Payment #{{ payment.reference_number|default:payment.id }}
+                                                        </div>
+                                                        <div class="text-sm text-gray-500">
+                                                            Due: {{ payment.due_date|date:"M d, Y" }}
+                                                            {% if payment.payment_date %} | Paid: {{ payment.payment_date|date:"M d, Y" }}{% endif %}
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="flex items-center space-x-4">
+                                                    <div class="text-right">
+                                                        <div class="text-sm font-medium text-gray-900">
+                                                            {{ payment.premium_amount|default:"0.00"|floatformat:2 }} {{ contract.currency_code }}
+                                                        </div>
+                                                        <div class="text-sm text-gray-500">
+                                                            Status: 
+                                                            <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full 
+                                                                {% if payment.payment_status == 'PAID' %}bg-green-100 text-green-800
+                                                                {% elif payment.payment_status == 'PENDING' %}bg-yellow-100 text-yellow-800
+                                                                {% elif payment.payment_status == 'OVERDUE' %}bg-red-100 text-red-800
+                                                                {% else %}bg-gray-100 text-gray-800{% endif %}">
+                                                                {{ payment.get_payment_status_display|default:payment.payment_status }}
+                                                            </span>
+                                                        </div>
+                                                    </div>
+                                                    <div class="flex-shrink-0">
+                                                        <a href="{% url 'data_management:premium_payments_detail' payment.id %}" 
+                                                           class="text-indigo-600 hover:text-indigo-900 text-sm font-medium">
+                                                            View Details
+                                                        </a>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                            
+                            <!-- Premium Payments Summary -->
+                            <div class="mt-6 bg-gray-50 rounded-lg p-6">
+                                <h4 class="text-md font-semibold text-gray-900 mb-4">Premium Payments Summary</h4>
+                                <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                                    <div class="bg-white p-4 rounded-lg shadow-sm">
+                                        <dt class="text-sm font-medium text-gray-500">Total Payments</dt>
+                                        <dd class="mt-1 text-2xl font-semibold text-gray-900">{{ contract.premium_payments.count }}</dd>
+                                    </div>
+                                    <div class="bg-white p-4 rounded-lg shadow-sm">
+                                        <dt class="text-sm font-medium text-gray-500">Total Amount</dt>
+                                        <dd class="mt-1 text-2xl font-semibold text-gray-900">
+                                            0.00 {{ contract.currency_code }}
+                                        </dd>
+                                    </div>
+                                    <div class="bg-white p-4 rounded-lg shadow-sm">
+                                        <dt class="text-sm font-medium text-gray-500">Paid Amount</dt>
+                                        <dd class="mt-1 text-2xl font-semibold text-gray-900">
+                                            0.00 {{ contract.currency_code }}
+                                        </dd>
+                                    </div>
+                                    <div class="bg-white p-4 rounded-lg shadow-sm">
+                                        <dt class="text-sm font-medium text-gray-500">Total Payments</dt>
+                                        <dd class="mt-1 text-2xl font-semibold text-gray-900">
+                                            {{ contract.premium_payments.all|length|default:"0" }}
+                                        </dd>
+                                    </div>
+                                </div>
+                            </div>
+                        {% else %}
+                            <div class="text-center py-12">
+                                <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"></path>
+                                </svg>
+                                <h3 class="mt-2 text-sm font-medium text-gray-900">No premium payments</h3>
+                                <p class="mt-1 text-sm text-gray-500">No premium payments have been recorded for this contract.</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Audit Trail Tab -->
+                <div id="content-audit" class="tab-content hidden p-6">
+                    <div class="max-w-4xl">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-6 flex items-center">
+                            <svg class="w-5 h-5 mr-2 text-indigo-600" fill="none" stroke="currentColor"
+                                 viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                            Audit Trail Information
+                        </h3>
+                        <div class="bg-gray-50 rounded-lg p-6">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                                <div class="bg-white p-6 rounded-lg shadow-sm">
+                                    <h4 class="text-md font-semibold text-gray-900 mb-4 flex items-center">
+                                        <svg class="w-4 h-4 mr-2 text-green-600" fill="none" stroke="currentColor"
+                                             viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                  d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+                                        </svg>
+                                        Creation Information
+                                    </h4>
+                                    <div class="space-y-3">
+                                        <div>
+                                            <dt class="text-sm font-medium text-gray-500">Created Date</dt>
+                                            <dd class="mt-1 text-sm text-gray-900 font-semibold">{{ contract.created_at|date:"M d, Y H:i" }}</dd>
+                                        </div>
+                                        <div>
+                                            <dt class="text-sm font-medium text-gray-500">Created By</dt>
+                                            <dd class="mt-1 text-sm text-gray-900 font-semibold">{{ contract.created_by.get_full_name|default:contract.created_by.username|default:"System" }}</dd>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="bg-white p-6 rounded-lg shadow-sm">
+                                    <h4 class="text-md font-semibold text-gray-900 mb-4 flex items-center">
+                                        <svg class="w-4 h-4 mr-2 text-blue-600" fill="none" stroke="currentColor"
+                                             viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                  d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                                        </svg>
+                                        Last Modification
+                                    </h4>
+                                    <div class="space-y-3">
+                                        <div>
+                                            <dt class="text-sm font-medium text-gray-500">Last Modified</dt>
+                                            <dd class="mt-1 text-sm text-gray-900 font-semibold">{{ contract.updated_at|date:"M d, Y H:i" }}</dd>
+                                        </div>
+                                        <div>
+                                            <dt class="text-sm font-medium text-gray-500">Modified By</dt>
+                                            <dd class="mt-1 text-sm text-gray-900 font-semibold">{{ contract.updated_by.get_full_name|default:"N/A" }}</dd>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Include the insurance contract modal -->
+    {% include "pages/core/data-management/modals/insurance_contract_modal.html" with is_form=True modal_id="insurance-contract-modal" modal_title="Insurance Contract" %}
+
+{% endblock %}
+
+{% block scripts %}
+    <script>
+        const modal = new Modal(document.getElementById('insurance-contract-modal'), {
+            backdrop: 'static',
+            keyboard: false,
+            backdropClasses: 'bg-gray-900/50 fixed inset-0 z-40',
+        });
+
+        const handleShow = () => {
+            modal.show()
+        }
+
+        // Tab functionality
+        function showTab(tabName) {
+            // Hide all tab contents
+            const tabContents = document.querySelectorAll('.tab-content');
+            tabContents.forEach(content => {
+                content.classList.add('hidden');
+            });
+
+            // Remove active state from all tab buttons
+            const tabButtons = document.querySelectorAll('.tab-button');
+            tabButtons.forEach(button => {
+                button.classList.remove('border-indigo-500', 'text-indigo-600');
+                button.classList.add('border-transparent', 'text-gray-500');
+            });
+
+            // Show selected tab content
+            const selectedContent = document.getElementById(`content-${tabName}`);
+            if (selectedContent) {
+                selectedContent.classList.remove('hidden');
+            }
+
+            // Add active state to selected tab button
+            const selectedButton = document.getElementById(`tab-${tabName}`);
+            if (selectedButton) {
+                selectedButton.classList.remove('border-transparent', 'text-gray-500');
+                selectedButton.classList.add('border-indigo-500', 'text-indigo-600');
+            }
+        }
+
+        // Initialize with overview tab active
+        document.addEventListener('DOMContentLoaded', function () {
+            showTab('overview');
+        });
+    </script>
+{% endblock %}

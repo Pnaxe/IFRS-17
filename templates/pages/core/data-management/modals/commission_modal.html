@@ -1,0 +1,7 @@
+{% extends "components/modal.html" %}
+
+{% block modal_id %}commission-modal{% endblock %}
+
+{% block modal_content %}
+    {% include "components/overlay-loading-spinner.html" with overlay_id="form-indicator" %}
+{% endblock %}

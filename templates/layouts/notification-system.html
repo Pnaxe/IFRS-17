@@ -1,0 +1,163 @@
+
+<script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // SVG Icons
+            const icons = {
+                success: `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>`,
+                error: `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>`,
+                warning: `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                </svg>`,
+                info: `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>`
+            };
+
+            // Initialize Notyf with custom styling
+            const notyf = new Notyf({
+                duration: 5000,
+                position: {
+                    x: 'right',
+                    y: 'top',
+                },
+                dismissible: true,
+                ripple: true,
+                types: [
+                    {
+                        type: 'success',
+                        background: '#10B981',
+                        icon: {
+                            className: 'notyf__icon',
+                            tagName: 'div',
+                        },
+                        className: 'notyf__toast--success',
+                    },
+                    {
+                        type: 'error',
+                        background: '#EF4444',
+                        icon: {
+                            className: 'notyf__icon',
+                            tagName: 'div',
+                        },
+                        className: 'notyf__toast--error',
+                    },
+                    {
+                        type: 'warning',
+                        background: '#F59E0B',
+                        icon: {
+                            className: 'notyf__icon',
+                            tagName: 'div',
+                        },
+                        className: 'notyf__toast--warning',
+                    },
+                    {
+                        type: 'info',
+                        background: '#3B82F6',
+                        icon: {
+                            className: 'notyf__icon',
+                            tagName: 'div',
+                        },
+                        className: 'notyf__toast--info',
+                    }
+                ]
+            });
+
+            // Override the open method to inject SVG icons
+            const originalOpen = notyf.open.bind(notyf);
+            notyf.open = function(options) {
+                const notification = originalOpen(options);
+                
+                // Find the icon element and inject SVG
+                setTimeout(() => {
+                    const toast = notification.node;
+                    if (toast) {
+                        const iconElement = toast.querySelector('.notyf__icon');
+                        if (iconElement && options.type && icons[options.type]) {
+                            iconElement.innerHTML = icons[options.type];
+                        }
+                    }
+                }, 0);
+                
+                return notification;
+            };
+
+            // Override success method
+            const originalSuccess = notyf.success.bind(notyf);
+            notyf.success = function(message) {
+                const notification = originalSuccess(message);
+                setTimeout(() => {
+                    const toast = notification.node;
+                    if (toast) {
+                        const iconElement = toast.querySelector('.notyf__icon');
+                        if (iconElement) {
+                            iconElement.innerHTML = icons.success;
+                        }
+                    }
+                }, 0);
+                return notification;
+            };
+
+            // Override error method
+            const originalError = notyf.error.bind(notyf);
+            notyf.error = function(message) {
+                const notification = originalError(message);
+                setTimeout(() => {
+                    const toast = notification.node;
+                    if (toast) {
+                        const iconElement = toast.querySelector('.notyf__icon');
+                        if (iconElement) {
+                            iconElement.innerHTML = icons.error;
+                        }
+                    }
+                }, 0);
+                return notification;
+            };
+
+            // Display Django messages using Notyf
+            {% if messages %}
+                {% for message in messages %}
+                    {% if message.tags == 'success' %}
+                        notyf.success("{{ message|escapejs }}");
+                    {% elif message.tags == 'error' %}
+                        notyf.error("{{ message|escapejs }}");
+                    {% elif message.tags == 'warning' %}
+                        notyf.open({
+                            type: 'warning',
+                            message: "{{ message|escapejs }}"
+                        });
+                    {% else %}
+                        notyf.open({
+                            type: 'info',
+                            message: "{{ message|escapejs }}"
+                        });
+                    {% endif %}
+                {% endfor %}
+            {% endif %}
+
+            // Listen for HTMX events to show notifications
+            document.body.addEventListener('showMessage', function(event) {
+                const message = event.detail.message;
+                const type = event.detail.type || 'info';
+
+                if (type === 'success') {
+                    notyf.success(message);
+                } else if (type === 'error') {
+                    notyf.error(message);
+                } else if (type === 'warning') {
+                    notyf.open({
+                        type: 'warning',
+                        message: message
+                    });
+                } else {
+                    notyf.open({
+                        type: 'info',
+                        message: message
+                    });
+                }
+            });
+        });
+    </script>

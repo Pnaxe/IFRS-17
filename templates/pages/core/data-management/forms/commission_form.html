@@ -1,0 +1,151 @@
+<form id="commission-form"
+      class="p-2"
+        {% if commission %}
+      hx-post="{% url 'data_management:commission_update' commission.id %}"
+        {% else %}
+      hx-post="{% url 'data_management:commission_create' %}"
+        {% endif %}
+      hx-target="#commission-modal-content"
+      hx-indicator="#form-indicator"
+      hx-swap="innerHTML"
+      novalidate
+      hx-disabled-elt="#commission-form *">
+    {% csrf_token %}
+    <div class="p-2">
+        {% include "components/form/form-errors.html" %}
+        
+        <!-- Contract and Commission Type -->
+        <div class="grid grid-cols-2 gap-4">
+            {% include "components/form/field.html" with field=form.contract field_css="col-span-2" %}
+            {% include "components/form/field.html" with field=form.commission_type %}
+        </div>
+
+        <!-- Financial Details -->
+        <div class="grid grid-cols-3 gap-4">
+            {% include "components/form/field.html" with field=form.base_amount %}
+            {% include "components/form/field.html" with field=form.commission_rate %}
+            {% include "components/form/field.html" with field=form.commission_amount %}
+        </div>
+
+        <!-- Payment Information -->
+        <div class="grid grid-cols-2 gap-4">
+            {% include "components/form/field.html" with field=form.paid_amount %}
+            {% include "components/form/field.html" with field=form.payment_status %}
+        </div>
+
+        <!-- Dates -->
+        <div class="grid grid-cols-2 gap-4">
+            {% include "components/form/field.html" with field=form.due_date %}
+            {% include "components/form/field.html" with field=form.payment_date %}
+        </div>
+
+        <!-- Payee Information -->
+        <div class="grid grid-cols-2 gap-4">
+            {% include "components/form/field.html" with field=form.payee_name %}
+            {% include "components/form/field.html" with field=form.payee_code %}
+        </div>
+
+        <!-- Reference and Notes -->
+        <div class="grid grid-cols-1 gap-4">
+            {% include "components/form/field.html" with field=form.reference_number %}
+        </div>
+
+        <div class="grid grid-cols-1 gap-4">
+            {% include "components/form/field.html" with field=form.notes %}
+        </div>
+    </div>
+
+    <div class="p-2 pt-4 border-t border-gray-300 flex items-center justify-end absolute bottom-0 left-0 right-0">
+        {% include "components/form/submit-btn.html" %}
+    </div>
+</form>
+
+{% include "components/overlay-loading-spinner.html" with overlay_id="form-indicator" %}
+
+<!-- jQuery and Selectize CDN -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/selectize.js/0.15.2/css/selectize.default.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/selectize.js/0.15.2/js/selectize.min.js"></script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Auto-calculate commission amount when base amount or rate changes
+    const baseAmountField = document.getElementById('id_base_amount');
+    const commissionRateField = document.getElementById('id_commission_rate');
+    const commissionAmountField = document.getElementById('id_commission_amount');
+
+    function calculateCommissionAmount() {
+        if (baseAmountField && commissionRateField && commissionAmountField) {
+            const baseAmount = parseFloat(baseAmountField.value) || 0;
+            const commissionRate = parseFloat(commissionRateField.value) || 0;
+            const calculatedAmount = (baseAmount * commissionRate / 100).toFixed(2);
+            
+            if (baseAmount > 0 && commissionRate > 0) {
+                commissionAmountField.value = calculatedAmount;
+            }
+        }
+    }
+
+    if (baseAmountField) {
+        baseAmountField.addEventListener('input', calculateCommissionAmount);
+    }
+    
+    if (commissionRateField) {
+        commissionRateField.addEventListener('input', calculateCommissionAmount);
+    }
+
+    // Update payment status based on paid amount
+    const paidAmountField = document.getElementById('id_paid_amount');
+    const paymentStatusField = document.getElementById('id_payment_status');
+
+    function updatePaymentStatus() {
+        if (paidAmountField && paymentStatusField && commissionAmountField) {
+            const paidAmount = parseFloat(paidAmountField.value) || 0;
+            const commissionAmount = parseFloat(commissionAmountField.value) || 0;
+            
+            if (paidAmount === 0) {
+                paymentStatusField.value = 'pending';
+            } else if (paidAmount >= commissionAmount) {
+                paymentStatusField.value = 'paid';
+            } else if (paidAmount > 0 && paidAmount < commissionAmount) {
+                paymentStatusField.value = 'partially_paid';
+            }
+        }
+    }
+
+    if (paidAmountField) {
+        paidAmountField.addEventListener('input', updatePaymentStatus);
+    }
+
+    // Set payment date when payment status is set to paid
+    if (paymentStatusField) {
+        paymentStatusField.addEventListener('change', function() {
+            const paymentDateField = document.getElementById('id_payment_date');
+            if (paymentDateField && this.value === 'paid' && !paymentDateField.value) {
+                const today = new Date().toISOString().split('T')[0];
+                paymentDateField.value = today;
+            }
+        });
+    }
+
+    // Initialize Selectize for contract field
+    $(document).ready(function() {
+        
+    });
+    $('#id_contract').selectize({
+            sortField: 'text',
+            searchField: ['text', 'value'],
+            placeholder: 'Search and select a contract...',
+            create: false,
+            persist: false,
+            maxItems: 1,
+            render: {
+                option: function(item, escape) {
+                    return '<div>' +
+                        '<span class="font-medium">' + escape(item.text) + '</span>' +
+                    '</div>';
+                }
+            }
+        });
+});
+</script>

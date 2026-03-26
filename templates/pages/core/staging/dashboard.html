@@ -1,0 +1,340 @@
+{% extends "layouts/core_layout.html" %}
+{% load static %}
+{% load mathfilters %}
+
+{% block title %}IFRS 17 Staging - Dashboard{% endblock %}
+
+{% block sidebar %}
+    {% include "sidebars/staging.html" %}
+{% endblock %}
+
+{% block content %}
+    <div class="flex flex-col flex-1 overflow-y-auto max-w-full max-h-full p-2">
+        <div class="bg-white flex-1 shadow overflow-y-auto sm:rounded-sm max-w-full max-h-full ">
+            <div class="p-4">
+                <h3 class="text-lg leading-6 font-medium text-gray-900">
+                    IFRS 17 Staging Dashboard
+                </h3>
+                <p class="mt-1 max-w-2xl text-sm text-gray-500">
+                    Data staging and calculation management for IFRS 17 compliance
+                </p>
+            </div>
+
+            <!-- Summary Statistics Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 p-4">
+                <!-- LIC Total Card -->
+                <div class="bg-white overflow-hidden border border-gray-200 rounded-sm">
+                    <div class="px-4 py-5 sm:p-6">
+                        <div class="flex items-center">
+                            <div class="flex-shrink-0 bg-blue-500 rounded-sm p-3">
+                                <svg class="h-6 w-6 text-white" xmlns="http://www.w3.org/2000/svg" fill="none"
+                                     viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                          d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                                </svg>
+                            </div>
+                            <div class="ml-5 w-0 flex-1">
+                                <dl>
+                                    <dt class="text-sm font-medium text-gray-500 truncate">
+                                        LIC Total (Gross)
+                                    </dt>
+                                    <dd>
+                                        <div class="text-lg font-medium text-gray-900">
+                                            ${{ lic_summary.total_gross|floatformat:0|default:"0" }}
+                                        </div>
+                                    </dd>
+                                </dl>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-gray-50 px-4 py-4 sm:px-6">
+                        <div class="text-sm">
+                            <span class="font-medium text-gray-600">
+                                Liability for Incurred Claims
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- LRC Total Card -->
+                <div class="bg-white overflow-hidden border border-gray-200 rounded-sm">
+                    <div class="px-4 py-5 sm:p-6">
+                        <div class="flex items-center">
+                            <div class="flex-shrink-0 bg-green-500 rounded-sm p-3">
+                                <svg class="h-6 w-6 text-white" xmlns="http://www.w3.org/2000/svg" fill="none"
+                                     viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                          d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
+                                </svg>
+                            </div>
+                            <div class="ml-5 w-0 flex-1">
+                                <dl>
+                                    <dt class="text-sm font-medium text-gray-500 truncate">
+                                        LRC Total (Gross)
+                                    </dt>
+                                    <dd>
+                                        <div class="text-lg font-medium text-gray-900">
+                                            ${{ lrc_summary.total_gross|floatformat:"2g"|default:"0" }}
+                                        </div>
+                                    </dd>
+                                </dl>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-gray-50 px-4 py-4 sm:px-6">
+                        <div class="text-sm">
+                            <span class="font-medium text-gray-600">
+                                Liability for Remaining Coverage
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Insurance Revenue Card -->
+                <div class="bg-white overflow-hidden border border-gray-200 rounded-sm">
+                    <div class="px-4 py-5 sm:p-6">
+                        <div class="flex items-center">
+                            <div class="flex-shrink-0 bg-yellow-500 rounded-sm p-3">
+                                <svg class="h-6 w-6 text-white" xmlns="http://www.w3.org/2000/svg" fill="none"
+                                     viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                          d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"></path>
+                                </svg>
+                            </div>
+                            <div class="ml-5 w-0 flex-1">
+                                <dl>
+                                    <dt class="text-sm font-medium text-gray-500 truncate">
+                                        Insurance Revenue
+                                    </dt>
+                                    <dd>
+                                        <div class="text-lg font-medium text-gray-900">
+                                            ${{ income_summary.total_revenue|floatformat:"2g"|default:"0" }}
+                                        </div>
+                                    </dd>
+                                </dl>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-gray-50 px-4 py-4 sm:px-6">
+                        <div class="text-sm">
+                            <span class="font-medium text-gray-600">
+                                Total insurance revenue
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Lines of Business Card -->
+                <div class="bg-white overflow-hidden border border-gray-200 rounded-sm">
+                    <div class="px-4 py-5 sm:p-6">
+                        <div class="flex items-center">
+                            <div class="flex-shrink-0 bg-indigo-500 rounded-sm p-3">
+                                <svg class="h-6 w-6 text-white" xmlns="http://www.w3.org/2000/svg" fill="none"
+                                     viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                          d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
+                                </svg>
+                            </div>
+                            <div class="ml-5 w-0 flex-1">
+                                <dl>
+                                    <dt class="text-sm font-medium text-gray-500 truncate">
+                                        Active LOBs
+                                    </dt>
+                                    <dd>
+                                        <div class="text-lg font-medium text-gray-900">
+                                            {{ lob_count|default:"0" }}
+                                        </div>
+                                    </dd>
+                                </dl>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-gray-50 px-4 py-4 sm:px-6">
+                        <div class="text-sm">
+                            <span class="font-medium text-gray-600">
+                                Lines of Business
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Valuation Periods Table -->
+            <div class="p-4 border-t border-gray-200">
+                <h3 class="text-lg leading-6 font-medium text-gray-900">
+                    Recent Valuation Periods
+                </h3>
+            </div>
+            <div class="flex flex-col">
+                <div class=" overflow-x-auto">
+                    <div class="align-middle inline-block min-w-full">
+                        <div class="overflow-hidden border-b border-gray-200 sm:rounded-sm">
+                            <table class="min-w-full divide-y divide-gray-200">
+                                <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                        Period
+                                    </th>
+                                    <th class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                        Year
+                                    </th>
+                                    <th class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                        Quarter
+                                    </th>
+                                    <th class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                        Status
+                                    </th>
+                                    <th class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                        Actions
+                                    </th>
+                                </tr>
+                                </thead>
+                                <tbody class="bg-white divide-y divide-gray-200">
+                                {% for period in periods %}
+                                    <tr>
+                                        <td class="whitespace-nowrap text-sm font-medium text-gray-900">
+                                            {{ period.name }}
+                                        </td>
+                                        <td class="whitespace-nowrap text-sm text-gray-500">
+                                            {{ period.year }}
+                                        </td>
+                                        <td class="whitespace-nowrap text-sm text-gray-500">
+                                            Q{{ period.quarter }}
+                                        </td>
+                                        <td class="whitespace-nowrap text-sm text-gray-500">
+                                            {% if period.is_active %}
+                                                <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800">
+                                                    Active
+                                                </span>
+                                            {% else %}
+                                                <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-gray-100 text-gray-800">
+                                                    Inactive
+                                                </span>
+                                            {% endif %}
+                                        </td>
+                                        <td class="whitespace-nowrap text-sm text-gray-500">
+                                            <a href="{% url 'staging:valuation_period_detail' pk=period.id %}" class="text-indigo-600 hover:text-indigo-900">View Details</a>
+                                        </td>
+                                    </tr>
+                                {% empty %}
+                                    <tr>
+                                        <td colspan="5"
+                                            class="whitespace-nowrap text-sm text-gray-500 text-center">
+                                            No valuation periods found
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions Section -->
+            <div class="p-4">
+                <h3 class="text-lg leading-6 font-medium text-gray-900">
+                    Quick Actions
+                </h3>
+                <div class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                    <!-- Data Import -->
+                    <div class="relative rounded-sm border border-gray-300 bg-white px-6 py-5 shadow-sm flex items-center space-x-3 hover:border-gray-400 focus-within:ring-2 focus-within:ring-offset-2 focus-within:ring-indigo-500">
+                        <div class="flex-shrink-0">
+                            <div class="h-10 w-10 rounded-full bg-blue-600 flex items-center justify-center">
+                                <svg class="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <a href="{% url 'staging:import_data' %}" class="focus:outline-none">
+                                <span class="absolute inset-0" aria-hidden="true"></span>
+                                <p class="text-sm font-medium text-gray-900">
+                                    Import IFRS 4 Data
+                                </p>
+                                <p class="text-sm text-gray-500 truncate">
+                                    Upload CSV files with IFRS 4 balance data
+                                </p>
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Run Calculation -->
+                    {% if latest_period %}
+                        <div class="relative rounded-sm border border-gray-300 bg-white px-6 py-5 shadow-sm flex items-center space-x-3 hover:border-gray-400 focus-within:ring-2 focus-within:ring-offset-2 focus-within:ring-indigo-500">
+                            <div class="flex-shrink-0">
+                                <div class="h-10 w-10 rounded-full bg-green-600 flex items-center justify-center">
+                                    <svg class="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
+                                    </svg>
+                                </div>
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <form method="post" action="{% url 'staging:run_calculation' period_id=latest_period.id %}">
+                                    {% csrf_token %}
+                                    <button type="submit" class="focus:outline-none w-full text-left">
+                                        <span class="absolute inset-0" aria-hidden="true"></span>
+                                        <p class="text-sm font-medium text-gray-900">
+                                            Run IFRS 17 Calculation
+                                        </p>
+                                        <p class="text-sm text-gray-500 truncate">
+                                            Calculate LIC, LRC for {{ latest_period.name }}
+                                        </p>
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    {% endif %}
+
+                    <!-- View Reports -->
+                    {% if latest_period %}
+                        <div class="relative rounded-sm border border-gray-300 bg-white px-6 py-5 shadow-sm flex items-center space-x-3 hover:border-gray-400 focus-within:ring-2 focus-within:ring-offset-2 focus-within:ring-indigo-500">
+                            <div class="flex-shrink-0">
+                                <div class="h-10 w-10 rounded-full bg-indigo-600 flex items-center justify-center">
+                                    <svg class="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                                    </svg>
+                                </div>
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <a href="{% url 'staging:reports' period_id=latest_period.id %}" class="focus:outline-none">
+                                    <span class="absolute inset-0" aria-hidden="true"></span>
+                                    <p class="text-sm font-medium text-gray-900">
+                                        View Reports
+                                    </p>
+                                    <p class="text-sm text-gray-500 truncate">
+                                        Export LIC, LRC, and Income Statement reports
+                                    </p>
+                                </a>
+                            </div>
+                        </div>
+                    {% endif %}
+
+                    {% if not latest_period %}
+                        <div class="col-span-2 text-center py-4 text-gray-500">
+                            No valuation periods available. Create a period to get started.
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- No Data State -->
+            {% if not latest_period %}
+                <div class="text-center py-12">
+                    <svg class="mx-auto h-16 w-16 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                    </svg>
+                    <h3 class="mt-4 text-lg font-medium text-gray-900">No Valuation Periods Available</h3>
+                    <p class="mt-2 text-sm text-gray-500">
+                        Create a valuation period to start managing IFRS 17 data and calculations.
+                    </p>
+                    <div class="mt-6">
+                        <button class="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700">
+                            Create Valuation Period
+                        </button>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}

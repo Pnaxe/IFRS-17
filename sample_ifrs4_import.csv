@@ -1,0 +1,7 @@
+lob_code,gross_written_premium,net_written_premium,unearned_premium_reserve,outstanding_claims_reserve,ibnr_reserve,claims_paid,claims_incurred,commission_paid,commission_income,acquisition_expenses,attributable_expenses,reinsurance_premium_ceded,reinsurance_commission_received,reinsurance_recoveries,data_source,notes
+MOTOR,100000.00,90000.00,45000.00,25000.00,5000.00,15000.00,20000.00,15000.00,2000.00,15000.00,20000.00,10000.00,1000.00,3000.00,System Export,Q1 2024 data
+FIRE,50000.00,48000.00,25000.00,12000.00,3000.00,8000.00,10000.00,5000.00,500.00,5000.00,10000.00,2000.00,200.00,1500.00,System Export,Q1 2024 data
+ENGINEERING,30000.00,28000.00,15000.00,8000.00,2000.00,5000.00,6000.00,7000.00,1000.00,7000.00,10000.00,2000.00,200.00,1000.00,System Export,Q1 2024 data
+MARINE,20000.00,19000.00,10000.00,5000.00,1500.00,3000.00,4000.00,3000.00,500.00,3000.00,5000.00,1000.00,100.00,500.00,System Export,Q1 2024 data
+ACCIDENT,15000.00,14500.00,7500.00,3000.00,1000.00,2000.00,2500.00,1000.00,200.00,1000.00,5000.00,500.00,50.00,300.00,System Export,Q1 2024 data
+AVIATION,10000.00,9500.00,5000.00,2000.00,500.00,1000.00,1200.00,2000.00,300.00,2000.00,3000.00,500.00,50.00,200.00,System Export,Q1 2024 data

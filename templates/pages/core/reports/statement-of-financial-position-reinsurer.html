@@ -1,0 +1,944 @@
+{% extends "layouts/core_layout.html" %}
+
+{% block title %}Enterprise Financial Statements - Statement of Financial Position (Reinsurer){% endblock %}
+
+{% block sidebar %}
+    {% include "sidebars/reports.html" %}
+{% endblock %}
+
+{% block content %}
+    <div class="flex flex-col flex-1 overflow-y-auto max-w-full max-h-full p-2">
+        <div class="bg-white flex flex-col flex-1 shadow overflow-hidden max-h-full max-w-full rounded-sm">
+            <div class="flex justify-between px-4 py-5 sm:px-6">
+                <div>
+                    <h3 class="text-lg leading-6 font-medium text-gray-900">
+                        Statement of Financial Position (Reinsurer)
+                    </h3>
+                    <p class="mt-1 max-w-2xl text-sm text-gray-500">
+                        IFRS 17 Reinsurance Operations Balance Sheet
+                    </p>
+                </div>
+
+                <div class="flex space-x-2">
+                    <!-- Measurement Period Dropdown -->
+                    <div class="relative">
+                        <select id="measurement-period-select" 
+                                class="block w-48 pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md">
+                            <option value="">Select Measurement Period</option>
+                            {% for period in measurement_periods %}
+                                <option value="{{ period.id }}">{{ period.reporting_date|date:"F Y" }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <button class="flex items-center gap-2 text-sm px-3 py-1.5 bg-secondary-600 text-white rounded">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                             class="h-4 w-4" viewBox="0 0 16 16">
+                            <path d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5z"></path>
+                            <path d="M7.646 11.854a.5.5 0 0 0 .708 0l3-3a.5.5 0 0 0-.708-.708L8.5 10.293V1.5a.5.5 0 0 0-1 0v8.793L5.354 8.146a.5.5 0 1 0-.708.708l3 3z"></path>
+                        </svg>
+                        Export
+                    </button>
+                    <button class="flex items-center gap-2 text-sm px-3 py-1.5 bg-white border border-gray-300 rounded">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                             class="h-4 w-4" viewBox="0 0 16 16">
+                            <path d="M5 4a.5.5 0 0 0 0 1h6a.5.5 0 0 0 0-1H5zm-.5 2.5A.5.5 0 0 1 5 6h6a.5.5 0 0 1 0 1H5a.5.5 0 0 1-.5-.5zM5 8a.5.5 0 0 0 0 1h6a.5.5 0 0 0 0-1H5zm0 2a.5.5 0 0 0 0 1h3a.5.5 0 0 0 0-1H5z"></path>
+                            <path d="M2 2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V2zm10-1H4a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1z"></path>
+                        </svg>
+                        Print
+                    </button>
+                </div>
+            </div>
+
+            <!-- Tabbed interface for reinsurance balance sheet aspects -->
+            <div class="border-b border-gray-200">
+                <div class="flex space-x-4">
+                    <button type="button" data-tab="balance-sheet-tab"
+                            class="tab-button px-4 py-2 text-sm font-medium text-indigo-600 border-b-2 border-indigo-600 active">
+                        Balance Sheet
+                    </button>
+                    <button type="button" data-tab="reinsurance-assets-tab" class="tab-button px-4 py-2 text-sm font-medium text-gray-500 hover:text-gray-700">
+                        Reinsurance Assets
+                    </button>
+                    <button type="button" data-tab="reinsurance-liabilities-tab" class="tab-button px-4 py-2 text-sm font-medium text-gray-500 hover:text-gray-700">
+                        Reinsurance Liabilities
+                    </button>
+                    <button type="button" data-tab="cedant-analysis-tab" class="tab-button px-4 py-2 text-sm font-medium text-gray-500 hover:text-gray-700">
+                        Cedant Analysis
+                    </button>
+                    <button type="button" data-tab="notes-tab" class="tab-button px-4 py-2 text-sm font-medium text-gray-500 hover:text-gray-700">
+                        Notes
+                    </button>
+                </div>
+            </div>
+
+            <div class="py-4 max-h-full max-w-full overflow-hidden flex-1 flex flex-col">
+
+                <!-- Balance Sheet Tab -->
+                <div id="balance-sheet-tab" class="tab-pane max-h-full max-w-full overflow-hidden flex-1 flex flex-col">
+                    <div class="bg-white shadow-sm rounded-lg border border-gray-200 max-h-full max-w-full overflow-hidden flex-1 flex flex-col">
+                        <div class="px-6 py-4 border-b border-gray-200">
+                            <div class="flex justify-between items-center">
+                                <h3 class="text-lg font-semibold text-gray-900">Reinsurer Statement of Financial Position</h3>
+                                <p class="mt-1 max-w-2xl text-sm text-gray-500">As at December 31, 2024</p>
+                            </div>
+                        </div>
+                        <div class="flex-1 overflow-x-auto">
+                            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 p-6">
+                                <!-- Assets Column -->
+                                <div>
+                                    <h4 class="text-lg font-semibold text-gray-900 mb-4 bg-blue-50 p-3 rounded-lg">ASSETS</h4>
+                                    <table class="min-w-full">
+                                        <thead>
+                                            <tr class="bg-gray-50">
+                                                <th class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Description</th>
+                                                <th class="text-right text-xs font-medium text-gray-500 uppercase tracking-wider">2024</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody class="divide-y divide-gray-200">
+                                            <tr class="bg-blue-50">
+                                                <td class="text-sm font-medium text-gray-900">Current Assets</td>
+                                                <td class="text-sm text-gray-900 text-right font-medium">8,450,000</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="text-sm text-gray-900 pl-8">Cash and Cash Equivalents</td>
+                                                <td class="text-sm text-gray-900 text-right">1,250,000</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="text-sm text-gray-900 pl-8">Short-term Investments</td>
+                                                <td class="text-sm text-gray-900 text-right">2,850,000</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="text-sm text-gray-900 pl-8">Reinsurance Receivables from Cedants</td>
+                                                <td class="text-sm text-gray-900 text-right">3,180,000</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="text-sm text-gray-900 pl-8">Retrocession Recoverable</td>
+                                                <td class="text-sm text-gray-900 text-right">850,000</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="text-sm text-gray-900 pl-8">Accrued Investment Income</td>
+                                                <td class="text-sm text-gray-900 text-right">185,000</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="text-sm text-gray-900 pl-8">Other Current Assets</td>
+                                                <td class="text-sm text-gray-900 text-right">135,000</td>
+                                            </tr>
+                                            <tr class="bg-green-50">
+                                                <td class="text-sm font-medium text-gray-900">Non-Current Assets</td>
+                                                <td class="text-sm text-gray-900 text-right font-medium">6,850,000</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="text-sm text-gray-900 pl-8">Long-term Investments</td>
+                                                <td class="text-sm text-gray-900 text-right">5,850,000</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="text-sm text-gray-900 pl-8">Retrocession Contract Assets</td>
+                                                <td class="text-sm text-gray-900 text-right">650,000</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="text-sm text-gray-900 pl-8">Property, Plant and Equipment</td>
+                                                <td class="text-sm text-gray-900 text-right">285,000</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="text-sm text-gray-900 pl-8">Intangible Assets</td>
+                                                <td class="text-sm text-gray-900 text-right">45,000</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="text-sm text-gray-900 pl-8">Deferred Tax Assets</td>
+                                                <td class="text-sm text-gray-900 text-right">20,000</td>
+                                            </tr>
+                                            <tr class="bg-gray-100 border-t-2 border-gray-300">
+                                                <td class="text-sm font-bold text-gray-900">TOTAL ASSETS</td>
+                                                <td class="text-sm text-gray-900 text-right font-bold">15,300,000</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+
+                                <!-- Liabilities and Equity Column -->
+                                <div>
+                                    <h4 class="text-lg font-semibold text-gray-900 mb-4 bg-red-50 p-3 rounded-lg">LIABILITIES AND EQUITY</h4>
+                                    <table class="min-w-full">
+                                        <thead>
+                                            <tr class="bg-gray-50">
+                                                <th class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Description</th>
+                                                <th class="text-right text-xs font-medium text-gray-500 uppercase tracking-wider">2024</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody class="divide-y divide-gray-200">
+                                            <tr class="bg-red-50">
+                                                <td class="text-sm font-medium text-gray-900">Current Liabilities</td>
+                                                <td class="text-sm text-gray-900 text-right font-medium">4,850,000</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="text-sm text-gray-900 pl-8">Reinsurance Contract Liabilities - Current</td>
+                                                <td class="text-sm text-gray-900 text-right">3,850,000</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="text-sm text-gray-900 pl-8">Cedant Payables</td>
+                                                <td class="text-sm text-gray-900 text-right">650,000</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="text-sm text-gray-900 pl-8">Retrocession Payables</td>
+                                                <td class="text-sm text-gray-900 text-right">185,000</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="text-sm text-gray-900 pl-8">Accrued Expenses</td>
+                                                <td class="text-sm text-gray-900 text-right">125,000</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="text-sm text-gray-900 pl-8">Current Tax Liabilities</td>
+                                                <td class="text-sm text-gray-900 text-right">40,000</td>
+                                            </tr>
+                                            <tr class="bg-orange-50">
+                                                <td class="text-sm font-medium text-gray-900">Non-Current Liabilities</td>
+                                                <td class="text-sm text-gray-900 text-right font-medium">6,180,000</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="text-sm text-gray-900 pl-8">Reinsurance Contract Liabilities - Non-Current</td>
+                                                <td class="text-sm text-gray-900 text-right">5,850,000</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="text-sm text-gray-900 pl-8">Long-term Debt</td>
+                                                <td class="text-sm text-gray-900 text-right">250,000</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="text-sm text-gray-900 pl-8">Deferred Tax Liabilities</td>
+                                                <td class="text-sm text-gray-900 text-right">65,000</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="text-sm text-gray-900 pl-8">Employee Benefits</td>
+                                                <td class="text-sm text-gray-900 text-right">15,000</td>
+                                            </tr>
+                                            <tr class="bg-yellow-50">
+                                                <td class="text-sm font-medium text-gray-900">Total Liabilities</td>
+                                                <td class="text-sm text-gray-900 text-right font-medium">11,030,000</td>
+                                            </tr>
+                                            <tr class="bg-green-50">
+                                                <td class="text-sm font-medium text-gray-900">Shareholders' Equity</td>
+                                                <td class="text-sm text-gray-900 text-right font-medium">4,270,000</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="text-sm text-gray-900 pl-8">Share Capital</td>
+                                                <td class="text-sm text-gray-900 text-right">2,000,000</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="text-sm text-gray-900 pl-8">Retained Earnings</td>
+                                                <td class="text-sm text-gray-900 text-right">1,850,000</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="text-sm text-gray-900 pl-8">Other Comprehensive Income</td>
+                                                <td class="text-sm text-gray-900 text-right">285,000</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="text-sm text-gray-900 pl-8">Reinsurance Risk Reserve</td>
+                                                <td class="text-sm text-gray-900 text-right">135,000</td>
+                                            </tr>
+                                            <tr class="bg-gray-100 border-t-2 border-gray-300">
+                                                <td class="text-sm font-bold text-gray-900">TOTAL LIABILITIES AND EQUITY</td>
+                                                <td class="text-sm text-gray-900 text-right font-bold">15,300,000</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Reinsurance Liabilities Tab -->
+                <div id="reinsurance-liabilities-tab" class="tab-pane hidden max-h-full max-w-full overflow-hidden flex-1 flex flex-col">
+                    <div class="bg-white shadow-sm rounded-lg border border-gray-200 max-h-full max-w-full overflow-hidden flex-1 flex flex-col">
+                        <div class="px-6 py-4 border-b border-gray-200">
+                            <h3 class="text-lg font-semibold text-gray-900">Reinsurance Liabilities Analysis</h3>
+                            <p class="mt-1 max-w-2xl text-sm text-gray-500">Detailed breakdown of reinsurance contract liabilities under IFRS 17</p>
+                        </div>
+                        <div class="overflow-x-auto flex-1">
+                            <table class="min-w-full divide-y divide-gray-200">
+                                <thead class="bg-gray-50">
+                                    <tr>
+                                        <th class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Liability Component</th>
+                        <th class="text-right text-xs font-medium text-gray-500 uppercase tracking-wider">LRC </th>
+                        <th class="text-right text-xs font-medium text-gray-500 uppercase tracking-wider">LIC</th>
+                        <th class="text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Total</th>
+                        <th class="text-right text-xs font-medium text-gray-500 uppercase tracking-wider">% of Total</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="bg-white divide-y divide-gray-200">
+                                    <tr class="bg-blue-50">
+                                        <td class="whitespace-nowrap text-sm font-medium text-gray-900">Fulfillment Cash Flows</td>
+                        <td class="whitespace-nowrap text-sm text-gray-900 text-right">6,850,000</td>
+                        <td class="whitespace-nowrap text-sm text-gray-900 text-right">2,180,000</td>
+                        <td class="whitespace-nowrap text-sm text-gray-900 text-right font-medium">9,030,000</td>
+                        <td class="whitespace-nowrap text-sm text-gray-900 text-right">92.1%</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="whitespace-nowrap text-sm text-gray-900 pl-8">Present Value of Future Cash Flows</td>
+                        <td class="whitespace-nowrap text-sm text-gray-900 text-right">7,250,000</td>
+                        <td class="whitespace-nowrap text-sm text-gray-900 text-right">2,350,000</td>
+                        <td class="whitespace-nowrap text-sm text-gray-900 text-right">9,600,000</td>
+                        <td class="whitespace-nowrap text-sm text-gray-900 text-right">97.9%</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="whitespace-nowrap text-sm text-gray-900 pl-8">Risk Adjustment for Non-Financial Risk</td>
+                        <td class="whitespace-nowrap text-sm text-gray-900 text-right">485,000</td>
+                        <td class="whitespace-nowrap text-sm text-gray-900 text-right">185,000</td>
+                        <td class="whitespace-nowrap text-sm text-gray-900 text-right">670,000</td>
+                        <td class="whitespace-nowrap text-sm text-gray-900 text-right">6.8%</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="whitespace-nowrap text-sm text-gray-900 pl-8">Discount Rate Adjustment</td>
+                        <td class="whitespace-nowrap text-sm text-gray-900 text-right">(885,000)</td>
+                        <td class="whitespace-nowrap text-sm text-gray-900 text-right">(355,000)</td>
+                        <td class="whitespace-nowrap text-sm text-gray-900 text-right">(1,240,000)</td>
+                        <td class="whitespace-nowrap text-sm text-gray-900 text-right">-12.6%</td>
+                                    </tr>
+                                    <tr class="bg-green-50">
+                                        <td class="whitespace-nowrap text-sm font-medium text-gray-900">Contractual Service Margin</td>
+                        <td class="whitespace-nowrap text-sm text-gray-900 text-right">650,000</td>
+                        <td class="whitespace-nowrap text-sm text-gray-900 text-right">-</td>
+                        <td class="whitespace-nowrap text-sm text-gray-900 text-right font-medium">650,000</td>
+                        <td class="whitespace-nowrap text-sm text-gray-900 text-right">6.6%</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="whitespace-nowrap text-sm text-gray-900 pl-8">Initial CSM Recognition</td>
+                        <td class="whitespace-nowrap text-sm text-gray-900 text-right">850,000</td>
+                        <td class="whitespace-nowrap text-sm text-gray-900 text-right">-</td>
+                        <td class="whitespace-nowrap text-sm text-gray-900 text-right">850,000</td>
+                        <td class="whitespace-nowrap text-sm text-gray-900 text-right">8.7%</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="whitespace-nowrap text-sm text-gray-900 pl-8">CSM Amortization</td>
+                        <td class="whitespace-nowrap text-sm text-gray-900 text-right">(200,000)</td>
+                        <td class="whitespace-nowrap text-sm text-gray-900 text-right">-</td>
+                        <td class="whitespace-nowrap text-sm text-gray-900 text-right">(200,000)</td>
+                        <td class="whitespace-nowrap text-sm text-gray-900 text-right">-2.0%</td>
+                                    </tr>
+                                    <tr class="bg-yellow-50">
+                                        <td class="whitespace-nowrap text-sm font-medium text-gray-900">Loss Component</td>
+                        <td class="whitespace-nowrap text-sm text-gray-900 text-right">20,000</td>
+                        <td class="whitespace-nowrap text-sm text-gray-900 text-right">-</td>
+                        <td class="whitespace-nowrap text-sm text-gray-900 text-right font-medium">20,000</td>
+                        <td class="whitespace-nowrap text-sm text-gray-900 text-right">0.2%</td>
+                                    </tr>
+                                    <tr class="bg-gray-100 border-t-2 border-gray-300">
+                                        <td class="whitespace-nowrap text-sm font-bold text-gray-900">Total Reinsurance Contract Liabilities</td>
+                        <td class="whitespace-nowrap text-sm text-gray-900 text-right font-bold">7,520,000</td>
+                        <td class="whitespace-nowrap text-sm text-gray-900 text-right font-bold">2,180,000</td>
+                        <td class="whitespace-nowrap text-sm text-gray-900 text-right font-bold">9,700,000</td>
+                        <td class="whitespace-nowrap text-sm text-gray-900 text-right font-bold">100.0%</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Cedant Analysis Tab -->
+                <div id="cedant-analysis-tab" class="tab-pane hidden max-h-full max-w-full overflow-hidden flex-1 flex flex-col">
+                    <div class="bg-white shadow-sm rounded-lg border border-gray-200 max-h-full max-w-full overflow-hidden flex-1 flex flex-col">
+                        <div class="px-6 py-4 border-b border-gray-200">
+                            <h3 class="text-lg font-semibold text-gray-900">Cedant Portfolio Analysis</h3>
+                            <p class="mt-1 max-w-2xl text-sm text-gray-500">Analysis of reinsurance exposure by cedant and geographic region</p>
+                        </div>
+                        <div class="overflow-x-auto flex-1">
+                            <table class="min-w-full divide-y divide-gray-200">
+                                <thead class="bg-gray-50">
+                                    <tr>
+                                        <th class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Cedant / Type</th>
+                    <th class="text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Premium Volume</th>
+                    <th class="text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Outstanding Claims</th>
+                    <th class="text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Credit Rating</th>
+                    <th class="text-right text-xs font-medium text-gray-500 uppercase tracking-wider">% of Portfolio</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="bg-white divide-y divide-gray-200">
+                                    <tr class="bg-blue-50">
+                                        <td class="whitespace-nowrap text-sm font-medium text-gray-900">North America</td>
+                        <td class="whitespace-nowrap text-sm text-gray-900 text-right font-medium">4,850,000</td>
+                        <td class="whitespace-nowrap text-sm text-gray-900 text-right font-medium">1,680,000</td>
+                        <td class="whitespace-nowrap text-sm text-gray-900 text-right font-medium">A+</td>
+                        <td class="whitespace-nowrap text-sm text-gray-900 text-right font-medium">42.5%</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="whitespace-nowrap text-sm text-gray-900 pl-8">ABC Insurance Corp</td>
+                        <td class="whitespace-nowrap text-sm text-gray-900 text-right">2,180,000</td>
+                        <td class="whitespace-nowrap text-sm text-gray-900 text-right">785,000</td>
+                        <td class="whitespace-nowrap text-sm text-gray-900 text-right">AA-</td>
+                        <td class="whitespace-nowrap text-sm text-gray-900 text-right">19.1%</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="whitespace-nowrap text-sm text-gray-900 pl-8">XYZ Mutual</td>
+                        <td class="whitespace-nowrap text-sm text-gray-900 text-right">1,650,000</td>
+                        <td class="whitespace-nowrap text-sm text-gray-900 text-right">580,000</td>
+                        <td class="whitespace-nowrap text-sm text-gray-900 text-right">A+</td>
+                        <td class="whitespace-nowrap text-sm text-gray-900 text-right">14.5%</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="whitespace-nowrap text-sm text-gray-900 pl-8">Other North American</td>
+                        <td class="whitespace-nowrap text-sm text-gray-900 text-right">1,020,000</td>
+                        <td class="whitespace-nowrap text-sm text-gray-900 text-right">315,000</td>
+                        <td class="whitespace-nowrap text-sm text-gray-900 text-right">A</td>
+                        <td class="whitespace-nowrap text-sm text-gray-900 text-right">8.9%</td>
+                                    </tr>
+                                    <tr class="bg-green-50">
+                                        <td class="whitespace-nowrap text-sm font-medium text-gray-900">Europe</td>
+                        <td class="whitespace-nowrap text-sm text-gray-900 text-right font-medium">3,680,000</td>
+                        <td class="whitespace-nowrap text-sm text-gray-900 text-right font-medium">1,285,000</td>
+                        <td class="whitespace-nowrap text-sm text-gray-900 text-right font-medium">A</td>
+                        <td class="whitespace-nowrap text-sm text-gray-900 text-right font-medium">32.3%</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="whitespace-nowrap text-sm text-gray-900 pl-8">European Re Ltd</td>
+                        <td class="whitespace-nowrap text-sm text-gray-900 text-right">1,850,000</td>
+                        <td class="whitespace-nowrap text-sm text-gray-900 text-right">650,000</td>
+                        <td class="whitespace-nowrap text-sm text-gray-900 text-right">A+</td>
+                        <td class="whitespace-nowrap text-sm text-gray-900 text-right">16.2%</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="whitespace-nowrap text-sm text-gray-900 pl-8">Continental Insurance</td>
+                        <td class="whitespace-nowrap text-sm text-gray-900 text-right">1,180,000</td>
+                        <td class="whitespace-nowrap text-sm text-gray-900 text-right">420,000</td>
+                        <td class="whitespace-nowrap text-sm text-gray-900 text-right">A</td>
+                        <td class="whitespace-nowrap text-sm text-gray-900 text-right">10.3%</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="whitespace-nowrap text-sm text-gray-900 pl-8">Other European</td>
+                        <td class="whitespace-nowrap text-sm text-gray-900 text-right">650,000</td>
+                        <td class="whitespace-nowrap text-sm text-gray-900 text-right">215,000</td>
+                        <td class="whitespace-nowrap text-sm text-gray-900 text-right">A-</td>
+                        <td class="whitespace-nowrap text-sm text-gray-900 text-right">5.7%</td>
+                                    </tr>
+                                    <tr class="bg-yellow-50">
+                                        <td class="whitespace-nowrap text-sm font-medium text-gray-900">Asia Pacific</td>
+                        <td class="whitespace-nowrap text-sm text-gray-900 text-right font-medium">2,870,000</td>
+                        <td class="whitespace-nowrap text-sm text-gray-900 text-right font-medium">985,000</td>
+                        <td class="whitespace-nowrap text-sm text-gray-900 text-right font-medium">A-</td>
+                        <td class="whitespace-nowrap text-sm text-gray-900 text-right font-medium">25.2%</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="whitespace-nowrap text-sm text-gray-900 pl-8">Asia General Insurance</td>
+                        <td class="whitespace-nowrap text-sm text-gray-900 text-right">1,450,000</td>
+                        <td class="whitespace-nowrap text-sm text-gray-900 text-right">485,000</td>
+                        <td class="whitespace-nowrap text-sm text-gray-900 text-right">A</td>
+                        <td class="whitespace-nowrap text-sm text-gray-900 text-right">12.7%</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="whitespace-nowrap text-sm text-gray-900 pl-8">Pacific Re</td>
+                        <td class="whitespace-nowrap text-sm text-gray-900 text-right">920,000</td>
+                        <td class="whitespace-nowrap text-sm text-gray-900 text-right">320,000</td>
+                        <td class="whitespace-nowrap text-sm text-gray-900 text-right">A-</td>
+                        <td class="whitespace-nowrap text-sm text-gray-900 text-right">8.1%</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="whitespace-nowrap text-sm text-gray-900 pl-8">Other Asia Pacific</td>
+                        <td class="whitespace-nowrap text-sm text-gray-900 text-right">500,000</td>
+                        <td class="whitespace-nowrap text-sm text-gray-900 text-right">180,000</td>
+                        <td class="whitespace-nowrap text-sm text-gray-900 text-right">BBB+</td>
+                        <td class="whitespace-nowrap text-sm text-gray-900 text-right">4.4%</td>
+                                    </tr>
+                                    <tr class="bg-gray-100 border-t-2 border-gray-300">
+                                        <td class="whitespace-nowrap text-sm font-bold text-gray-900">Total Portfolio</td>
+                        <td class="whitespace-nowrap text-sm text-gray-900 text-right font-bold">11,400,000</td>
+                        <td class="whitespace-nowrap text-sm text-gray-900 text-right font-bold">3,950,000</td>
+                        <td class="whitespace-nowrap text-sm text-gray-900 text-right font-bold">A</td>
+                        <td class="whitespace-nowrap text-sm text-gray-900 text-right font-bold">100.0%</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Notes Tab -->
+                <div id="notes-tab" class="tab-pane hidden max-h-full max-w-full overflow-hidden flex-1 flex flex-col">
+                    <div class="bg-white shadow-sm rounded-lg border border-gray-200 max-h-full max-w-full overflow-hidden flex-1 flex flex-col">
+                        <div class="px-6 py-4 border-b border-gray-200">
+                            <h3 class="text-lg font-semibold text-gray-900">Notes to Reinsurer Financial Position</h3>
+                            <p class="mt-1 max-w-2xl text-sm text-gray-500">Key accounting policies and significant estimates</p>
+                        </div>
+                        <div class="p-6 overflow-y-auto flex-1">
+                            <div class="space-y-6">
+                                <div class="bg-blue-50 p-4 rounded-lg">
+                                    <h4 class="text-md font-semibold text-gray-900 mb-2">1. Basis of Preparation</h4>
+                                    <p class="text-sm text-gray-700 mb-2">
+                                        The reinsurer financial statements have been prepared in accordance with IFRS 17 'Insurance Contracts' and other applicable International Financial Reporting Standards. The reinsurance contracts are measured using the General Measurement Model (GMM).
+                                    </p>
+                                    <ul class="text-sm text-gray-700 list-disc list-inside space-y-1">
+                                        <li>Reinsurance contracts held are measured separately from reinsurance contracts issued</li>
+                                        <li>The entity applies the risk mitigation option where applicable</li>
+                                        <li>Discount rates are based on current observable market data</li>
+                                    </ul>
+                                </div>
+
+                                <div class="bg-green-50 p-4 rounded-lg">
+                                    <h4 class="text-md font-semibold text-gray-900 mb-2">2. Reinsurance Contract Assets and Liabilities</h4>
+                                    <p class="text-sm text-gray-700 mb-2">
+                                        Reinsurance contract assets represent the net position where the fulfillment cash flows and any contractual service margin exceed the carrying amount of the reinsurance contract liabilities.
+                                    </p>
+                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-3">
+                                        <div>
+                                            <h5 class="font-medium text-gray-900">Key Components:</h5>
+                                            <ul class="text-sm text-gray-700 list-disc list-inside mt-1">
+                                                <li>Present value of future cash flows</li>
+                                                <li>Risk adjustment for non-financial risk</li>
+                                                <li>Contractual service margin (CSM)</li>
+                                            </ul>
+                                        </div>
+                                        <div>
+                                            <h5 class="font-medium text-gray-900">Measurement Approach:</h5>
+                                            <ul class="text-sm text-gray-700 list-disc list-inside mt-1">
+                                                <li>Bottom-up approach for discount rates</li>
+                                                <li>Current estimates at each reporting date</li>
+                                                <li>Systematic allocation of CSM</li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="bg-yellow-50 p-4 rounded-lg">
+                                    <h4 class="text-md font-semibold text-gray-900 mb-2">3. Credit Risk and Cedant Concentration</h4>
+                                    <p class="text-sm text-gray-700 mb-2">
+                                        The reinsurer is exposed to credit risk from cedants and retrocessionaires. Credit risk is managed through:
+                                    </p>
+                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-3">
+                                        <div>
+                                            <h5 class="font-medium text-gray-900">Risk Management:</h5>
+                                            <ul class="text-sm text-gray-700 list-disc list-inside mt-1">
+                                                <li>Credit rating requirements (minimum A-)</li>
+                                                <li>Regular monitoring of cedant financial health</li>
+                                                <li>Diversification across geographic regions</li>
+                                                <li>Collateral and security arrangements</li>
+                                            </ul>
+                                        </div>
+                                        <div>
+                                            <h5 class="font-medium text-gray-900">Concentration Limits:</h5>
+                                            <ul class="text-sm text-gray-700 list-disc list-inside mt-1">
+                                                <li>Maximum 25% exposure to single cedant</li>
+                                                <li>Geographic diversification requirements</li>
+                                                <li>Regular stress testing and scenario analysis</li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="bg-red-50 p-4 rounded-lg">
+                                    <h4 class="text-md font-semibold text-gray-900 mb-2">4. Retrocession Arrangements</h4>
+                                    <p class="text-sm text-gray-700 mb-2">
+                                        The reinsurer enters into retrocession contracts to manage its risk exposure and optimize capital efficiency:
+                                    </p>
+                                    <div class="mt-3">
+                                        <table class="min-w-full text-sm">
+                                            <thead>
+                                                <tr class="bg-gray-100">
+                                                    <th class="text-left font-medium text-gray-900">Retrocession Type</th>
+                        <th class="text-right font-medium text-gray-900">Coverage ($'000)</th>
+                        <th class="text-right font-medium text-gray-900">% of Portfolio</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody class="divide-y divide-gray-200">
+                                                <tr>
+                                                    <td class="text-gray-700">Quota Share</td>
+                        <td class="text-right text-gray-700">850,000</td>
+                        <td class="text-right text-gray-700">56.7%</td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="text-gray-700">Surplus</td>
+                        <td class="text-right text-gray-700">450,000</td>
+                        <td class="text-right text-gray-700">30.0%</td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="text-gray-700">Catastrophe XoL</td>
+                        <td class="text-right text-gray-700">200,000</td>
+                        <td class="text-right text-gray-700">13.3%</td>
+                                                </tr>
+                                                <tr class="bg-gray-50 font-medium">
+                                                    <td class="text-gray-900">Total</td>
+                        <td class="text-right text-gray-900">1,500,000</td>
+                        <td class="text-right text-gray-900">100.0%</td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+
+                                <div class="bg-purple-50 p-4 rounded-lg">
+                                    <h4 class="text-md font-semibold text-gray-900 mb-2">5. Significant Estimates and Judgments</h4>
+                                    <p class="text-sm text-gray-700 mb-2">
+                                        Key areas requiring management judgment and estimates include:
+                                    </p>
+                                    <div class="space-y-3 mt-3">
+                                        <div>
+                                            <h5 class="font-medium text-gray-900">Discount Rates:</h5>
+                                            <p class="text-sm text-gray-700">Current risk-free rates adjusted for liquidity characteristics of reinsurance liabilities. Average rate: 4.2% (2023: 3.8%)</p>
+                                        </div>
+                                        <div>
+                                            <h5 class="font-medium text-gray-900">Risk Adjustment:</h5>
+                                            <p class="text-sm text-gray-700">Confidence level of 75% applied consistently across all reinsurance contracts, reflecting the entity's risk appetite.</p>
+                                        </div>
+                                        <div>
+                                            <h5 class="font-medium text-gray-900">CSM Allocation:</h5>
+                                            <p class="text-sm text-gray-700">Based on coverage units that reflect the quantity of benefits and expected period of coverage for each reinsurance contract.</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Reinsurance Assets Tab -->
+                <div id="reinsurance-assets-tab" class="tab-pane hidden max-h-full max-w-full overflow-hidden flex-1 flex flex-col">
+                    <div class="bg-white shadow-sm rounded-lg border border-gray-200 max-h-full max-w-full overflow-hidden flex-1 flex flex-col">
+                        <div class="px-6 py-4 border-b border-gray-200">
+                            <h3 class="text-lg font-semibold text-gray-900">Reinsurance Assets Analysis</h3>
+                            <p class="mt-1 max-w-2xl text-sm text-gray-500">Detailed breakdown of reinsurance contract assets and recoverable amounts</p>
+                        </div>
+                        <div class="overflow-x-auto flex-1">
+                            <table class="min-w-full divide-y divide-gray-200">
+                                <thead class="bg-gray-50">
+                                    <tr>
+                                        <th class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Asset Component</th>
+                    <th class="text-right text-xs font-medium text-gray-500 uppercase tracking-wider">2024 </th>
+                                    </tr>
+                                </thead>
+                                <tbody class="bg-white divide-y divide-gray-200">
+                                    <tr class="bg-blue-50">
+                                        <td class="whitespace-nowrap text-sm font-medium text-gray-900">Reinsurance Contract Assets</td>
+                        <td class="whitespace-nowrap text-sm text-gray-900 text-right font-medium">1,850,000</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="whitespace-nowrap text-sm text-gray-900 pl-8">Present Value of Future Cash Flows</td>
+                        <td class="whitespace-nowrap text-sm text-gray-900 text-right">1,650,000</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="whitespace-nowrap text-sm text-gray-900 pl-8">Risk Adjustment</td>
+                        <td class="whitespace-nowrap text-sm text-gray-900 text-right">200,000</td>
+                                    </tr>
+                                    <tr class="bg-green-50">
+                                        <td class="whitespace-nowrap text-sm font-medium text-gray-900">Retrocession Recoverable</td>
+                        <td class="whitespace-nowrap text-sm text-gray-900 text-right font-medium">1,500,000</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="whitespace-nowrap text-sm text-gray-900 pl-8">Outstanding Claims Recovery</td>
+                        <td class="whitespace-nowrap text-sm text-gray-900 text-right">950,000</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="whitespace-nowrap text-sm text-gray-900 pl-8">Unearned Premium Recovery</td>
+                        <td class="whitespace-nowrap text-sm text-gray-900 text-right">550,000</td>
+                                    </tr>
+                                    <tr class="bg-yellow-50">
+                                        <td class="whitespace-nowrap text-sm font-medium text-gray-900">Reinsurance Receivables</td>
+                        <td class="whitespace-nowrap text-sm text-gray-900 text-right font-medium">2,180,000</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="whitespace-nowrap text-sm text-gray-900 pl-8">Premium Receivables from Cedants</td>
+                        <td class="whitespace-nowrap text-sm text-gray-900 text-right">1,680,000</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="whitespace-nowrap text-sm text-gray-900 pl-8">Accrued Reinsurance Income</td>
+                        <td class="whitespace-nowrap text-sm text-gray-900 text-right">350,000</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="whitespace-nowrap text-sm text-gray-900 pl-8">Other Reinsurance Receivables</td>
+                        <td class="whitespace-nowrap text-sm text-gray-900 text-right">150,000</td>
+                                    </tr>
+                                    <tr class="bg-purple-50">
+                                        <td class="whitespace-nowrap text-sm font-medium text-gray-900">Deferred Acquisition Costs</td>
+                        <td class="whitespace-nowrap text-sm text-gray-900 text-right font-medium">320,000</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="whitespace-nowrap text-sm text-gray-900 pl-8">Ceding Commission Receivable</td>
+                        <td class="whitespace-nowrap text-sm text-gray-900 text-right">180,000</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="whitespace-nowrap text-sm text-gray-900 pl-8">Brokerage and Commission Costs</td>
+                        <td class="whitespace-nowrap text-sm text-gray-900 text-right">140,000</td>
+                                    </tr>
+                                    <tr class="bg-gray-100 border-t-2 border-gray-300">
+                                        <td class="whitespace-nowrap text-sm font-bold text-gray-900">Total Reinsurance Assets</td>
+                        <td class="whitespace-nowrap text-sm text-gray-900 text-right font-bold">5,850,000</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Tab functionality
+        const tabButtons = document.querySelectorAll('[data-tab]');
+        const tabContents = document.querySelectorAll('.tab-pane');
+        
+        tabButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                const targetTab = this.getAttribute('data-tab');
+                
+                // Remove active classes from all buttons
+                 tabButtons.forEach(btn => {
+                     btn.classList.remove('text-indigo-600', 'border-indigo-600', 'active');
+                     btn.classList.add('text-gray-500', 'hover:text-gray-700');
+                 });
+                 
+                 // Add active class to clicked button
+                this.classList.remove('text-gray-500', 'hover:text-gray-700');
+                this.classList.add('text-indigo-600', 'border-indigo-600', 'active');
+                
+                // Hide all tab contents
+                tabContents.forEach(content => {
+                    content.classList.add('hidden');
+                });
+                
+                // Show target tab content
+                const targetContent = document.getElementById(targetTab);
+                if (targetContent) {
+                    targetContent.classList.remove('hidden');
+                }
+            });
+         });
+         
+         // Show default tab
+         if (tabContents.length > 0) {
+             tabContents[0].classList.remove('hidden');
+         }
+         if (tabButtons.length > 0) {
+             tabButtons[0].classList.add('text-indigo-600', 'border-indigo-600', 'active');
+             tabButtons[0].classList.remove('text-gray-500', 'hover:text-gray-700');
+         }
+         
+         // Measurement period change handler
+         const measurementPeriodSelect = document.getElementById('measurement-period-select');
+         if (measurementPeriodSelect) {
+             measurementPeriodSelect.addEventListener('change', function() {
+                 const selectedPeriod = this.value;
+                 if (selectedPeriod) {
+                     console.log('Selected measurement period:', selectedPeriod);
+                     // Add logic to filter data based on selected period
+                 }
+             });
+         }
+     });
+
+    // Measurement period change handler
+    function handleMeasurementPeriodChange() {
+        const select = document.getElementById('measurement-period-select');
+        const selectedPeriod = select.value;
+        
+        // Here you would typically make an AJAX call to update the data
+        console.log('Measurement period changed to:', selectedPeriod);
+        
+        // Show loading state
+        const tables = document.querySelectorAll('table tbody');
+        tables.forEach(tbody => {
+            tbody.style.opacity = '0.5';
+        });
+        
+        // Simulate data loading
+        setTimeout(() => {
+            tables.forEach(tbody => {
+                tbody.style.opacity = '1';
+            });
+        }, 500);
+    }
+
+    // Export functionality
+    function exportData(format) {
+        const activeTab = document.querySelector('.tab-pane:not(.hidden)');
+        const tabTitle = activeTab ? activeTab.querySelector('h3').textContent : 'Reinsurer Financial Position';
+        
+        if (format === 'excel') {
+            // Export to Excel logic would go here
+            alert(`Exporting ${tabTitle} to Excel...`);
+        } else if (format === 'pdf') {
+            // Export to PDF logic would go here
+            alert(`Exporting ${tabTitle} to PDF...`);
+        }
+    }
+
+    // Print functionality
+    function printReport() {
+        const activeTab = document.querySelector('.tab-pane:not(.hidden)');
+        if (activeTab) {
+            const printWindow = window.open('', '_blank');
+            const printContent = `
+                <!DOCTYPE html>
+                <html>
+                <head>
+                    <title>Reinsurer Statement of Financial Position</title>
+                    <style>
+                        body { font-family: Arial, sans-serif; margin: 20px; }
+                        table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+                        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+                        th { background-color: #f5f5f5; font-weight: bold; }
+                        .text-right { text-align: right; }
+                        .font-bold { font-weight: bold; }
+                        h1, h2, h3 { color: #333; }
+                        @media print { body { margin: 0; } }
+                    </style>
+                </head>
+                <body>
+                    <h1>Reinsurer Statement of Financial Position</h1>
+                    ${activeTab.innerHTML}
+                </body>
+                </html>
+            `;
+            printWindow.document.write(printContent);
+            printWindow.document.close();
+            printWindow.print();
+        }
+    }
+
+    // Initialize the page
+    document.addEventListener('DOMContentLoaded', function() {
+        // Show the first tab by default
+        showTab('balance-sheet-tab');
+        
+        // Add event listener for measurement period dropdown
+        const measurementSelect = document.getElementById('measurement-period-select');
+        if (measurementSelect) {
+            measurementSelect.addEventListener('change', handleMeasurementPeriodChange);
+        }
+    });
+</script>
+
+{% endblock content %}
+                    <div class="bg-white shadow-sm rounded-lg border border-gray-200 max-h-full max-w-full overflow-hidden flex-1 flex flex-col">
+                        <div class="px-6 py-4 border-b border-gray-200">
+                            <h3 class="text-lg font-semibold text-gray-900">Reinsurance Assets Analysis</h3>
+                            <p class="mt-1 max-w-2xl text-sm text-gray-500">Detailed breakdown of reinsurance-specific assets</p>
+                        </div>
+                        <div class="overflow-x-auto flex-1">
+                            <table class="min-w-full divide-y divide-gray-200">
+                                <thead class="bg-gray-50">
+                                    <tr>
+                                        <th class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Asset Category</th>
+                                <th class="text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Gross Amount ($'000)</th>
+                                <th class="text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Allowances ($'000)</th>
+                                <th class="text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Net Amount ($'000)</th>
+                                <th class="text-right text-xs font-medium text-gray-500 uppercase tracking-wider">% of Total Assets</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="bg-white divide-y divide-gray-200">
+                                    <tr class="bg-blue-50">
+                                        <td class="whitespace-nowrap text-sm font-medium text-gray-900">Reinsurance Receivables</td>
+                                <td class="whitespace-nowrap text-sm text-gray-900 text-right">3,250,000</td>
+                                <td class="whitespace-nowrap text-sm text-gray-900 text-right">(70,000)</td>
+                                <td class="whitespace-nowrap text-sm text-gray-900 text-right font-medium">3,180,000</td>
+                                <td class="whitespace-nowrap text-sm text-gray-900 text-right">20.8%</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="whitespace-nowrap text-sm text-gray-900 pl-8">Premium Receivables from Cedants</td>
+                                <td class="whitespace-nowrap text-sm text-gray-900 text-right">2,180,000</td>
+                                <td class="whitespace-nowrap text-sm text-gray-900 text-right">(45,000)</td>
+                                <td class="whitespace-nowrap text-sm text-gray-900 text-right">2,135,000</td>
+                                <td class="whitespace-nowrap text-sm text-gray-900 text-right">14.0%</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="whitespace-nowrap text-sm text-gray-900 pl-8">Profit Sharing Receivables</td>
+                                <td class="whitespace-nowrap text-sm text-gray-900 text-right">685,000</td>
+                                <td class="whitespace-nowrap text-sm text-gray-900 text-right">(15,000)</td>
+                                <td class="whitespace-nowrap text-sm text-gray-900 text-right">670,000</td>
+                                <td class="whitespace-nowrap text-sm text-gray-900 text-right">4.4%</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="whitespace-nowrap text-sm text-gray-900 pl-8">Experience Adjustment Receivables</td>
+                                <td class="whitespace-nowrap text-sm text-gray-900 text-right">385,000</td>
+                                <td class="whitespace-nowrap text-sm text-gray-900 text-right">(10,000)</td>
+                                <td class="whitespace-nowrap text-sm text-gray-900 text-right">375,000</td>
+                                <td class="whitespace-nowrap text-sm text-gray-900 text-right">2.5%</td>
+                                    </tr>
+                                    <tr class="bg-green-50">
+                                        <td class="whitespace-nowrap text-sm font-medium text-gray-900">Retrocession Assets</td>
+                                <td class="whitespace-nowrap text-sm text-gray-900 text-right">1,520,000</td>
+                                <td class="whitespace-nowrap text-sm text-gray-900 text-right">(20,000)</td>
+                                <td class="whitespace-nowrap text-sm text-gray-900 text-right font-medium">1,500,000</td>
+                                <td class="whitespace-nowrap text-sm text-gray-900 text-right">9.8%</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="whitespace-nowrap text-sm text-gray-900 pl-8">Retrocession Recoverable - Current</td>
+                                <td class="whitespace-nowrap text-sm text-gray-900 text-right">865,000</td>
+                                <td class="whitespace-nowrap text-sm text-gray-900 text-right">(15,000)</td>
+                                <td class="whitespace-nowrap text-sm text-gray-900 text-right">850,000</td>
+                                <td class="whitespace-nowrap text-sm text-gray-900 text-right">5.6%</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="whitespace-nowrap text-sm text-gray-900 pl-8">Retrocession Contract Assets</td>
+                                <td class="whitespace-nowrap text-sm text-gray-900 text-right">655,000</td>
+                                <td class="whitespace-nowrap text-sm text-gray-900 text-right">(5,000)</td>
+                                <td class="whitespace-nowrap text-sm text-gray-900 text-right">650,000</td>
+                                <td class="whitespace-nowrap text-sm text-gray-900 text-right">4.2%</td>
+                                    </tr>
+                                    <tr class="bg-yellow-50">
+                                        <td class="whitespace-nowrap text-sm font-medium text-gray-900">Investment Assets</td>
+                                <td class="whitespace-nowrap text-sm text-gray-900 text-right">8,700,000</td>
+                                <td class="whitespace-nowrap text-sm text-gray-900 text-right">-</td>
+                                <td class="whitespace-nowrap text-sm text-gray-900 text-right font-medium">8,700,000</td>
+                                <td class="whitespace-nowrap text-sm text-gray-900 text-right">56.9%</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="whitespace-nowrap text-sm text-gray-900 pl-8">Government Bonds</td>
+                                <td class="whitespace-nowrap text-sm text-gray-900 text-right">4,350,000</td>
+                                <td class="whitespace-nowrap text-sm text-gray-900 text-right">-</td>
+                                <td class="whitespace-nowrap text-sm text-gray-900 text-right">4,350,000</td>
+                                <td class="whitespace-nowrap text-sm text-gray-900 text-right">28.4%</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="whitespace-nowrap text-sm text-gray-900 pl-8">Corporate Bonds</td>
+                                <td class="whitespace-nowrap text-sm text-gray-900 text-right">2,850,000</td>
+                                <td class="whitespace-nowrap text-sm text-gray-900 text-right">-</td>
+                                <td class="whitespace-nowrap text-sm text-gray-900 text-right">2,850,000</td>
+                                <td class="whitespace-nowrap text-sm text-gray-900 text-right">18.6%</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="whitespace-nowrap text-sm text-gray-900 pl-8">Equity Securities</td>
+                                        <td class="whitespace-nowrap text-sm text-gray-900 text-right">1,500,000</td>
+                                        <td class="whitespace-nowrap text-sm text-gray-900 text-right">-</td>
+                                        <td class="whitespace-nowrap text-sm text-gray-900 text-right">1,500,000</td>
+                                        <td class="whitespace-nowrap text-sm text-gray-900 text-right">9.8%</td>
+                                    </tr>
+                                    <tr class="bg-orange-50">
+                                        <td class="whitespace-nowrap text-sm font-medium text-gray-900">Other Assets</td>
+                                        <td class="whitespace-nowrap text-sm text-gray-900 text-right">1,920,000</td>
+                                        <td class="whitespace-nowrap text-sm text-gray-900 text-right">-</td>
+                                        <td class="whitespace-nowrap text-sm text-gray-900 text-right font-medium">1,920,000</td>
+                                        <td class="whitespace-nowrap text-sm text-gray-900 text-right">12.5%</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="whitespace-nowrap text-sm text-gray-900 pl-8">Cash and Cash Equivalents</td>
+                                        <td class="whitespace-nowrap text-sm text-gray-900 text-right">1,250,000</td>
+                                        <td class="whitespace-nowrap text-sm text-gray-900 text-right">-</td>
+                                        <td class="whitespace-nowrap text-sm text-gray-900 text-right">1,250,000</td>
+                                        <td class="whitespace-nowrap text-sm text-gray-900 text-right">8.2%</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="whitespace-nowrap text-sm text-gray-900 pl-8">Property, Plant and Equipment</td>
+                                        <td class="whitespace-nowrap text-sm text-gray-900 text-right">285,000</td>
+                                        <td class="whitespace-nowrap text-sm text-gray-900 text-right">-</td>
+                                        <td class="whitespace-nowrap text-sm text-gray-900 text-right">285,000</td>
+                                        <td class="whitespace-nowrap text-sm text-gray-900 text-right">1.9%</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="whitespace-nowrap text-sm text-gray-900 pl-8">Other Assets</td>
+                                        <td class="whitespace-nowrap text-sm text-gray-900 text-right">385,000</td>
+                                        <td class="whitespace-nowrap text-sm text-gray-900 text-right">-</td>
+                                        <td class="whitespace-nowrap text-sm text-gray-900 text-right">385,000</td>
+                                        <td class="whitespace-nowrap text-sm text-gray-900 text-right">2.5%</td>
+                                    </tr>
+                                    <tr class="bg-gray-100 border-t-2 border-gray-300">
+                                        <td class="whitespace-nowrap text-sm font-bold text-gray-900">Total Assets</td>
+                                        <td class="whitespace-nowrap text-sm text-gray-900 text-right font-bold">15,390,000</td>
+                                        <td class="whitespace-nowrap text-sm text-gray-900 text-right font-bold">(90,000)</td>
+                                        <td class="whitespace-nowrap text-sm text-gray-900 text-right font-bold">15,300,000</td>
+                                        <td class="whitespace-nowrap text-sm text-gray-900 text-right font-bold">100.0%</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>

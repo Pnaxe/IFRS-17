@@ -1,0 +1,73 @@
+<form id="claim-form"
+      class="p-2"
+        {% if claim %}
+      hx-post="{% url 'data_management:claims_update' claim.pk %}"
+        {% else %}
+      hx-post="{% url 'data_management:claims_create' %}"
+        {% endif %}
+      hx-target="#claim-modal-content"
+      hx-indicator="#form-indicator"
+      hx-swap="innerHTML"
+      novalidate
+      hx-disabled-elt="#claim-form *">
+    {% csrf_token %}
+    <div class="p-2">
+        {% include "components/form/form-errors.html" %}
+        
+        <!-- Claim ID and Contract -->
+        <div class="grid grid-cols-2 gap-4">
+            {% include "components/form/field.html" with field=form.claim_id %}
+            {% include "components/form/field.html" with field=form.contract %}
+        </div>
+
+        <!-- Important Dates -->
+        <div class="grid grid-cols-3 gap-4">
+            {% include "components/form/field.html" with field=form.claim_date %}
+            {% include "components/form/field.html" with field=form.reported_date %}
+            {% include "components/form/field.html" with field=form.settled_date %}
+        </div>
+
+        <!-- Financial Details -->
+        <div class="grid grid-cols-2 gap-4">
+            {% include "components/form/field.html" with field=form.claim_amount %}
+            {% include "components/form/field.html" with field=form.settled_amount %}
+        </div>
+
+        <!-- Reinsurer Recovery Details -->
+        <div class="grid grid-cols-2 gap-4">
+            {% include "components/form/field.html" with field=form.reinsurer_recovery_amount %}
+            {% include "components/form/field.html" with field=form.reinsurer_recovery_date %}
+        </div>
+
+        <!-- Notes -->
+        <div class="grid grid-cols-1 gap-4">
+            {% include "components/form/field.html" with field=form.assessor_notes %}
+        </div>
+    </div>
+
+   <div class="p-2 pt-4 border-t border-gray-300 flex items-center justify-end absolute bottom-0 left-0 right-0">
+        {% include "components/form/submit-btn.html" %}
+    </div>
+</form>
+
+{% include "components/overlay-loading-spinner.html" with overlay_id="form-indicator" %}
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Recovery status is now automatically calculated as a property
+    // No manual status management needed
+
+    // Auto-set settled date when settled amount is entered
+    const settledAmountField = document.getElementById('id_settled_amount');
+    const settledDateField = document.getElementById('id_settled_date');
+    if (settledAmountField && settledDateField) {
+        settledAmountField.addEventListener('input', function() {
+            const amount = parseFloat(this.value) || 0;
+            if (amount > 0 && !settledDateField.value) {
+                const today = new Date().toISOString().split('T')[0];
+                settledDateField.value = today;
+            }
+        });
+    }
+});
+</script>

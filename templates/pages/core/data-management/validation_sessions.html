@@ -1,0 +1,96 @@
+{% extends "layouts/core_layout.html" %}
+
+{% block title %}Validation Sessions | Data Management{% endblock %}
+
+{% block sidebar %}
+    {% include "sidebars/datamanagement.html" %}
+{% endblock %}
+
+{% block content %}
+    <div class="flex flex-col flex-1 overflow-y-auto max-w-full max-h-full p-2">
+        {% include "pages/core/data-management/breadcrumbs/validation_sessions.html" %}
+
+        <!-- Search and filter section -->
+        <div class="bg-white rounded-sm shadow-md p-4">
+            <div class="flex gap-3 flex-col md:flex-row md:items-center md:justify-between">
+                <div class="w-full md:w-1/3 mb-4 md:mb-0">
+                    <div class="relative">
+                        <label for="validation-session-search" class="sr-only"></label>
+                        <input type="text" id="validation-session-search" name="search" placeholder="Search validation sessions..."
+                               class="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                               hx-get="{% url 'data_management:validation_sessions_list' %}"
+                               hx-trigger="keyup changed delay:500ms"
+                               hx-target="#validation-sessions-list-container"
+                               hx-indicator="#overlay-loading-spinner">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <svg class="h-5 w-5 text-gray-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"
+                                 fill="currentColor" aria-hidden="true">
+                                <path fill-rule="evenodd"
+                                      d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z"
+                                      clip-rule="evenodd"></path>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+                <div class="w-full md:w-1/3">
+                    <label for="validation-type-filter" class="sr-only"></label>
+                    <select id="validation-type-filter" name="validation_type"
+                            class="w-full py-2 px-3 border border-gray-300 bg-white rounded-sm shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+                            hx-get="{% url 'data_management:validation_sessions_list' %}"
+                            hx-trigger="change"
+                            hx-target="#validation-sessions-list-container"
+                            hx-indicator="#overlay-loading-spinner">
+                        <option value="">All Validation Types</option>
+                        <option value="DATA_QUALITY">Data Quality</option>
+                        <option value="BUSINESS_RULES">Business Rules</option>
+                        <option value="IFRS17_COMPLIANCE">IFRS17 Compliance</option>
+                        <option value="REGULATORY">Regulatory</option>
+                        <option value="CUSTOM">Custom</option>
+                    </select>
+                </div>
+                <div class="w-full md:w-1/3">
+                    <label for="status-filter" class="sr-only"></label>
+                    <select id="status-filter" name="status"
+                            class="w-full py-2 px-3 border border-gray-300 bg-white rounded-sm shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+                            hx-get="{% url 'data_management:validation_sessions_list' %}"
+                            hx-trigger="change"
+                            hx-target="#validation-sessions-list-container"
+                            hx-indicator="#overlay-loading-spinner">
+                        <option value="">All Statuses</option>
+                        <option value="PENDING">Pending</option>
+                        <option value="RUNNING">Running</option>
+                        <option value="COMPLETED">Completed</option>
+                        <option value="FAILED">Failed</option>
+                        <option value="CANCELLED">Cancelled</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- Validation Sessions list container -->
+        <div id="validation-sessions-list-container"
+             class="bg-white relative flex-1 flex flex-col rounded-sm shadow-md overflow-hidden"
+             hx-get="{% url 'data_management:validation_sessions_list' %}"
+             hx-trigger="load"
+             hx-indicator="#overlay-loading-spinner">
+            {% include "components/overlay-loading-spinner.html" %}
+        </div>
+    </div>
+
+    <!-- Include the validation session modal -->
+    {% include "pages/core/data-management/modals/validation_session_modal.html" with is_form=True modal_id="validation-session-modal" modal_title="Validation Sessions" %}
+{% endblock %}
+
+{% block scripts %}
+    <script>
+        const modal = new Modal(document.getElementById('validation-session-modal'), {
+            backdrop: 'static',
+            keyboard: false,
+            backdropClasses: 'bg-gray-900/50 fixed inset-0 z-40',
+        });
+
+        const handleShow = () => {
+            modal.show()
+        }
+    </script>
+{% endblock %}

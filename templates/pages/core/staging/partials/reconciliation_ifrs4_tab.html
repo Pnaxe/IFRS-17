@@ -1,0 +1,215 @@
+<!-- IFRS4 Input Balances Reconciliation Tab Content -->
+<div id="content-ifrs4" class="tab-content hidden flex-1 p-6 overflow-y-auto">
+    {% if reconciliation_data %}
+        <!-- Summary Statistics Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+            <!-- IFRS 4 Total Card -->
+            <div class="bg-white overflow-hidden border border-gray-200 rounded-sm">
+                <div class="px-2 py-2 sm:p-6">
+                    <div class="flex items-center">
+                        <div class="flex-shrink-0 bg-indigo-500 rounded-sm p-3">
+                            <svg class="h-6 w-6 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                            </svg>
+                        </div>
+                        <div class="ml-5 w-0 flex-1">
+                            <dl>
+                                <dt class="text-sm font-medium text-gray-500 truncate">IFRS 4 Total</dt>
+                                <dd>
+                                    <div class="text-lg font-medium text-gray-900">
+                                        ${{ reconciliation_data.ifrs4_total|floatformat:"2g"|default:"0" }}
+                                    </div>
+                                </dd>
+                            </dl>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- IFRS 17 Total Card -->
+            <div class="bg-white overflow-hidden border border-gray-200 rounded-sm">
+                <div class="px-2 py-2 sm:p-6">
+                    <div class="flex items-center">
+                        <div class="flex-shrink-0 bg-green-500 rounded-sm p-3">
+                            <svg class="h-6 w-6 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
+                            </svg>
+                        </div>
+                        <div class="ml-5 w-0 flex-1">
+                            <dl>
+                                <dt class="text-sm font-medium text-gray-500 truncate">IFRS 17 Total</dt>
+                                <dd>
+                                    <div class="text-lg font-medium text-gray-900">
+                                        ${{ reconciliation_data.ifrs17_total|floatformat:"2g"|default:"0" }}
+                                    </div>
+                                </dd>
+                            </dl>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Difference Card -->
+            <div class="bg-white overflow-hidden border border-gray-200 rounded-sm">
+                <div class="px-2 py-2 sm:p-6">
+                    <div class="flex items-center">
+                        <div class="flex-shrink-0 bg-yellow-500 rounded-sm p-3">
+                            <svg class="h-6 w-6 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3"></path>
+                            </svg>
+                        </div>
+                        <div class="ml-5 w-0 flex-1">
+                            <dl>
+                                <dt class="text-sm font-medium text-gray-500 truncate">Difference</dt>
+                                <dd>
+                                    <div class="text-lg font-medium text-gray-900">
+                                        ${{ reconciliation_data.difference|floatformat:"2g"|default:"0" }}
+                                    </div>
+                                </dd>
+                            </dl>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Variance Card -->
+            <div class="bg-white overflow-hidden border border-gray-200 rounded-sm">
+                <div class="px-2 py-2 sm:p-6">
+                    <div class="flex items-center">
+                        <div class="flex-shrink-0 bg-purple-500 rounded-sm p-3">
+                            <svg class="h-6 w-6 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
+                            </svg>
+                        </div>
+                        <div class="ml-5 w-0 flex-1">
+                            <dl>
+                                <dt class="text-sm font-medium text-gray-500 truncate">Variance %</dt>
+                                <dd>
+                                    <div class="text-lg font-medium text-gray-900">
+                                        {{ reconciliation_data.variance_percentage|floatformat:2|default:"0" }}%
+                                    </div>
+                                </dd>
+                            </dl>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- IFRS 4 Balance Breakdown -->
+        <div class="mb-6">
+            <h3 class="text-lg leading-6 font-medium text-gray-900 mb-4">IFRS 4 Balance Breakdown</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <div class="bg-gray-50 rounded-lg p-4">
+                    <h4 class="text-sm font-semibold text-gray-700 mb-3">Reserves (Closing Balances)</h4>
+                    <dl class="space-y-2">
+                        <div class="flex justify-between">
+                            <dt class="text-sm text-gray-600">UPR Closing:</dt>
+                            <dd class="text-sm font-medium text-gray-900">${{ reconciliation_data.upr_closing|floatformat:"2g"|default:"0" }}</dd>
+                        </div>
+                        <div class="flex justify-between">
+                            <dt class="text-sm text-gray-600">OCR Closing:</dt>
+                            <dd class="text-sm font-medium text-gray-900">${{ reconciliation_data.ocr_closing|floatformat:"2g"|default:"0" }}</dd>
+                        </div>
+                        <div class="flex justify-between">
+                            <dt class="text-sm text-gray-600">IBNR Closing:</dt>
+                            <dd class="text-sm font-medium text-gray-900">${{ reconciliation_data.ibnr_closing|floatformat:"2g"|default:"0" }}</dd>
+                        </div>
+                    </dl>
+                </div>
+                <div class="bg-gray-50 rounded-lg p-4">
+                    <h4 class="text-sm font-semibold text-gray-700 mb-3">Opening Balances</h4>
+                    <dl class="space-y-2">
+                        <div class="flex justify-between">
+                            <dt class="text-sm text-gray-600">UPR Opening:</dt>
+                            <dd class="text-sm font-medium text-gray-900">${{ reconciliation_data.upr_opening|floatformat:"2g"|default:"0" }}</dd>
+                        </div>
+                        <div class="flex justify-between">
+                            <dt class="text-sm text-gray-600">OCR Opening:</dt>
+                            <dd class="text-sm font-medium text-gray-900">${{ reconciliation_data.ocr_opening|floatformat:"2g"|default:"0" }}</dd>
+                        </div>
+                        <div class="flex justify-between">
+                            <dt class="text-sm text-gray-600">IBNR Opening:</dt>
+                            <dd class="text-sm font-medium text-gray-900">${{ reconciliation_data.ibnr_opening|floatformat:"2g"|default:"0" }}</dd>
+                        </div>
+                    </dl>
+                </div>
+                <div class="bg-gray-50 rounded-lg p-4">
+                    <h4 class="text-sm font-semibold text-gray-700 mb-3">Premiums & Claims</h4>
+                    <dl class="space-y-2">
+                        <div class="flex justify-between">
+                            <dt class="text-sm text-gray-600">Gross Written Premium:</dt>
+                            <dd class="text-sm font-medium text-gray-900">${{ reconciliation_data.gwp|floatformat:"2g"|default:"0" }}</dd>
+                        </div>
+                        <div class="flex justify-between">
+                            <dt class="text-sm text-gray-600">Net Written Premium:</dt>
+                            <dd class="text-sm font-medium text-gray-900">${{ reconciliation_data.net_written_premium|floatformat:"2g"|default:"0" }}</dd>
+                        </div>
+                        <div class="flex justify-between">
+                            <dt class="text-sm text-gray-600">Claims Paid:</dt>
+                            <dd class="text-sm font-medium text-gray-900">${{ reconciliation_data.claims_paid|floatformat:"2g"|default:"0" }}</dd>
+                        </div>
+                    </dl>
+                </div>
+            </div>
+        </div>
+
+        <!-- Reconciliation Details Table -->
+        {% if reconciliation_details %}
+        <div>
+            <h3 class="text-lg leading-6 font-medium text-gray-900 mb-4">Reconciliation by Line of Business</h3>
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-2 py-1 text-left text-xs font-medium text-gray-500 uppercase">Line of Business</th>
+                            <th class="px-2 py-1 text-right text-xs font-medium text-gray-500 uppercase">IFRS 4 Total</th>
+                            <th class="px-2 py-1 text-right text-xs font-medium text-gray-500 uppercase">LIC</th>
+                            <th class="px-2 py-1 text-right text-xs font-medium text-gray-500 uppercase">LRC</th>
+                            <th class="px-2 py-1 text-right text-xs font-medium text-gray-500 uppercase">Difference</th>
+                            <th class="px-2 py-1 text-right text-xs font-medium text-gray-500 uppercase">Variance %</th>
+                        </tr>
+                    </thead>
+                    <tbody class="bg-white divide-y divide-gray-200">
+                        {% for detail in reconciliation_details %}
+                        <tr class="hover:bg-gray-50">
+                            <td class="px-2 py-1 whitespace-nowrap text-sm font-medium text-gray-900">
+                                {{ detail.line_of_business.name|default:detail.lob_name }}
+                            </td>
+                            <td class="px-2 py-1 whitespace-nowrap text-sm text-gray-900 text-right">
+                                ${{ detail.ifrs4_balance|floatformat:"2g" }}
+                            </td>
+                            <td class="px-2 py-1 whitespace-nowrap text-sm text-gray-900 text-right">
+                                ${{ detail.lic_amount|floatformat:"2g" }}
+                            </td>
+                            <td class="px-2 py-1 whitespace-nowrap text-sm text-gray-900 text-right">
+                                ${{ detail.lrc_amount|floatformat:"2g" }}
+                            </td>
+                            <td class="px-2 py-1 whitespace-nowrap text-sm text-right {% if detail.difference < 0 %}text-red-600{% elif detail.difference > 0 %}text-green-600{% else %}text-gray-900{% endif %}">
+                                ${{ detail.difference|floatformat:"2g" }}
+                            </td>
+                            <td class="px-2 py-1 whitespace-nowrap text-sm text-right">
+                                <span class="{% if detail.variance_percentage > 10 or detail.variance_percentage < -10 %}text-red-600 font-semibold{% elif detail.variance_percentage > 5 or detail.variance_percentage < -5 %}text-yellow-600 font-semibold{% else %}text-gray-900{% endif %}">
+                                    {{ detail.variance_percentage|floatformat:"2g" }}%
+                                </span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% endif %}
+    {% else %}
+        <div class="text-center py-12">
+            <svg class="mx-auto h-16 w-16 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3"></path>
+            </svg>
+            <h3 class="mt-4 text-lg font-medium text-gray-900">No Reconciliation Data Available</h3>
+            <p class="mt-2 text-sm text-gray-500">
+                Run IFRS 17 calculations to generate reconciliation data for this period.
+            </p>
+        </div>
+    {% endif %}
+</div>
+

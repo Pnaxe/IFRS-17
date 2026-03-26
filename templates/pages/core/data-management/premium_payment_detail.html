@@ -1,0 +1,466 @@
+{% extends "layouts/core_layout.html" %}
+
+{% block title %}{{ payment.reference_number }} - Premium Payment Details{% endblock %}
+
+{% block sidebar %}
+    {% include "sidebars/datamanagement.html" %}
+{% endblock %}
+
+{% block content %}
+    <div class="flex-1 flex flex-col p-2 max-w-full max-h-full overflow-x-auto">
+        <!-- Header Section -->
+        <div class="bg-white rounded-sm shadow-sm border border-gray-200 p-4 mb-6">
+            <div class="flex justify-between items-start">
+                <div class="flex-1">
+                    <div class="flex items-center gap-4 mb-2">
+                        <div>
+                            <h1 class="text-base font-bold text-gray-900">{{ payment.reference_number|default:"Premium Payment" }}</h1>
+                            <p class="text-gray-600 text-sm">Contract: {{ payment.contract.contract_number|default:"N/A" }}</p>
+                        </div>
+                        <span class="px-3 py-1 text-xs font-medium rounded-full
+                            {% if payment.payment_status == 'PAID' %}
+                                bg-green-100 text-green-800 border border-green-200
+                            {% elif payment.payment_status == 'PENDING' %}
+                                bg-yellow-100 text-yellow-800 border border-yellow-200
+                            {% elif payment.payment_status == 'OVERDUE' %}
+                                bg-red-100 text-red-800 border border-red-200
+                            {% elif payment.payment_status == 'PARTIAL' %}
+                                bg-blue-100 text-blue-800 border border-blue-200
+                            {% else %}
+                                bg-gray-100 text-gray-800 border border-gray-200
+                            {% endif %}">
+                            {{ payment.get_payment_status_display|default:"Unknown" }}
+                        </span>
+                    </div>
+                </div>
+                <!-- Action Buttons -->
+                <div class="flex items-center gap-3 ml-4">
+                    {% if request.GET.from_dashboard %}
+                        <a href="{% url 'data_management:dashboard' %}"
+                           class="inline-flex items-center px-4 py-2 border border-gray-300 rounded-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors">
+                            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+                            </svg>
+                            Back to Dashboard
+                        </a>
+                    {% else %}
+                        <a href="{% url 'data_management:premium_payments' %}"
+                           class="inline-flex items-center px-4 py-2 border border-gray-300 rounded-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors">
+                            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+                            </svg>
+                            Back to List
+                        </a>
+                    {% endif %}
+                    <button hx-get="{% url 'data_management:premium_payments_update' pk=payment.pk %}"
+                            hx-target="#premium-payment-modal-content"
+                            hx-swap="innerHTML"
+                            hx-indicator="#form-indicator"
+                            class="inline-flex items-center px-4 py-2 border border-transparent rounded-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors"
+                            onclick="modal.show()">
+                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                  d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                        </svg>
+                        Edit Payment
+                    </button>
+                </div>
+            </div>
+            <!-- Key Metrics Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 mt-6">
+                <div class="bg-gradient-to-r from-blue-50 to-blue-100 p-4 rounded-sm border border-blue-200">
+                    <div class="flex items-center">
+                        <div class="p-2 bg-blue-500 rounded-lg">
+                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"></path>
+                            </svg>
+                        </div>
+                        <div class="ml-4">
+                            <p class="text-sm font-medium text-blue-600">Premium Amount</p>
+                            <p class="text-base font-bold text-blue-900">{{ payment.premium_amount|floatformat:2|default:"N/A" }}</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-gradient-to-r from-green-50 to-green-100 p-4 rounded-sm border border-green-200">
+                    <div class="flex items-center">
+                        <div class="p-2 bg-green-500 rounded-lg">
+                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                        </div>
+                        <div class="ml-4">
+                            <p class="text-sm font-medium text-green-600">Payment Amount</p>
+                            <p class="text-base font-bold text-green-900">{{ payment.payment_amount|floatformat:2|default:"N/A" }}</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-gradient-to-r from-purple-50 to-purple-100 p-4 rounded-sm border border-purple-200">
+                    <div class="flex items-center">
+                        <div class="p-2 bg-purple-500 rounded-lg">
+                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                            </svg>
+                        </div>
+                        <div class="ml-4">
+                            <p class="text-sm font-medium text-purple-600">Due Date</p>
+                            <p class="text-base font-bold text-purple-900">{{ payment.due_date|date:"M d, Y"|default:"N/A" }}</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-gradient-to-r from-orange-50 to-orange-100 p-4 rounded-sm border border-orange-200">
+                    <div class="flex items-center">
+                        <div class="p-2 bg-orange-500 rounded-lg">
+                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                            </svg>
+                        </div>
+                        <div class="ml-4">
+                            <p class="text-sm font-medium text-orange-600">Status</p>
+                            <p class="text-base font-bold text-orange-900">{{ payment.get_payment_status_display|default:"Unknown" }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabs Section -->
+        <div class="bg-white flex-1 rounded-sm shadow-sm border border-gray-200">
+            <!-- Tab Navigation -->
+            <div class="border-b border-gray-200">
+                <nav class="-mb-px flex space-x-8 px-6" aria-label="Tabs">
+                    <button onclick="showTab('overview')" id="tab-overview"
+                            class="tab-button border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm transition-colors">
+                        <div class="flex items-center">
+                            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                            </svg>
+                            Overview
+                        </div>
+                    </button>
+                    <button onclick="showTab('contract')" id="tab-contract"
+                            class="tab-button border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm transition-colors">
+                        <div class="flex items-center">
+                            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                            </svg>
+                            Contract Details
+                        </div>
+                    </button>
+                    <button onclick="showTab('audit')" id="tab-audit"
+                            class="tab-button border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm transition-colors">
+                        <div class="flex items-center">
+                            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                            Audit Trail
+                        </div>
+                    </button>
+                </nav>
+            </div>
+
+            <!-- Tab Content -->
+            <div class="p-0">
+                <!-- Payment Overview Tab -->
+                <div id="content-overview" class="tab-content p-6">
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                        <!-- Payment Information -->
+                        <div class="space-y-6">
+                            <div>
+                                <h3 class="text-lg font-semibold text-gray-900 mb-4 flex items-center">
+                                    <svg class="w-5 h-5 mr-2 text-indigo-600" fill="none" stroke="currentColor"
+                                         viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                              d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                                    </svg>
+                                    Payment Information
+                                </h3>
+                                <div class="bg-gray-50 rounded-lg p-4 space-y-4">
+                                    <div class="grid grid-cols-2 gap-4">
+                                        <div>
+                                            <dt class="text-sm font-medium text-gray-500">Reference Number</dt>
+                                            <dd class="mt-1 text-sm text-gray-900 font-semibold">{{ payment.reference_number|default:"N/A" }}</dd>
+                                        </div>
+                                        <div>
+                                            <dt class="text-sm font-medium text-gray-500">Payment Status</dt>
+                                            <dd class="mt-1 text-sm text-gray-900 font-semibold">{{ payment.get_payment_status_display|default:"N/A" }}</dd>
+                                        </div>
+                                        <div>
+                                            <dt class="text-sm font-medium text-gray-500">Payment Method</dt>
+                                            <dd class="mt-1 text-sm text-gray-900">{{ payment.get_payment_method_display|default:"N/A" }}</dd>
+                                        </div>
+                                        <div>
+                                            <dt class="text-sm font-medium text-gray-500">Grace Period</dt>
+                                            <dd class="mt-1 text-sm text-gray-900">{{ payment.grace_period_days|default:"N/A" }} days</dd>
+                                        </div>
+                                        <div class="col-span-2">
+                                            <dt class="text-sm font-medium text-gray-500">Payment Notes</dt>
+                                            <dd class="mt-1 text-sm text-gray-900">{{ payment.payment_notes|default:"No notes provided" }}</dd>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Financial Details -->
+                        <div class="space-y-6">
+                            <div>
+                                <h3 class="text-lg font-semibold text-gray-900 mb-4 flex items-center">
+                                    <svg class="w-5 h-5 mr-2 text-green-600" fill="none" stroke="currentColor"
+                                         viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                              d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"></path>
+                                    </svg>
+                                    Financial Details
+                                </h3>
+                                <div class="bg-gray-50 rounded-lg p-4 space-y-4">
+                                    <div class="grid grid-cols-1 gap-4">
+                                        <div>
+                                            <dt class="text-sm font-medium text-gray-500">Premium Amount Due</dt>
+                                            <dd class="mt-1 text-sm text-gray-900 font-semibold">{{ payment.premium_amount|floatformat:2|default:"N/A" }}</dd>
+                                        </div>
+                                        <div>
+                                            <dt class="text-sm font-medium text-gray-500">Payment Amount</dt>
+                                            <dd class="mt-1 text-sm text-gray-900 font-semibold">{{ payment.payment_amount|floatformat:2|default:"N/A" }}</dd>
+                                        </div>
+                                        <div>
+                                            <dt class="text-sm font-medium text-gray-500">Late Fees</dt>
+                                            <dd class="mt-1 text-sm text-gray-900 font-semibold">{{ payment.late_fees|floatformat:2|default:"0.00" }}</dd>
+                                        </div>
+                                        <div>
+                                            <dt class="text-sm font-medium text-gray-500">Total Amount Due</dt>
+                                            <dd class="mt-1 text-sm text-gray-900 font-semibold">{{ payment.total_amount_due|floatformat:2|default:"N/A" }}</dd>
+                                        </div>
+                                        <div>
+                                            <dt class="text-sm font-medium text-gray-500">Outstanding Amount</dt>
+                                            <dd class="mt-1 text-sm text-gray-900 font-semibold">{{ payment.outstanding_amount|floatformat:2|default:"N/A" }}</dd>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Date Information -->
+                    <div class="mt-8">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-4 flex items-center">
+                            <svg class="w-5 h-5 mr-2 text-purple-600" fill="none" stroke="currentColor"
+                                 viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                            </svg>
+                            Date Information
+                        </h3>
+                        <div class="bg-gray-50 rounded-lg p-4">
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                                <div>
+                                    <dt class="text-sm font-medium text-gray-500">Due Date</dt>
+                                    <dd class="mt-1 text-sm text-gray-900 font-semibold">{{ payment.due_date|date:"M d, Y"|default:"N/A" }}</dd>
+                                </div>
+                                <div>
+                                    <dt class="text-sm font-medium text-gray-500">Payment Date</dt>
+                                    <dd class="mt-1 text-sm text-gray-900 font-semibold">{{ payment.payment_date|date:"M d, Y"|default:"Not paid" }}</dd>
+                                </div>
+                                <div>
+                                    <dt class="text-sm font-medium text-gray-500">Days Overdue</dt>
+                                    <dd class="mt-1 text-sm text-gray-900 font-semibold">
+                                        {% if payment.is_overdue %}
+                                            <span class="text-red-600">{{ payment.days_overdue }} days</span>
+                                        {% else %}
+                                            <span class="text-green-600">Not overdue</span>
+                                        {% endif %}
+                                    </dd>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Contract Details Tab -->
+                <div id="content-contract" class="tab-content hidden">
+                    <div class="py-4 px-6">
+                        <h3 class="text-lg font-semibold text-gray-900 flex items-center">
+                            <svg class="w-5 h-5 mr-2 text-indigo-600" fill="none" stroke="currentColor"
+                                 viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                            </svg>
+                            Associated Contract Details
+                        </h3>
+                    </div>
+                    {% if payment.contract %}
+                        <div class="bg-gray-50 rounded-lg p-6 mx-6 mb-6">
+                            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                                <div class="space-y-4">
+                                    <div>
+                                        <dt class="text-sm font-medium text-gray-500">Contract Number</dt>
+                                        <dd class="mt-1 text-sm text-gray-900 font-semibold">{{ payment.contract.contract_number|default:"N/A" }}</dd>
+                                    </div>
+                                    <div>
+                                        <dt class="text-sm font-medium text-gray-500">Policyholder</dt>
+                                        <dd class="mt-1 text-sm text-gray-900">{{ payment.contract.policyholder_name|default:"N/A" }}</dd>
+                                    </div>
+                                    <div>
+                                        <dt class="text-sm font-medium text-gray-500">Product Type</dt>
+                                        <dd class="mt-1 text-sm text-gray-900">{{ payment.contract.product_type.name|default:"N/A" }}</dd>
+                                    </div>
+                                    <div>
+                                        <dt class="text-sm font-medium text-gray-500">Contract Status</dt>
+                                        <dd class="mt-1 text-sm text-gray-900">{{ payment.contract.get_contract_status_display|default:"N/A" }}</dd>
+                                    </div>
+                                </div>
+                                <div class="space-y-4">
+                                    <div>
+                                        <dt class="text-sm font-medium text-gray-500">Inception Date</dt>
+                                        <dd class="mt-1 text-sm text-gray-900">{{ payment.contract.inception_date|date:"M d, Y"|default:"N/A" }}</dd>
+                                    </div>
+                                    <div>
+                                        <dt class="text-sm font-medium text-gray-500">Premium Frequency</dt>
+                                        <dd class="mt-1 text-sm text-gray-900">{{ payment.contract.get_premium_frequency_display|default:"N/A" }}</dd>
+                                    </div>
+                                    <div>
+                                        <dt class="text-sm font-medium text-gray-500">Modal Premium</dt>
+                                        <dd class="mt-1 text-sm text-gray-900">{{ payment.contract.modal_premium|floatformat:2|default:"N/A" }}</dd>
+                                    </div>
+                                    <div>
+                                        <dt class="text-sm font-medium text-gray-500">Sum Assured</dt>
+                                        <dd class="mt-1 text-sm text-gray-900">{{ payment.contract.sum_assured|floatformat:2|default:"N/A" }}</dd>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="mt-6 pt-4 border-t border-gray-200">
+                                <a href="{% url 'data_management:insurance_contracts_detail' payment.contract.pk %}"
+                                   class="inline-flex items-center px-4 py-2 border border-transparent rounded-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors">
+                                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                              d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                              d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                                    </svg>
+                                    View Full Contract Details
+                                </a>
+                            </div>
+                        </div>
+                    {% else %}
+                        <div class="bg-gray-50 rounded-lg p-6 text-center mx-6 mb-6">
+                            <p class="text-gray-500">No contract information available.</p>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <!-- Audit Trail Tab -->
+                <div id="content-audit" class="tab-content hidden">
+                    <div class="py-4 px-6">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-6 flex items-center">
+                            <svg class="w-5 h-5 mr-2 text-indigo-600" fill="none" stroke="currentColor"
+                                 viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                            Audit Trail Information
+                        </h3>
+                    </div>
+                    <div class="bg-gray-50 rounded-lg p-6 mx-6 mb-6">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                            <div class="bg-white p-6 rounded-lg shadow-sm">
+                                <h4 class="text-md font-semibold text-gray-900 mb-4 flex items-center">
+                                    <svg class="w-4 h-4 mr-2 text-green-600" fill="none" stroke="currentColor"
+                                         viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                              d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+                                    </svg>
+                                    Creation Information
+                                </h4>
+                                <div class="space-y-3">
+                                    <div>
+                                        <dt class="text-sm font-medium text-gray-500">Created Date</dt>
+                                        <dd class="mt-1 text-sm text-gray-900 font-semibold">{{ payment.created_at|date:"M d, Y H:i" }}</dd>
+                                    </div>
+                                    <div>
+                                        <dt class="text-sm font-medium text-gray-500">Created By</dt>
+                                        <dd class="mt-1 text-sm text-gray-900 font-semibold">{{ payment.created_by.get_full_name|default:payment.created_by.username|default:"System" }}</dd>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="bg-white p-6 rounded-lg shadow-sm">
+                                <h4 class="text-md font-semibold text-gray-900 mb-4 flex items-center">
+                                    <svg class="w-4 h-4 mr-2 text-blue-600" fill="none" stroke="currentColor"
+                                         viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                              d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                                    </svg>
+                                    Last Modification
+                                </h4>
+                                <div class="space-y-3">
+                                    <div>
+                                        <dt class="text-sm font-medium text-gray-500">Last Modified</dt>
+                                        <dd class="mt-1 text-sm text-gray-900 font-semibold">{{ payment.updated_at|date:"M d, Y H:i" }}</dd>
+                                    </div>
+                                    <div>
+                                        <dt class="text-sm font-medium text-gray-500">Modified By</dt>
+                                        <dd class="mt-1 text-sm text-gray-900 font-semibold">{{ payment.updated_by.get_full_name|default:"N/A" }}</dd>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% include "pages/core/data-management/modals/premium_payment_modal.html" with modal_id="premium-payment-modal" %}
+
+{% endblock %}
+
+{% block scripts %}
+    <script>
+        const modal = new Modal(document.getElementById('premium-payment-modal'), {
+            backdrop: 'static',
+            keyboard: false,
+            backdropClasses: 'bg-gray-900/50 fixed inset-0 z-40',
+        });
+
+        // Tab functionality
+        function showTab(tabName) {
+            // Hide all tab contents
+            const tabContents = document.querySelectorAll('.tab-content');
+            tabContents.forEach(content => {
+                content.classList.add('hidden');
+            });
+
+            // Remove active state from all tab buttons
+            const tabButtons = document.querySelectorAll('.tab-button');
+            tabButtons.forEach(button => {
+                button.classList.remove('border-indigo-500', 'text-indigo-600');
+                button.classList.add('border-transparent', 'text-gray-500');
+            });
+
+            // Show selected tab content
+            const selectedContent = document.getElementById(`content-${tabName}`);
+            if (selectedContent) {
+                selectedContent.classList.remove('hidden');
+            }
+
+            // Add active state to selected tab button
+            const selectedButton = document.getElementById(`tab-${tabName}`);
+            if (selectedButton) {
+                selectedButton.classList.remove('border-transparent', 'text-gray-500');
+                selectedButton.classList.add('border-indigo-500', 'text-indigo-600');
+            }
+        }
+
+        // Initialize with overview tab active
+        document.addEventListener('DOMContentLoaded', function () {
+            showTab('overview');
+        });
+    </script>
+{% endblock %}

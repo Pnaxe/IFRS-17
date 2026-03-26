@@ -1,0 +1,160 @@
+<form hx-post="{% if object %}{% url 'data_management:reinsurance_coverage_update' object.id %}{% else %}{% url 'data_management:reinsurance_coverage_create' %}{% endif %}"
+      hx-target="#reinsurance-coverage-modal-content"
+      hx-swap="innerHTML"
+      hx-indicator="#form-indicator"
+      class="space-y-6">
+    {% csrf_token %}
+    
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Reinsurance Contract -->
+        <div class="md:col-span-2">
+            <label for="{{ form.reinsurance_contract.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-1">
+                {{ form.reinsurance_contract.label }}
+                {% if form.reinsurance_contract.field.required %}<span class="text-red-500">*</span>{% endif %}
+            </label>
+            {{ form.reinsurance_contract }}
+            {% if form.reinsurance_contract.errors %}
+                <div class="mt-1 text-sm text-red-600">
+                    {{ form.reinsurance_contract.errors.0 }}
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Cohort Group -->
+        <div class="md:col-span-2">
+            <label for="{{ form.cohort_group.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                {{ form.cohort_group.label }}
+                {% if form.cohort_group.field.required %}<span class="text-red-500">*</span>{% endif %}
+            </label>
+            {{ form.cohort_group }}
+            {% if form.cohort_group.errors %}
+                <p class="mt-1 text-sm text-red-600">{{ form.cohort_group.errors.0 }}</p>
+            {% endif %}
+        </div>
+
+        <!-- Effective Date -->
+        <div>
+            <label for="{{ form.effective_date.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                {{ form.effective_date.label }}
+                {% if form.effective_date.field.required %}<span class="text-red-500">*</span>{% endif %}
+            </label>
+            {{ form.effective_date }}
+            {% if form.effective_date.errors %}
+                <p class="mt-1 text-sm text-red-600">{{ form.effective_date.errors.0 }}</p>
+            {% endif %}
+        </div>
+
+        <!-- Termination Date -->
+        <div>
+            <label for="{{ form.termination_date.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                {{ form.termination_date.label }}
+                {% if form.termination_date.field.required %}<span class="text-red-500">*</span>{% endif %}
+            </label>
+            {{ form.termination_date }}
+            {% if form.termination_date.errors %}
+                <p class="mt-1 text-sm text-red-600">{{ form.termination_date.errors.0 }}</p>
+            {% endif %}
+        </div>
+
+        <!-- Coverage Percentage Override -->
+        <div>
+            <label for="{{ form.coverage_percentage_override.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                {{ form.coverage_percentage_override.label }}
+                {% if form.coverage_percentage_override.field.required %}<span class="text-red-500">*</span>{% endif %}
+            </label>
+            <div class="relative">
+                {{ form.coverage_percentage_override }}
+                <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
+                    <span class="text-gray-500 sm:text-sm">%</span>
+                </div>
+            </div>
+            {% if form.coverage_percentage_override.errors %}
+                <p class="mt-1 text-sm text-red-600">{{ form.coverage_percentage_override.errors.0 }}</p>
+            {% endif %}
+            <p class="mt-1 text-xs text-gray-500">Leave blank to use the default coverage percentage from the reinsurance contract</p>
+        </div>
+
+        <!-- Is Active -->
+        <div class="flex items-center">
+            <div class="flex items-center h-5">
+                {{ form.is_active }}
+            </div>
+            <div class="ml-3 text-sm">
+                <label for="{{ form.is_active.id_for_label }}" class="font-medium text-gray-700">
+                    {{ form.is_active.label }}
+                </label>
+                <p class="text-gray-500">Check to activate this coverage</p>
+            </div>
+            {% if form.is_active.errors %}
+                <p class="mt-1 text-sm text-red-600">{{ form.is_active.errors.0 }}</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Form Actions -->
+    <div class="flex items-center justify-end space-x-3 pt-6 border-t border-gray-200">
+        <button type="button" 
+                class="bg-white py-2 px-4 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                onclick="modal.hide()">
+            Cancel
+        </button>
+        <button type="submit" 
+                class="bg-indigo-600 py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+            {% if form.instance.pk %}Update{% else %}Create{% endif %} Coverage
+        </button>
+    </div>
+
+    <!-- Loading Spinner -->
+    <div id="form-indicator" class="htmx-indicator fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50 flex items-center justify-center">
+        <div class="bg-white p-6 rounded-lg shadow-lg flex items-center space-x-3">
+            <svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-indigo-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+            </svg>
+            <span class="text-gray-700">Processing...</span>
+        </div>
+    </div>
+</form>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Add form styling classes to Django form fields
+        const formFields = document.querySelectorAll('#reinsurance-coverage-form input, #reinsurance-coverage-form select, #reinsurance-coverage-form textarea');
+        formFields.forEach(field => {
+            if (field.type === 'checkbox') {
+                field.classList.add('h-4', 'w-4', 'text-indigo-600', 'focus:ring-indigo-500', 'border-gray-300', 'rounded');
+            } else if (field.tagName === 'SELECT') {
+                field.classList.add('mt-1', 'block', 'w-full', 'pl-3', 'pr-10', 'py-2', 'text-base', 'border-gray-300', 'focus:outline-none', 'focus:ring-indigo-500', 'focus:border-indigo-500', 'sm:text-sm', 'rounded-md');
+            } else {
+                field.classList.add('mt-1', 'focus:ring-indigo-500', 'focus:border-indigo-500', 'block', 'w-full', 'shadow-sm', 'sm:text-sm', 'border-gray-300', 'rounded-md');
+            }
+        });
+
+        // Date field specific styling
+        const dateFields = document.querySelectorAll('#reinsurance-coverage-form input[type="date"]');
+        dateFields.forEach(field => {
+            field.classList.add('appearance-none');
+        });
+
+        // Form submission handling
+        const form = document.getElementById('reinsurance-coverage-form');
+        if (form) {
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                // Show loading indicator
+                document.getElementById('form-indicator').classList.remove('htmx-indicator');
+                
+                // Submit form via HTMX
+                htmx.ajax('POST', form.action || window.location.href, {
+                    source: form,
+                    target: '#reinsurance-coverage-modal-content',
+                    swap: 'innerHTML'
+                }).then(() => {
+                    // Hide loading indicator
+                    document.getElementById('form-indicator').classList.add('htmx-indicator');
+                });
+            });
+        }
+    });
+</script>

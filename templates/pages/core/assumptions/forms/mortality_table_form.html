@@ -1,0 +1,64 @@
+{% load static %}
+
+
+<form id="mortality-table-form"
+      class="p-2"
+        {% if object %}
+      hx-post="{% url 'assumptions:mortality-table-update' pk=object.pk %}"
+        {% else %}
+      hx-post="{% url 'assumptions:mortality-table-create' %}"
+        {% endif %}
+      hx-target="#mortality-table-modal-content"
+      hx-indicator="#form-indicator"
+      hx-swap="innerHTML"
+      novalidate
+      hx-disabled-elt="#mortality-table-form *">
+    {% csrf_token %}
+    <div class="p-2">
+        {% include "components/form/form-errors.html" %}
+
+        <div class="grid grid-cols-2 gap-4">
+            {% include "components/form/field.html" with field=form.code %}
+            {% include "components/form/field.html" with field=form.name %}
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+{#            {% include "components/form/field.html" with field=form.category %}#}
+            {% include "components/form/field.html" with field=form.table_type %}
+        </div>
+
+        {% include "components/form/field.html" with field=form.description %}
+        
+        <div class="grid grid-cols-2 gap-4">
+            {% include "components/form/field.html" with field=form.gender %}
+            {% include "components/form/field.html" with field=form.smoking_status %}
+        </div>
+        
+        <div class="grid grid-cols-2 gap-4">
+            {% include "components/form/field.html" with field=form.effective_date %}
+            {% include "components/form/field.html" with field=form.expiry_date %}
+        </div>
+        
+        <div class="grid grid-cols-2 gap-4">
+            {% include "components/form/field.html" with field=form.country %}
+            {% include "components/form/field.html" with field=form.publication_year %}
+        </div>
+        
+        <div class="grid grid-cols-3 gap-4">
+            {% include "components/form/field.html" with field=form.minimum_age %}
+            {% include "components/form/field.html" with field=form.maximum_age %}
+            {% include "components/form/field.html" with field=form.base_year %}
+        </div>
+        
+        <div class="mb-4">
+            {% include "components/form/field.html" with field=form.improvement_scale %}
+        </div>
+    </div>
+
+    <div class="p-2 pt-4 absolute bottom-0 left-0 right-0 border-t border-gray-300 flex items-center justify-end">
+        {% include "components/form/submit-btn.html" %}
+    </div>
+</form>
+
+
+{% include "components/overlay-loading-spinner.html" with overlay_id="form-indicator" %}

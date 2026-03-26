@@ -1,0 +1,197 @@
+{% load active_link_tags %}
+
+<nav class="bg-white  shadow-lg border-b sticky top-0 border-gray-200 z-20">
+    <div class="px-4 sm:px-3 lg:px-4 flex flex-wrap items-center justify-between h-16">
+        <!-- Logo and container mx-auto main nav -->
+        <div class="flex flex-1 justify-between">
+            <div class="flex xl:hidden items-center">
+                <button data-drawer-target="app-sidebar" data-drawer-toggle="app-sidebar" id="toggle-menu"
+                        class="inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-white hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-white">
+                    <span class="sr-only">Open main menu</span>
+                    <svg class="h-6 w-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                         stroke="currentColor" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                              d="M4 6h16M4 12h16M4 18h16"></path>
+                    </svg>
+                </button>
+            </div>
+
+            {% if request.tenant.logo %}
+                <img class="h-10 w-auto" src="{{ request.tenant.logo.url }}" alt="{{ request.tenant.name }}"/>
+            {% else %}
+                <h2 class="text-3xl font-extrabold text-gray-900">
+                    IFRS 17 Reporting Suite
+                </h2>
+            {% endif %}
+
+            {% if not request.tenant.is_staging %}
+            <div class="items-center hidden xl:flex">
+                <div class="flex space-x-6 capitalze">
+                    <!-- Main navigation links -->
+                    <a href="{% url 'dashboard:index' %}"
+                       class="{% active_link 'dashboard:index' 'text-indigo-500 font-bold' 'border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 font-medium' %} inline-flex items-center px-1 pt-1 text-sm"
+                       aria-current="page">
+                        Dashboard
+                    </a>
+                    <a href="{% url 'data_management:index' %}"
+                       class="{% active_link 'data_management:index' 'text-indigo-500 font-bold' 'border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 font-medium' %} inline-flex items-center px-1 pt-1  text-sm">
+                        Data Management
+                    </a>
+                    <a href="{% url 'assumptions:index' %}"
+                       class="{% active_link 'assumptions:index' 'text-indigo-500 font-bold' 'border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 font-medium' %} inline-flex items-center px-1 pt-1  text-sm">
+                        Assumptions
+                    </a>
+                    <a href="{% url 'valuations:index' %}"
+                       class="{% active_link 'valuations:index' 'text-indigo-500 font-bold' 'border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 font-medium' %} inline-flex items-center px-1 pt-1  text-sm">
+                        Valuations
+                    </a>
+                    <a href="{% url 'reports:index' %}"
+                       class="{% active_link 'reports:index' 'text-indigo-500 font-bold' 'border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 font-medium' %} inline-flex items-center px-1 pt-1  text-sm">
+                        Reports
+                    </a>
+                  <a href="{% url 'staging:index' %}"
+                       class="{% active_link 'staging:index' 'text-indigo-500 font-bold' 'border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 font-medium' %} inline-flex items-center px-1 pt-1  text-sm">
+                        Staging
+                    </a>
+                    <a href="{% url 'admin:index' %}"
+                       class="{% active_link 'admin:index' 'text-indigo-500 font-bold' 'border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 font-medium' %} inline-flex items-center px-1 pt-1  text-sm">
+                        Configurations
+                    </a>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- User dropdown -->
+            <div class="flex items-center md:order-2 space-x-4">
+                {% if not request.tenant.is_staging %}
+                <nav class="bg-white border-gray-200 xl:hidden flex items-center">
+                    <ul class="flex flex-col font-medium border border-gray-100">
+                        <li>
+                            <button id="dropdownNavbarLink" data-dropdown-toggle="dropdownNavbar"
+                                    class="flex items-center justify-between w-full py-2 px-3 text-gray-900 rounded-sm hover:bg-gray-100">
+                                <span class="{% active_link 'dashboard:index' 'text-indigo-500 font-bold' 'hidden' %}">Dashboard</span>
+                                <span class="{% active_link 'data_management:index' 'text-indigo-500 font-bold' 'hidden' %}">Data Management</span>
+                                <span class="{% active_link 'assumptions:index' 'text-indigo-500 font-bold' 'hidden' %}">Assumptions</span>
+                                <span class="{% active_link 'valuations:index' 'text-indigo-500 font-bold' 'hidden' %}">Valuations</span>
+                                <span class="{% active_link 'reports:index' 'text-indigo-500 font-bold' 'hidden' %}">Reports</span>
+                                <span class="{% active_link 'staging:index' 'text-indigo-500 font-bold' 'hidden' %}">Staging</span>
+                                <span class="{% active_link 'admin:index' 'text-indigo-500 font-bold' 'hidden' %}">Configurations</span>
+                                <svg class="w-2.5 h-2.5 ms-2.5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"
+                                     fill="none" viewBox="0 0 10 6">
+                                    <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
+                                          stroke-width="2" d="m1 1 4 4 4-4"></path>
+                                </svg>
+                            </button>
+                            <!-- Dropdown menu -->
+                            <div id="dropdownNavbar"
+                                 class="z-90 hidden font-normal bg-white divide-y divide-gray-100 rounded-sm shadow-sm w-44">
+                                <ul class="py-2 px-3 text-sm text-gray-700 space-y-2"
+                                    aria-labelledby="dropdownLargeButton">
+                                    <li>
+                                        <a href="{% url 'dashboard:index' %}"
+                                           class="{% active_link 'dashboard:index' 'text-indigo-500 font-bold' 'border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 font-medium' %} inline-flex items-center px-1 pt-1 text-sm"
+                                           aria-current="page">
+                                            Dashboard
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a href="{% url 'data_management:index' %}"
+                                           class="{% active_link 'data_management:index' 'text-indigo-500 font-bold' 'border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 font-medium' %} inline-flex items-center px-1 pt-1  text-sm">
+                                            Data Management
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a href="{% url 'assumptions:index' %}"
+                                           class="{% active_link 'assumptions:index' 'text-indigo-500 font-bold' 'border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 font-medium' %} inline-flex items-center px-1 pt-1  text-sm">
+                                            Assumptions
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a href="{% url 'valuations:index' %}"
+                                           class="{% active_link 'valuations:index' 'text-indigo-500 font-bold' 'border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 font-medium' %} inline-flex items-center px-1 pt-1  text-sm">
+                                            Valuations
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a href="{% url 'reports:index' %}"
+                                           class="{% active_link 'reports:index' 'text-indigo-500 font-bold' 'border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 font-medium' %} inline-flex items-center px-1 pt-1  text-sm">
+                                            Reports
+                                        </a>
+                                    </li>
+                                   <li>
+                                        <a href="{% url 'staging:index' %}"
+                                           class="{% active_link 'staging:index' 'text-indigo-500 font-bold' 'border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 font-medium' %} inline-flex items-center px-1 pt-1  text-sm">
+                                            Staging
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a href="{% url 'admin:index' %}"
+                                           class="{% active_link 'configurations:dashboard' 'text-indigo-500 font-bold' 'border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 font-medium' %} inline-flex items-center px-1 pt-1  text-sm">
+                                            Configurations
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
+                        </li>
+                    </ul>
+                </nav>
+                {% endif %}
+
+                <button type="button"
+                        class="flex text-sm bg-gray-800 rounded-full md:me-0 focus:ring-4 focus:ring-gray-300"
+                        id="user-menu-button" aria-expanded="false" data-dropdown-toggle="user-dropdown"
+                        data-dropdown-placement="bottom">
+                    <span class="sr-only">Open user menu</span>
+                    {% if request.user.profile_image %}
+                        <img class="w-8 h-8 rounded-full" src="{{ request.user.profile_image.url }}"
+                             alt="{{ request.user.get_full_name }}">
+                    {% else %}
+                        <span class="inline-flex items-center justify-center h-8 w-8 rounded-full bg-indigo-600">
+                            <span class="text-sm font-medium leading-none text-white">{{ request.user.get_full_name | slice:":1" }}</span>
+                        </span>
+                    {% endif %}
+                </button>
+                <!-- Dropdown menu -->
+                <div class="z-50 hidden my-4 text-base list-none bg-white divide-y divide-gray-100 rounded-0 shadow-lg"
+                     id="user-dropdown">
+                    <div class="px-4 py-3">
+                        <span class="block text-sm text-gray-900">{{ request.user.get_full_name }}</span>
+                        <span class="block text-sm text-gray-500 truncate">{{ request.user.email }}</span>
+                        {% if request.user.job_title %}
+                            <span class="block text-xs text-gray-500 mt-1">{{ request.user.job_title }}</span>
+                        {% endif %}
+                    </div>
+                    <ul class="py-2" aria-labelledby="user-menu-button">
+                        <li>
+                            <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
+                                <i class="fas fa-user-circle mr-2"></i> Your Profile
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
+                                <i class="fas fa-cog mr-2"></i> Settings
+                            </a>
+                        </li>
+                        <li>
+                            <form id="logout-form" action="{% url 'accounts:logout' %}"
+                                  method="post">{% csrf_token %}</form>
+
+                            <button onclick="document.getElementById('logout-form').submit()" type="button"
+                                    class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
+                                <i class="fas fa-sign-out-alt mr-2"></i> Sign out
+                            </button>
+                        </li>
+                    </ul>
+                </div>
+                {#                <button data-collapse-toggle="navbar-user" type="button" class="inline-flex items-center p-2 w-10 h-10 justify-center text-sm text-gray-500 rounded-0 md:hidden hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-gray-200" aria-controls="navbar-user" aria-expanded="false">#}
+                {#                    <span class="sr-only">Open main menu</span>#}
+                {#                    <svg class="w-5 h-5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 17 14">#}
+                {#                        <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M1 1h15M1 7h15M1 13h15"></path>#}
+                {#                    </svg>#}
+                {#                </button>#}
+            </div>
+
+        </div>
+    </div>
+</nav>
+

@@ -1,0 +1,143 @@
+@import "tailwindcss";
+
+/**
+  * A catch-all path to Django template files, JavaScript, and Python files
+  * that contain Tailwind CSS classes and will be scanned by Tailwind to generate the final CSS file.
+  *
+  * If your final CSS file is not being updated after code changes, you may want to broaden or narrow
+  * the scope of this path.
+  */
+@source "../../../**/*.{html,py,js}";
+
+
+@layer base {
+    body{
+        font-family: 'Nunito', sans-serif;
+    }
+
+    /* Rainbow progress bar styles */
+        .htmx-indicator {
+            opacity: 0;
+            display: none !important;
+            transition: opacity 200ms ease-in;
+        }
+        .htmx-request .htmx-indicator {
+            opacity: 1;
+            display: inline-flex !important;
+        }
+        .htmx-request.htmx-indicator {
+            opacity: 1;
+             display: inline-flex !important;
+        }
+        .rainbow-progress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            z-index: 9999;
+            background: linear-gradient(
+                to right,
+                #ff0000 0%,
+                #ff9900 10%,
+                #ffff00 20%,
+                #33cc33 30%,
+                #0099cc 40%,
+                #0000ff 50%,
+                #9900cc 60%,
+                #ff0099 70%,
+                #ff0000 80%,
+                #ff9900 90%,
+                #ffff00 100%
+            );
+            background-size: 200% auto;
+            animation: rainbow-progress 2s linear infinite;
+            transform: translateX(-100%);
+            transition: transform 0.2s ease;
+        }
+        .htmx-request .rainbow-progress {
+            transform: translateX(0);
+        }
+        @keyframes rainbow-progress {
+            0% {
+                background-position: 0% center;
+            }
+            100% {
+                background-position: 200% center;
+            }
+        }
+
+        /* Form elements disabled state styling */
+        .htmx-request .htmx-disabled-element {
+            opacity: 0.5;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+
+        /* Spinner for local loading indicators */
+        .loading-spinner {
+            display: inline-block;
+            width: 1rem;
+            height: 1rem;
+            border: 2px solid rgba(79, 70, 229, 0.2);
+            border-radius: 50%;
+            border-top-color: rgba(79, 70, 229, 1);
+            animation: spinner 0.6s linear infinite;
+        }
+        @keyframes spinner {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+
+    table th, table td {
+        @apply px-2.5 py-1.5 whitespace-nowrap text-left text-sm font-medium border border-gray-200;
+    }
+
+    table th {
+        @apply py-2 !bg-gray-700 !text-white uppercase tracking-wider text-left text-xs font-medium;
+    }
+
+    table tbody tr {
+        @apply text-gray-700 even:bg-gray-100;
+    }
+}
+
+/* Remove rounded corners from all UI components */
+@layer components {
+    /* Cards */
+    .card {
+        @apply rounded-none;
+    }
+
+    /* Form inputs */
+    input, select, textarea {
+        @apply rounded-none;
+    }
+
+    /* Buttons */
+    button, .btn {
+        @apply rounded-none;
+    }
+
+    /* Modals */
+    .modal, .modal-content {
+        @apply rounded-none;
+    }
+
+    /* Dropdowns */
+    .dropdown-menu {
+        @apply rounded-none;
+    }
+
+    /* Alerts and notifications */
+    .alert {
+        @apply rounded-none;
+    }
+
+    /* Badges */
+    .badge {
+        @apply rounded-none;
+    }
+}

@@ -1,0 +1,9 @@
+{% extends "components/modal.html" %}
+
+{% block modal_id %}experience-study-modal{% endblock %}
+{% block modal_title %}Add New Experience Study{% endblock %}
+
+{% block modal_content %}
+{#    {% include "pages/core/valuations/forms/experience_study_form.html" %}#}
+    {% include "components/overlay-loading-spinner.html" with overlay_id="form-indicator" %}
+{% endblock %} 

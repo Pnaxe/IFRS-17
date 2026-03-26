@@ -1,0 +1,42 @@
+{% extends "layouts/core_layout.html" %}
+
+{% block title %}Raw Data Imports | Staging{% endblock %}
+
+{% block sidebar %}
+    {% include "sidebars/staging.html" %}
+{% endblock %}
+
+{% block content %}
+    <div class="flex flex-col flex-1 overflow-y-auto max-w-full max-h-full p-2">
+        <div class="flex justify-between items-center mb-6">
+            <div>
+                <h1 class="text-lg font-semibold text-gray-800">Raw Data Imports</h1>
+                <p class="text-gray-600">View and manage raw data import sessions from admin system</p>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <a href="{% url 'staging:raw_data_upload' %}"
+                   class="bg-indigo-600 w-40 whitespace-nowrap hover:bg-indigo-700 text-white font-medium py-1.5 px-4 gap-2 rounded-sm flex items-center justify-center shadow-sm"
+                   title="Upload new raw data files">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                         class="bi bi-plus-lg"
+                         viewBox="0 0 16 16">
+                        <path fill-rule="evenodd"
+                              d="M8 2a.5.5 0 0 1 .5.5v5h5a.5.5 0 0 1 0 1h-5v5a.5.5 0 0 1-1 0v-5h-5a.5.5 0 0 1 0-1h5v-5A.5.5 0 0 1 8 2"></path>
+                    </svg>
+                    Upload Data
+                </a>
+            </div>
+        </div>
+
+        <!-- Raw Data Imports list container -->
+        <div id="raw-data-imports-list-container"
+             class="bg-white relative flex-1 flex flex-col rounded-sm shadow-md overflow-hidden"
+             hx-get="{% url 'staging:raw_data_imports_list' %}"
+             hx-trigger="load"
+             hx-indicator="#overlay-loading-spinner">
+            {% include "components/overlay-loading-spinner.html" %}
+        </div>
+    </div>
+{% endblock %}
+
